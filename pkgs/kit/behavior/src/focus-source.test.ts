@@ -6,7 +6,8 @@ function stage() {
 	const listeners = new Map<string, (event: Event) => void>();
 	const root = { dataset: {} as Record<string, string> } as unknown as HTMLElement;
 	const target = {
-		addEventListener: (type: string, listener: (event: Event) => void) => listeners.set(type, listener),
+		addEventListener: (type: string, listener: (event: Event) => void) =>
+			listeners.set(type, listener),
 		removeEventListener: (type: string) => listeners.delete(type),
 	} as unknown as Pick<EventTarget, 'addEventListener' | 'removeEventListener'>;
 	const fire = (type: string, key?: string) => listeners.get(type)?.({ key } as unknown as Event);

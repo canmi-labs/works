@@ -49,10 +49,10 @@ let location = databases.lookup("1.1.1.1".parse()?);
 
 Each reads its own files from the directory it is given:
 
-| Feature       | Reads                                                                                                                                                         |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Feature       | Reads                                                                                                                                                          |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `coordinates` | `places.index` and `postal.index`, or else GeoNames' `cities500.txt`, `countryInfo.txt`, `admin1CodesASCII.txt`, `admin2Codes.txt`, `postal.txt` to build them |
-| `ip`          | MaxMind's `GeoLite2-City.mmdb` and `GeoLite2-ASN.mmdb`                                                                                                        |
+| `ip`          | MaxMind's `GeoLite2-City.mmdb` and `GeoLite2-ASN.mmdb`                                                                                                         |
 
 GeoLite2 asks anything built on it to credit MaxMind where the data is shown.
 

@@ -27,7 +27,10 @@ it('is unknown when no variable is set and git cannot answer', () => {
 
 it('defines the commit, the time and the disclosure for Vite', () => {
 	const root = dir();
-	writeFileSync(join(root, 'package.json'), JSON.stringify({ devDependencies: { wrangler: '^4' } }));
+	writeFileSync(
+		join(root, 'package.json'),
+		JSON.stringify({ devDependencies: { wrangler: '^4' } }),
+	);
 	mkdirSync(join(root, 'node_modules'), { recursive: true });
 	const define = buildDefine(root, { GITHUB_SHA: SHA });
 	expect(JSON.parse(define['import.meta.env.VITE_COMMIT_HASH']!)).toBe('0123456');
