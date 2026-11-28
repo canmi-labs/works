@@ -1,7 +1,7 @@
 /**
  * Reads an app's `browserslist` floors into esbuild's `build.target`.
  *
- * See spec/web/compat.md, "The syntax floor is an app's `browserslist`, read into esbuild's
+ * See lib's spec/web/compat.md, "The syntax floor is an app's `browserslist`, read into esbuild's
  * target".
  */
 export function esbuildTarget(browserslist: string[]): string[] {

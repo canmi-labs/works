@@ -5,6 +5,9 @@ import { defineConfig } from 'tsdown';
 export default defineConfig({
 	entry: [
 		'theme/src/index.ts',
+		'theme/src/choice.ts',
+		'theme/src/sun.ts',
+		'theme/src/inline-script.ts',
 		'tokens/src/surfaces.ts',
 		'tokens/src/vocabulary.stylex.ts',
 		'motion/src/index.ts',
@@ -20,6 +23,7 @@ export default defineConfig({
 		'behavior/src/focus-source.ts',
 		'behavior/src/shortcut.ts',
 		'behavior/src/state.ts',
+		'behavior/src/cookie.ts',
 		'units/src/index.ts',
 	],
 	unbundle: true,

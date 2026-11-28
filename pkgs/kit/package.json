@@ -24,6 +24,18 @@
 			"types": "./dist/theme/src/index.d.ts",
 			"default": "./dist/theme/src/index.js"
 		},
+		"./theme/choice": {
+			"types": "./dist/theme/src/choice.d.ts",
+			"default": "./dist/theme/src/choice.js"
+		},
+		"./theme/sun": {
+			"types": "./dist/theme/src/sun.d.ts",
+			"default": "./dist/theme/src/sun.js"
+		},
+		"./theme/inline-script": {
+			"types": "./dist/theme/src/inline-script.d.ts",
+			"default": "./dist/theme/src/inline-script.js"
+		},
 		"./theme/turn.css": "./dist/theme/src/turn.css",
 		"./theme/palettes/concrete.css": "./dist/theme/src/palettes/concrete.css",
 		"./theme/palettes/mono.css": "./dist/theme/src/palettes/mono.css",
@@ -89,6 +101,10 @@
 		"./behavior/state": {
 			"types": "./dist/behavior/src/state.d.ts",
 			"default": "./dist/behavior/src/state.js"
+		},
+		"./behavior/cookie": {
+			"types": "./dist/behavior/src/cookie.d.ts",
+			"default": "./dist/behavior/src/cookie.js"
 		},
 		"./behavior/title.svelte": "./dist/behavior/src/title.svelte",
 		"./units": {

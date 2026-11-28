@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { esbuildTarget } from './build';
+import { esbuildTarget } from './build.ts';
 
 it('spells each floor the way esbuild does', () => {
 	expect(esbuildTarget(['chrome >= 110', 'safari >= 16.0'])).toEqual(['chrome110', 'safari16.0']);

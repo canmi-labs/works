@@ -4,25 +4,20 @@ const feedback = vi.hoisted(() => ({ openReport: vi.fn() }));
 vi.mock('./feedback.ts', () => feedback);
 
 afterEach(() => {
-	vi.unstubAllGlobals();
+	vi.unstubAllEnvs();
 	vi.clearAllMocks();
 });
 
-it('leaves the page alone when the dialog opened', async () => {
-	vi.stubGlobal('window', { location: { href: 'https://example.com/' } });
-	feedback.openReport.mockResolvedValue(true);
+it('opens the dialog in the browser', async () => {
+	vi.stubEnv('SSR', false);
 	const { report } = await import('./report.ts');
-	await report('mailto:support@example.com');
-	expect(window.location.href).toBe('https://example.com/');
+	await report();
+	expect(feedback.openReport).toHaveBeenCalledOnce();
 });
 
-it('opens mail when the dialog did not open, or failed', async () => {
+it('opens nothing on the server, where the dialog cannot load', async () => {
+	vi.stubEnv('SSR', true);
 	const { report } = await import('./report.ts');
-	for (const outcome of [() => Promise.resolve(false), () => Promise.reject(new Error('chunk'))]) {
-		vi.stubGlobal('window', { location: { href: 'https://example.com/' } });
-		feedback.openReport.mockImplementation(outcome);
-		// oxlint-disable-next-line no-await-in-loop -- each outcome rewrites the one global window
-		await report('mailto:support@example.com');
-		expect(window.location.href).toBe('mailto:support@example.com');
-	}
+	await report();
+	expect(feedback.openReport).not.toHaveBeenCalled();
 });

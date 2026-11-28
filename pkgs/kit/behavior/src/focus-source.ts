@@ -1,8 +1,6 @@
 /**
  * What the last input was, recorded on the document for the focus ring to read: `kbd` after a
- * navigation key, `pointer` after a press. `interaction.css` takes the ring away only where the
- * source is positively a pointer, so with nothing recorded the browser's guess stands. See
- * spec/kit/behavior.md, "Where focus came from".
+ * navigation key, `pointer` after a press. Its rules are spec/kit/behavior.md.
  */
 
 /** The keys that move focus or act on it; a letter typed into a field is not one of them. */
@@ -22,8 +20,7 @@ export const NAVIGATION = new Set([
 
 /**
  * Start recording on `root`'s `data-focus-source`, captured so no handler below can hide an input
- * from it; returns the function that stops. `root` is the document's element unless a test hands
- * over another.
+ * from it; returns the function that stops.
  */
 export function trackFocusSource(
 	root: HTMLElement = document.documentElement,

@@ -4,7 +4,8 @@ import type { Disclosure } from './index.ts';
 
 /**
  * The packages whose version a component's own patch reads, by the name an app installs them as:
- * used on some pages only, so the component that uses one discloses it. See spec/web/disclose.md.
+ * used on some pages only, so the component that uses one discloses it. See lib's
+ * spec/web/disclose.md.
  */
 const VERSIONED = [
 	'@codemirror/view',
@@ -15,19 +16,25 @@ const VERSIONED = [
 	'd3-shape',
 ] as const;
 
-/** The globals a package used on every page is disclosed as, given its installed version. */
-const GLOBALS: Readonly<Record<string, (version: string) => Record<string, unknown>>> = {
+/** The globals each package on every page is disclosed as, given its version where versions are. */
+const GLOBALS: Readonly<Record<string, (version?: string) => Record<string, unknown>>> = {
 	algoliasearch: (version) => ({ '__algolia.algoliasearch.version': version }),
 	motion: () => ({ MotionIsMounted: true }),
 };
 
 /** The address a package is named by in the page's data block, for a fingerprint that reads one. */
 const REFERENCES: Readonly<Record<string, string>> = {
+	'@tanstack/query-core': 'https://tanstack.com/query',
 	'@tanstack/svelte-query': 'https://tanstack.com/query',
 };
 
 /** A dependency an app is deployed to Cloudflare Workers with. */
 const WORKERS = ['@sveltejs/adapter-cloudflare', 'wrangler'];
+
+/** How an app discloses, versions shown unless `versioned` is false, names alone then. */
+export interface Options {
+	readonly versioned?: boolean;
+}
 
 interface Manifest {
 	dependencies?: Record<string, string>;
@@ -42,9 +49,9 @@ function readJson<T>(path: string): T {
  * What an app is made of, read from its `package.json` at build time: only what it lists itself.
  *
  * A version is the installed package's, read from its own `package.json` beside the app rather than
- * through its exports, which rarely offer it. See spec/web/disclose.md.
+ * through its exports, which rarely offer it. See lib's spec/web/disclose.md.
  */
-export function disclosure(root: string): Disclosure {
+export function disclosure(root: string, { versioned = true }: Options = {}): Disclosure {
 	const manifest = readJson<Manifest>(join(root, 'package.json'));
 	const names = new Set([
 		...Object.keys(manifest.dependencies ?? {}),
@@ -54,10 +61,11 @@ export function disclosure(root: string): Disclosure {
 		readJson<{ version: string }>(join(root, 'node_modules', name, 'package.json')).version;
 
 	const versions: Record<string, string> = {};
-	for (const name of VERSIONED) if (names.has(name)) versions[name] = installed(name);
+	if (versioned)
+		for (const name of VERSIONED) if (names.has(name)) versions[name] = installed(name);
 	const globals: Record<string, unknown> = {};
 	for (const [name, entries] of Object.entries(GLOBALS)) {
-		if (names.has(name)) Object.assign(globals, entries(installed(name)));
+		if (names.has(name)) Object.assign(globals, entries(versioned ? installed(name) : undefined));
 	}
 	const references = Object.entries(REFERENCES)
 		.filter(([name]) => names.has(name))
@@ -68,10 +76,11 @@ export function disclosure(root: string): Disclosure {
 		globals,
 		references,
 		...(WORKERS.some((name) => names.has(name)) ? { runtime: 'Cloudflare Workers' } : {}),
+		...(versioned ? {} : { versioned: false }),
 	};
 }
 
-/** `disclosure(root)` as a Vite `define` entry, which a page reads as its VITE_DISCLOSURE. */
-export function discloseDefine(root: string): Record<string, string> {
-	return { 'import.meta.env.VITE_DISCLOSURE': JSON.stringify(disclosure(root)) };
+/** `disclosure(root)` as a Vite `define` entry, a page's `import.meta.env.VITE_DISCLOSURE`. */
+export function discloseDefine(root: string, options: Options = {}): Record<string, string> {
+	return { 'import.meta.env.VITE_DISCLOSURE': JSON.stringify(disclosure(root, options)) };
 }

@@ -26,20 +26,26 @@ afterEach(() => {
 	}
 });
 
+/** How many times core-js loaded, and what it was told was missing. */
+let told: string[][] = [];
+
 async function run(): Promise<number> {
-	const { prepareBrowserRuntime } = await import('./index');
-	await prepareBrowserRuntime();
+	told = [];
+	const { prepareBrowserRuntime } = await import('./index.ts');
+	await prepareBrowserRuntime((missing) => told.push(missing));
 	return loads.count;
 }
 
-it('loads nothing when every canary is present', async () => {
+it('loads nothing and tells nothing when every canary is present', async () => {
 	expect(await run()).toBe(0);
+	expect(told).toEqual([]);
 });
 
 for (const c of CASES) {
 	it(`loads core-js when ${c.name} is missing`, async () => {
 		Object.defineProperty(c.owner, c.key, { configurable: true, writable: true, value: undefined });
 		expect(await run()).toBe(1);
+		expect(told).toEqual([[c.name]]);
 	});
 
 	it(`loads nothing when ${c.name} is present`, async () => {

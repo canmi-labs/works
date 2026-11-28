@@ -1,7 +1,12 @@
-import { inlineScriptString } from './inline-script.ts';
+/**
+ * The page's theme, marked as `data-theme` on the document's root: a script settles it before the
+ * first frame from the reader's cookie and keeps following the system and the sun while the page
+ * is open, and a switch or a saved choice moves it after. Any element below may carry a mark of its
+ * own, spec/design/styles.md, "A theme is a mark, and any element may carry one".
+ */
+import { cookieValue } from '../../behavior/src/cookie.ts';
 import {
 	choiceOf,
-	nextChoice,
 	paintOf,
 	parseTheme,
 	sunTheme,
@@ -10,179 +15,99 @@ import {
 	type Stored,
 	type Theme,
 } from './choice.ts';
+import { inlineScriptString } from './inline-script.ts';
 import type { Sun } from './sun.ts';
-import type { Container, Store } from '../../behavior/src/state.ts';
 
 export * from './choice.ts';
-export * from './sun.ts';
 
 const SYSTEM_DARK_QUERY = '(prefers-color-scheme:dark)';
-const REDUCED_MOTION_QUERY = '(prefers-reduced-motion:reduce)';
 
-/**
- * How the theme cookie is written, wherever it is written.
- *
- * The script below settles every load, a control settles every press, and the server writes the
- * sun's times -- and any of the three that wrote a shorter life, or a different path, would let
- * them disagree about a preference the reader only set once. One set of values, spelled for a
- * framework's cookie API here and for `document.cookie` below.
- */
+/** How the cookie lives, written by the server and by a switch alike, so the two never disagree. */
 export const themeCookieOptions = { path: '/', maxAge: 31_536_000, sameSite: 'lax' } as const;
-const COOKIE_ATTRIBUTES = `;path=${themeCookieOptions.path};max-age=${themeCookieOptions.maxAge};SameSite=Lax`;
 
 // Every transition and animation off for the one frame a color moves, see withoutTransitions.
 const SUPPRESS = '*,*::before,*::after{transition:none!important;animation:none!important}';
 
 /**
- * Settle the class and the cookie before the first frame, and again whenever the system's
- * preference moves, the sun rises or sets, or the tab comes back from hiding. Each run reads the
- * cookie afresh, and does what `parseTheme`, `isDay` and `paintOf` do, written small, the tests
- * running both. Only a change the reader did not make turns, by `theme-turn` on the root. See
- * spec/kit/theme.md, "A change nobody pressed for turns, every other cuts".
+ * Settle the mark before the first frame, and again whenever the system's preference moves, the
+ * sun rises or sets, or the tab comes back from hiding, reading the cookie afresh each time as
+ * `parseTheme`, `isDay` and `paintOf` read it, written small. Only a change nobody pressed for
+ * turns, marking the root `theme-turn` for turn.css; the first frame cuts. It writes no cookie, as
+ * the server keeps the sun's times and a switch keeps the choice. Copied whole into src/error.html,
+ * held equal by src/error.test.ts.
  */
 export const themeScript =
 	'(function(){var d=document,h=d.documentElement,q=matchMedia(' +
 	inlineScriptString(SYSTEM_DARK_QUERY) +
-	'),t,p=d.cookie.match(/\\bpalette=(nord|contrast)\\b/);if(p)h.classList.add(p[1]);' +
-	'function s(a){var c=d.cookie.match(/(?:^|;\\s*)theme=([^;]*)/),v=c?decodeURIComponent(c[1]):"",' +
-	'f=new URLSearchParams(v),k=v.split("&")[0],m=f.get("mode"),u=f.get("sun")||"",z=new Date(),' +
-	'x=z.getUTCHours()*60+z.getUTCMinutes(),w,r,e,n,y,g;' +
+	'),t;function s(a){var c=d.cookie.match(/(?:^|;\\s*)theme=([^;]*)/),' +
+	'v="";try{v=c?decodeURIComponent(c[1]):""}catch(e){}' +
+	'var f=new URLSearchParams(v),k=v.split("&")[0],m=f.get("mode"),' +
+	'u=f.get("sun")||"",z=new Date(),x=z.getUTCHours()*60+z.getUTCMinutes(),w,r,e,n,y,g;' +
 	'if(k!=="light"&&k!=="dark"){k="light";m="system"}else if(m!=="system"&&m!=="sun")m="fixed";' +
 	'if(u==="day"||u==="night")w=u==="day";' +
 	'else if(/^\\d{1,4}-\\d{1,4}$/.test(u)){r=+u.split("-")[0];e=+u.split("-")[1];' +
 	'w=(x-r+1440)%1440<(e-r+1440)%1440;clearTimeout(t);' +
-	't=setTimeout(function(){s(1)},(((w?e:r)-x+1440)%1440||1440)*6e4-z.getUTCSeconds()*1e3+1e3)}else u="";' +
+	't=setTimeout(function(){s(1)},(((w?e:r)-x+1440)%1440||1440)*6e4-z.getUTCSeconds()*1e3+1e3)}' +
 	'n=m==="fixed"?k:m==="sun"&&w!==void 0?w?"light":"dark":q.matches?"dark":"light";' +
-	'if(h.classList.contains("dark")!==(n==="dark")){g=function(){if(d.body){y=d.createElement("style");' +
+	'if(h.getAttribute("data-theme")!==n){g=function(){if(d.body){y=d.createElement("style");' +
 	'y.textContent=' +
 	inlineScriptString(SUPPRESS) +
-	';d.head.appendChild(y)}h.classList.toggle("dark",n==="dark");if(y){void h.offsetHeight;y.remove()}};' +
-	'if(a&&d.startViewTransition&&!d.hidden&&!matchMedia(' +
-	inlineScriptString(REDUCED_MOTION_QUERY) +
-	').matches){h.classList.add("theme-turn");' +
-	'd.startViewTransition(g).finished.finally(function(){h.classList.remove("theme-turn")})}else g()}' +
-	'c=n+"&mode="+m+(u?"&sun="+u:"");if(c!==v)d.cookie="theme="+c+' +
-	inlineScriptString(COOKIE_ATTRIBUTES) +
-	'}s();q.addEventListener("change",function(){s(1)});' +
+	';d.head.appendChild(y)}h.setAttribute("data-theme",n);if(y){void h.offsetHeight;y.remove()}};' +
+	'if(a&&d.startViewTransition&&!d.hidden&&h.getAttribute("data-motion")!=="reduce"){h.classList.add("theme-turn");' +
+	'd.startViewTransition(g).finished.finally(function(){h.classList.remove("theme-turn")})}else g()}}' +
+	's();q.addEventListener("change",function(){s(1)});' +
 	'd.addEventListener("visibilitychange",function(){if(!d.hidden)s(1)})})()';
 
-/**
- * The theme a request asks for, read the way the server reads it: the color the cookie stores.
- * A first visit has no cookie and renders light; the script above corrects it before the first
- * frame.
- */
-export function themeOf(cookies: { get(name: string): string | undefined }): Theme {
-	return parseTheme(cookies.get('theme'))?.theme ?? 'light';
-}
-
-/** What the server settles from the cookie and the sun's times it worked out, if any. */
+/** What the server settles from the cookie and today's sun where it knows the reader's place. */
 export interface Settled {
-	/** The color the first byte is painted in. */
-	theme: Theme;
-	/** What the control shows. */
 	choice: Choice;
 	/** The cookie's value as it should now stand, written where it differs from the one read. */
 	value: string;
 }
 
 /**
- * Read the cookie, take in today's sun where the server knows it, and paint the `sun` mode by it.
- * `system` keeps the color last painted, which is all a server can know of it. No cookie is a
- * reader following their system. See spec/kit/theme.md.
+ * Read the cookie and take in today's sun, so the script can follow it. No cookie is a reader
+ * following their system, which is what they have chosen until they choose.
  */
-export function settleTheme(
-	value: string | undefined,
-	sun: Sun | undefined,
-	now: Date = new Date(),
-): Settled {
+export function settleTheme(value: string | undefined, sun: Sun | undefined): Settled {
 	const stored = parseTheme(value) ?? { theme: 'light', mode: 'system' };
 	const known = sun ?? stored.sun;
-	const theme = stored.mode === 'sun' ? (sunTheme(known, now) ?? stored.theme) : stored.theme;
-	const settled: Stored = known
-		? { theme, mode: stored.mode, sun: known }
-		: { theme, mode: stored.mode };
-	return { theme, choice: choiceOf(settled), value: themeValue(settled) };
+	const settled: Stored = known ? { ...stored, sun: known } : stored;
+	return { choice: choiceOf(settled), value: themeValue(settled) };
 }
 
-/**
- * Fill an `app.html`'s theme placeholders: `%theme.script%` always, and `%theme.class%` when the
- * render knows the theme. A render shared between readers passes none -- see
- * spec/kit/theme.md, "One cookie, read the same way everywhere".
- */
-export function fillTheme(html: string, theme?: Theme): string {
-	const classed = theme ? html.replace('%theme.class%', theme === 'dark' ? 'dark' : '') : html;
-	return classed.replace('%theme.script%', themeScript);
+/** The cookie as the page holds it, its sun the server's last. */
+export function storedTheme(): Stored | undefined {
+	return parseTheme(cookieValue('theme'));
 }
 
-/** The cookie a two-state control writes: the color alone, which reads as `fixed`. */
-export function themeCookie(theme: Theme): string {
-	return `theme=${theme}${COOKIE_ATTRIBUTES}`;
-}
-
-/** The cookie the four-choice control writes, its mode and the sun's times kept. */
-export function choiceCookie(stored: Stored): string {
-	return `theme=${themeValue(stored)}${COOKIE_ATTRIBUTES}`;
-}
-
-/**
- * Where a project keeps whether this tab has pressed the control yet: its per-tab record and a
- * flat key in it, never a key of this module's own. See spec/kit/state.md.
- */
-export interface Pressed {
-	/** The project's record paired with `sessionStorage`. */
-	record: Container;
-	key: string;
-}
-
-/**
- * Move the control from `current` to the next choice: paint it, write the cookie, mark the tab as
- * having pressed, and return the choice to show. The cookie is read afresh for the sun's times the
- * server last wrote.
- */
-export function pressTheme(
-	current: Choice,
-	pressed: Pressed,
-	storage: Store,
-	now: Date = new Date(),
-): Choice {
-	const match = /(?:^|;\s*)theme=([^;]*)/.exec(document.cookie);
-	const sun = parseTheme(match ? decodeURIComponent(match[1] ?? '') : undefined)?.sun;
+/** The color `choice` paints on this page now, the system's and the sun's asked of the browser. */
+export function paintNow(choice: Choice, now: Date = new Date()): Theme {
 	const system: Theme = window.matchMedia(SYSTEM_DARK_QUERY).matches ? 'dark' : 'light';
-	const day = sunTheme(sun, now);
-	const first = !pressed.record.recall(storage, pressed.key, false);
-	const choice = nextChoice(current, system, day, first);
-	const theme = paintOf(choice, system, day);
-	const mode = choice === 'system' || choice === 'sun' ? choice : 'fixed';
-	applyTheme(theme);
-	document.cookie = choiceCookie(sun ? { theme, mode, sun } : { theme, mode });
-	pressed.record.remember(storage, pressed.key, true);
-	return choice;
+	return paintOf(choice, system, sunTheme(storedTheme()?.sun, now));
 }
 
 /**
- * Which theme is on screen right now, read off the document rather than off the cookie.
- *
- * The class is what the page is actually painted from, and the script above sets it before the
- * first frame whether or not a cookie existed. Reading the cookie instead would answer nothing
- * on a first visit, which is exactly when the two can differ.
+ * The cookies a switch writes, the one on `domain` and, before it, the end of any this host kept
+ * for itself, which would otherwise be read first.
  */
-export function currentTheme(root: HTMLElement = document.documentElement): Theme {
-	return root.classList.contains('dark') ? 'dark' : 'light';
+export function themeCookies(stored: Stored, domain?: string): string[] {
+	const own = domain ? ['theme=;path=/;max-age=0'] : [];
+	const lives = `;path=${themeCookieOptions.path};max-age=${themeCookieOptions.maxAge};SameSite=Lax`;
+	return [...own, `theme=${themeValue(stored)}${lives}${domain ? `;domain=${domain}` : ''}`];
 }
 
-/** Paint a theme. Toggling the class is the whole of it; every color is a token beneath it. */
+/** The theme on screen, read off the root's mark, which the script sets whether a cookie was. */
+export function currentTheme(root: Element = document.documentElement): Theme {
+	return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+}
+
 /**
- * Move the class with every transition in the document switched off, then switch them back on.
- *
- * A theme repaints in one frame, but anything easing a color for its own reasons eases this one
- * too: measured on an article's link cards, 150ms of grays belonging to neither theme, behind a
- * page that had already finished. **The reflow is the whole trick** -- without a layout read
- * between the writes the browser folds all three into one recalculation, sees only the ends, and
- * transitions anyway.
+ * Move the mark with every transition switched off, then on again: a theme repaints in one frame,
+ * and anything easing a color would ease this one too. The layout read between the writes is what
+ * commits the new values under the rule rather than after it.
  */
-function withoutTransitions(change: () => void, root: HTMLElement): void {
-	// A root outside a document has nothing painting from it, so there is nothing to suppress and
-	// the sheet would have nowhere to go. Make the change and return.
+function withoutTransitions(change: () => void, root: Element): void {
 	const owner = root.ownerDocument as Document | undefined;
 	if (!owner?.head) {
 		change();
@@ -190,53 +115,13 @@ function withoutTransitions(change: () => void, root: HTMLElement): void {
 	}
 	const suppress = owner.createElement('style');
 	suppress.textContent = SUPPRESS;
-	// `appendChild` rather than `append`: this library is read by the workers too, and their
-	// types give `append` a different signature on the same name.
 	owner.head.appendChild(suppress);
 	change();
-	// Read, and do not remove the read: it is what forces the new values to be committed under
-	// the rule above rather than after it.
-	void root.offsetHeight;
+	void (root as HTMLElement).offsetHeight;
 	suppress.remove();
 }
 
-export function applyTheme(theme: Theme, root: HTMLElement = document.documentElement): void {
-	withoutTransitions(() => root.classList.toggle('dark', theme === 'dark'), root);
-}
-
-/**
- * Call back whenever the painted theme changes, and return the unsubscribe.
- *
- * For whatever copied a color out of the tokens and so cannot repaint on its own -- see
- * web's spec/styling/blocks.md, "A diagram is drawn in both themes at once, because the palette is
- * inside the SVG". The class is watched rather than `applyTheme` announcing, so `currentTheme`
- * reads it. `create` is injected like `followSystemTheme`'s media query, so the node suite can
- * drive it without a DOM.
- */
-export function observeTheme(
-	callback: (theme: Theme) => void,
-	root: HTMLElement = document.documentElement,
-	create: (react: () => void) => MutationObserver = (react) => new MutationObserver(react),
-): () => void {
-	let painted = currentTheme(root);
-	const observer = create(() => {
-		const next = currentTheme(root);
-		// The class also carries the palette names, so most mutations here settle nothing.
-		if (next === painted) return;
-		painted = next;
-		callback(next);
-	});
-	observer.observe(root, { attributeFilter: ['class'] });
-	return () => observer.disconnect();
-}
-
-export function followSystemTheme(
-	root: HTMLElement = document.documentElement,
-	media: MediaQueryList = window.matchMedia(SYSTEM_DARK_QUERY),
-): () => void {
-	// The same class, so the same one frame in which nothing may animate.
-	const apply = () => withoutTransitions(() => root.classList.toggle('dark', media.matches), root);
-	apply();
-	media.addEventListener('change', apply);
-	return () => media.removeEventListener('change', apply);
+/** Paint a theme at once, as a press does: the mark is the whole of it. */
+export function applyTheme(theme: Theme, root: Element = document.documentElement): void {
+	withoutTransitions(() => root.setAttribute('data-theme', theme), root);
 }

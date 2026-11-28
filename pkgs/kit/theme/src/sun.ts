@@ -1,7 +1,4 @@
-/**
- * Today's sunrise and sunset in UTC minutes, or `day` or `night` where the sun does not cross the
- * horizon. See spec/kit/theme.md, "One cookie, read the same way everywhere".
- */
+/** Today's sunrise and sunset in UTC minutes, or `day` or `night` where it stays up or down. */
 export type Sun = { rise: number; set: number } | 'day' | 'night';
 
 const DAY = 1440;

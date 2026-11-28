@@ -34,7 +34,8 @@ export function pageOf(error: Stamped | null | undefined): 'client' | 'status' {
 
 /**
  * The protocol's own names for the statuses a page shows, in English whatever the page answers in:
- * a reader who meets `404` meets `Not Found` with it everywhere else.
+ * a reader who meets `404` meets `Not Found` with it everywhere else. Copied into src/error.html,
+ * held equal by src/error.test.ts.
  */
 export const STATUS_TEXT: Readonly<Record<number, string>> = {
 	400: 'Bad Request',

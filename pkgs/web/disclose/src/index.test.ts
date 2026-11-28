@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { disclose, discloseD3, disclosureHead } from './index.ts';
+import { disclose, discloseD3, disclosureHead, versioned } from './index.ts';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -62,4 +62,11 @@ it('names D3 by the module the app draws with, and nothing without one', () => {
 	discloseD3({ versions: {}, globals: {}, references: [] });
 	discloseD3(undefined);
 	expect(window).toEqual({});
+});
+
+it('discloses versions unless the app turned them off', () => {
+	const shown = { versions: {}, globals: {}, references: [] };
+	expect(versioned(shown)).toBe(true);
+	expect(versioned(undefined)).toBe(true);
+	expect(versioned({ ...shown, versioned: false })).toBe(false);
 });

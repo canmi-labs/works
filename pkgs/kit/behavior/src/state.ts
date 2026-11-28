@@ -1,11 +1,7 @@
 /**
- * The mechanism behind every record a project keeps in the browser. The records themselves --
- * which key, which storage area, which steps -- are the project's, declared as data and handed to
- * `record`; this file only executes them.
- *
- * Why keys are flat and dotted, why the version is an integer from the first write, why a record
- * from a newer version is left alone, and why the store is passed in rather than reached for -- all
- * covered in spec/kit/state.md.
+ * The mechanism behind every record an app keeps in the browser. The records, which key, which
+ * storage area and which steps, are declared as data by the app; this file only executes them.
+ * Why keys are flat and dotted and a newer record is left alone is spec/kit/state.md.
  */
 
 export type State = { version: number; [key: string]: unknown };

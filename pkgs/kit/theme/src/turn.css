@@ -1,8 +1,8 @@
 /* The wipe a theme turns with when nobody pressed for it: the system's preference moving, or the
-   sun rising or setting, under a page already read. The script sets `theme-turn` on the root for
-   the one transition, so a view transition anything else starts is left as it was. The new color
-   is drawn over the old from the side it comes from, dark down from the top and light up from the
-   bottom. See spec/kit/theme.md, "A change nobody pressed for turns, every other cuts". */
+   sun rising or setting, under a page already read. The script marks the root `theme-turn` for the
+   one transition, so a view transition anything else starts is left as it was. The new color is
+   drawn over the old from the side it comes from, dark down from the top and light up from the
+   bottom. Taken from lib's `@canmi/kit` theme/turn.css; see lib's spec/kit/theme.md. */
 .theme-turn::view-transition-old(root) {
 	animation: none;
 }
@@ -14,7 +14,7 @@
 	mix-blend-mode: normal;
 }
 
-.theme-turn.dark::view-transition-new(root) {
+.theme-turn[data-theme='dark']::view-transition-new(root) {
 	--turn-from: inset(0 0 100% 0);
 }
 

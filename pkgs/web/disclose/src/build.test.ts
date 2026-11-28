@@ -61,3 +61,18 @@ it('sets the globals and references of what every page uses', () => {
 		references: ['https://tanstack.com/query'],
 	});
 });
+
+it('names what an app uses without a version where its versions are off', () => {
+	const root = app(
+		{ dependencies: { 'd3-scale': '^4', algoliasearch: '^5' } },
+		{ 'd3-scale': '4.0.2', algoliasearch: '5.59.0' },
+	);
+	const named = disclosure(root, { versioned: false });
+	expect(named).toEqual({
+		versions: {},
+		globals: { '__algolia.algoliasearch.version': undefined },
+		references: [],
+		versioned: false,
+	});
+	expect(JSON.parse(JSON.stringify(named)).globals).toEqual({});
+});

@@ -11,12 +11,22 @@ export interface Disclosure {
 	readonly references: readonly string[];
 	/** Where the app runs, when a fingerprint names it: set for an app deployed to Workers. */
 	readonly runtime?: 'Cloudflare Workers';
+	/** Set where the app discloses names alone, so nothing that carries a version is set. */
+	readonly versioned?: false;
+}
+
+/**
+ * Whether the app discloses versions. Where it does not, a global that only carries a version is
+ * left unset, as each library's own global already names it.
+ */
+export function versioned(disclosure: Disclosure | undefined): boolean {
+	return disclosure?.versioned !== false;
 }
 
 /**
  * The head an app's root layout writes with `{@html}`: the `runtime` meta, and a data block naming
  * `references`, which the browser never runs and a profiler reads as script text. Empty when there
- * is nothing to say. See spec/web/disclose.md.
+ * is nothing to say. See lib's spec/web/disclose.md.
  */
 export function disclosureHead(disclosure: Disclosure | undefined): string {
 	if (!disclosure) return '';
@@ -39,7 +49,7 @@ const D3_MODULES = ['d3-hierarchy', 'd3-scale', 'd3-shape', 'd3-array'];
 /**
  * D3, from the component that draws with it: `d3.version`, which no D3 module sets. The value names
  * the module, which Wappalyzer's version check refuses, so D3 shows without the module's own major
- * read as D3's. Nothing when the app's build found no D3 module. See spec/web/disclose.md.
+ * read as D3's. Nothing when the app's build found no D3 module. See lib's spec/web/disclose.md.
  */
 export function discloseD3(disclosure: Disclosure | undefined): void {
 	const versions = disclosure?.versions ?? {};
@@ -57,7 +67,7 @@ export function discloseGlobals(disclosure: Disclosure | undefined): void {
  * the objects on the way made as needed, nothing already there replaced, and an undefined value
  * skipped, so an entry the build did not find is simply absent. A patch for
  * Wappalyzer, whose fingerprints read globals -- and read a version only from some. See
- * spec/web/disclose.md.
+ * lib's spec/web/disclose.md.
  */
 export function disclose(entries: Readonly<Record<string, unknown>>): void {
 	if (typeof window === 'undefined') return;
