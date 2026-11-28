@@ -76,6 +76,46 @@
 			"types": "./dist/disclose/src/index.d.ts",
 			"default": "./dist/disclose/src/index.js"
 		},
+		"./state/kept": {
+			"types": "./dist/state/src/kept.svelte.d.ts",
+			"default": "./dist/state/src/kept.svelte.js"
+		},
+		"./state/scrolls": {
+			"types": "./dist/state/src/scrolls.d.ts",
+			"default": "./dist/state/src/scrolls.js"
+		},
+		"./behavior/motion": {
+			"types": "./dist/behavior/src/motion.d.ts",
+			"default": "./dist/behavior/src/motion.js"
+		},
+		"./behavior/typed": {
+			"types": "./dist/behavior/src/typed.svelte.d.ts",
+			"default": "./dist/behavior/src/typed.svelte.js"
+		},
+		"./behavior/zone": {
+			"types": "./dist/behavior/src/zone.d.ts",
+			"default": "./dist/behavior/src/zone.js"
+		},
+		"./behavior/parameter": {
+			"types": "./dist/behavior/src/parameter.d.ts",
+			"default": "./dist/behavior/src/parameter.js"
+		},
+		"./behavior/redeployed": {
+			"types": "./dist/behavior/src/redeployed.d.ts",
+			"default": "./dist/behavior/src/redeployed.js"
+		},
+		"./theme/applied": {
+			"types": "./dist/theme/src/applied.svelte.d.ts",
+			"default": "./dist/theme/src/applied.svelte.js"
+		},
+		"./theme/corners": {
+			"types": "./dist/theme/src/corners.d.ts",
+			"default": "./dist/theme/src/corners.js"
+		},
+		"./motion": {
+			"types": "./dist/motion/src/index.d.ts",
+			"default": "./dist/motion/src/index.js"
+		},
 		"./package.json": "./package.json"
 	},
 	"scripts": {
@@ -86,16 +126,22 @@
 		"core-js": "^3.50.0"
 	},
 	"devDependencies": {
+		"@canmi/kit": "workspace:*",
 		"@sentry/sveltekit": "^11.4.0",
 		"@sveltejs/kit": "^3.0.0",
+		"gsap": "^3.15.1",
 		"hono": "^4.13.12",
+		"svelte": "^5.57.1",
 		"tsdown": "^0.23.0",
 		"typescript": "^7.0.2"
 	},
 	"peerDependencies": {
+		"@canmi/kit": "*",
 		"@sentry/sveltekit": "^11.4.0",
 		"@sveltejs/kit": "^3.0.0",
-		"hono": "^4.13.12"
+		"gsap": "^3.15.1",
+		"hono": "^4.13.12",
+		"svelte": "^5.57.1"
 	},
 	"peerDependenciesMeta": {
 		"@sentry/sveltekit": {

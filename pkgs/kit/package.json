@@ -106,6 +106,30 @@
 			"types": "./dist/behavior/src/cookie.d.ts",
 			"default": "./dist/behavior/src/cookie.js"
 		},
+		"./behavior/copier": {
+			"types": "./dist/behavior/src/copier.svelte.d.ts",
+			"default": "./dist/behavior/src/copier.svelte.js"
+		},
+		"./behavior/device": {
+			"types": "./dist/behavior/src/device.d.ts",
+			"default": "./dist/behavior/src/device.js"
+		},
+		"./state/fields": {
+			"types": "./dist/state/src/fields.d.ts",
+			"default": "./dist/state/src/fields.js"
+		},
+		"./state/place": {
+			"types": "./dist/state/src/place.d.ts",
+			"default": "./dist/state/src/place.js"
+		},
+		"./state/sidebar": {
+			"types": "./dist/state/src/sidebar.d.ts",
+			"default": "./dist/state/src/sidebar.js"
+		},
+		"./state/last": {
+			"types": "./dist/state/src/last.d.ts",
+			"default": "./dist/state/src/last.js"
+		},
 		"./behavior/title.svelte": "./dist/behavior/src/title.svelte",
 		"./units": {
 			"types": "./dist/units/src/index.d.ts",

@@ -175,9 +175,15 @@ importers:
 
   .:
     devDependencies:
+      '@sveltejs/vite-plugin-svelte':
+        specifier: ^7.3.1
+        version: 7.3.1(svelte@5.57.1)(vite@8.3.2(@types/node@24.19.1))
       '@types/node':
         specifier: ^24.0.0
         version: 24.19.1
+      svelte:
+        specifier: ^5.57.1
+        version: 5.57.1
       tsdown:
         specifier: ^0.23.0
         version: 0.23.0(typescript@7.0.2)
@@ -267,15 +273,24 @@ importers:
         specifier: ^3.50.0
         version: 3.50.0
     devDependencies:
+      '@canmi/kit':
+        specifier: workspace:*
+        version: link:../kit
       '@sentry/sveltekit':
         specifier: ^11.4.0
         version: 11.4.0(@sveltejs/kit@3.0.0(@opentelemetry/api@1.9.1)(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.57.1)(vite@8.3.2(@types/node@24.19.1)))(svelte@5.57.1)(typescript@7.0.2)(vite@8.3.2(@types/node@24.19.1)))(svelte@5.57.1)(vite@8.3.2(@types/node@24.19.1))
       '@sveltejs/kit':
         specifier: ^3.0.0
         version: 3.0.0(@opentelemetry/api@1.9.1)(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.57.1)(vite@8.3.2(@types/node@24.19.1)))(svelte@5.57.1)(typescript@7.0.2)(vite@8.3.2(@types/node@24.19.1))
+      gsap:
+        specifier: ^3.15.1
+        version: 3.15.1
       hono:
         specifier: ^4.13.12
         version: 4.13.12
+      svelte:
+        specifier: ^5.57.1
+        version: 5.57.1
       tsdown:
         specifier: ^0.23.0
         version: 0.23.0(typescript@7.0.2)
@@ -1617,6 +1632,9 @@ packages:
 
   graceful-fs@4.2.11:
     resolution: {integrity: sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ==}
+
+  gsap@3.15.1:
+    resolution: {integrity: sha512-63yjWRFWj3QRP1UOuD8kcidCcy3nxb1mMRpwHr/xJRvPfm9GtWOXFAYUiL0ro1fgPq2nY53LR+98pAgy9BumBg==}
 
   gunzip-maybe@1.4.2:
     resolution: {integrity: sha512-4haO1M4mLO91PW57BMsDFf75UmwoRX0GkdD+Faw+Lr+r/OZrOCS0pIBwOL1xCKQqnQzbNFGgK2V2CpBUPeFNTw==}
@@ -3855,6 +3873,8 @@ snapshots:
       uint8array-extras: 1.6.0
 
   graceful-fs@4.2.11: {}
+
+  gsap@3.15.1: {}
 
   gunzip-maybe@1.4.2:
     dependencies:
