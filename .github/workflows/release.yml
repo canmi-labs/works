@@ -1,23 +1,16 @@
-# Publishes each dated package whose tree changed, as soon as the change reaches main, or by hand.
+# Publishes each dated package whose tree changed, only when dispatched; a push publishes nothing.
 # Every token is short-lived and asked for here: npm's through trusted publishing, crates.io's
 # through its auth action. See spec/repository.md, "Versions and publishing".
 name: Release
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "pkgs/**"
-      - "crates/canmi/**"
   workflow_dispatch:
 
-# One at a time, in the order pushed, and never canceled: a run numbers the day's versions from
-# the tags the one before it pushed, and a release stopped halfway has published without tagging.
-# `queue: max` keeps every waiting run, up to GitHub's hundred, where the default keeps the newest.
+# One at a time and never canceled: a run numbers the day's versions from the tags the one before it
+# pushed, and a release stopped halfway has published without tagging.
 concurrency:
   group: release
   cancel-in-progress: false
-  queue: max
 
 permissions:
   contents: write
@@ -30,21 +23,21 @@ jobs:
       # The workspace above the project, as it is checked out at home: its mise.toml pins the
       # tools and its rust-toolchain.toml the compiler. Pinned to the workspace this repository was
       # last built against, whose layout holds it at repos/lib, until the workspace is rebuilt.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: canmi21/canmi
           ref: 85779eec15c1bd842a0197fa8861ebff5627cdee
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: repos/lib
           fetch-depth: 0
-      - uses: jdx/mise-action@v5
+      - uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
       - working-directory: repos/lib
         run: |
           pnpm install --frozen-lockfile
           mise run verify
       - id: crates
-        uses: rust-lang/crates-io-auth-action@v1
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
       - working-directory: repos/lib
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.crates.outputs.token }}

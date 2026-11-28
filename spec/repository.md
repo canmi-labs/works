@@ -35,12 +35,12 @@ releases as it needs, so a change is never held back for the date to turn. `@can
 `@canmi/design`, `@canmi/kit`, `@canmi/ui` and `@canmi/web` are dated, and the `canmi` crate takes `@canmi/me`'s
 version. The earlier `2026.10.3` and `2026.10.4` were `YYYY.M.D`, and sort below every one since.
 
-**A push to main that changes a dated package publishes it**: `.github/workflows/release.yml` runs
-`.mise/tasks/release`, which publishes each package whose directory changed since its last tag,
-`<name>@<version>`, and tags it as it goes -- the `canmi` crate under its own name too, beside
-`@canmi/me`'s. Runs queue in the order pushed and none is canceled
-or dropped, up to GitHub's hundred waiting, since each numbers the day from the tags the one before
-pushed. The workflow runs `mise run verify` first, because a release is the one thing that cannot
+**A dated package is published on demand, and a push to main publishes nothing**, by the author's
+word of 2026-11-28: `.github/workflows/release.yml` runs only when dispatched, `gh workflow run
+release.yml`, and runs `.mise/tasks/release`, which publishes each package whose directory changed
+since its last tag, `<name>@<version>`, and tags it as it goes -- the `canmi` crate under its own
+name too, beside `@canmi/me`'s. It makes no GitHub Release. Runs go one at a time and none is
+canceled, since each numbers the day from the tags the one before pushed. The workflow runs `mise run verify` first, because a release is the one thing that cannot
 be taken back.
 
 **npm's copy is packed by pnpm and published by npm**: `pnpm pack` writes the versions `workspace:`
