@@ -1,8 +1,7 @@
 /**
  * The values the visual layer repeats, each with one name, already written character for
- * character by three or more components -- a value only two share stays a literal. Two spellings
- * of one idea keep two names: they differ outside the default root size. See RFC
- * cvq9l.
+ * character by three or more components; a value only two share stays a literal. Two spellings of
+ * one idea keep two names, which differ outside the default root size. See RFC cvq9l.
  *
  * `defineConsts`, never `defineVars`: a var group rewrites every reading declaration into a
  * `var()`, where a const inlines and leaves the declaration as written; only the hashed class

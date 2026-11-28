@@ -1,12 +1,10 @@
 <script lang="ts">
 	/**
-	 * A card's point toward what it is about: a triangle of the card's rule, and over it a triangle
-	 * of its ground standing in by the rule's width, both from the card's edge, so the slanted sides
-	 * run on from the card's rule with no step where they meet and the opening's rule is covered.
-	 * The rule's width is read off the card as the browser drew it, snapped to device pixels, and
-	 * half a device pixel more, since a slant smoothed over its neighbors reads thinner than a
-	 * straight rule as wide. See lib's spec/design/components.md, "A card's point runs on from its
-	 * rule".
+	 * A card's point toward what it is about: a triangle of the card's rule, and over it one of its
+	 * ground inset by the rule's width, so the slanted sides run on from the card's rule with no
+	 * step. The rule's width is read off the card as drawn, snapped to device pixels, plus half a
+	 * device pixel, since a smoothed slant reads thinner. See lib's spec/design/components.md, "A
+	 * card's point runs on from its rule".
 	 */
 	import * as stylex from '@stylexjs/stylex';
 

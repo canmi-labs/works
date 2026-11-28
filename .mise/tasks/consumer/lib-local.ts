@@ -4,16 +4,10 @@
  * steps are written once -- RFC zlifc. See spec/repository.md, "Trying a change before it is
  * released".
  *
- * `--link`, for iterating: every `@canmi/*` package the consumer names resolves to its directory
- * here by a `link:` override in its `pnpm-workspace.yaml`, so a change is seen as soon as
- * `mise run build --watch` rebuilds its `dist/`. Without it, for a last look at what a published
- * tarball holds: every package is pinned to the newest version `release --local` put in the local
- * registry, and installed from there. In both, each crate is taken from this checkout by a
- * `[patch]` in the consumer's `.cargo/config.toml`, its requirement loosened to the version here.
- * Every file either mode rewrites is copied to the consumer's `.local/lib/` first, `--off` puts
- * each back, and the consumer's `verify` refuses to pass while the copies exist, so neither a local
- * version nor a `link:` reaches a commit. See the workspace's spec/architecture/layers.md,
- * "Publishing".
+ * `--link` resolves every `@canmi/*` package to its directory here by a `link:` override; without
+ * it, each is pinned to the newest version `release --local` published to the local registry.
+ * Each crate comes from this checkout by a `[patch]`. Every file rewritten is copied to the
+ * consumer's `.local/lib/` first and `--off` puts each back.
  */
 import { spawnSync } from 'node:child_process';
 import {

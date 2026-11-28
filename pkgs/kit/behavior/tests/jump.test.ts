@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { movesThisPage } from './jump';
+import { movesThisPage } from '../src/jump';
 
 const click = (over: Partial<Parameters<typeof movesThisPage>[0]> = {}) => ({
 	button: 0,

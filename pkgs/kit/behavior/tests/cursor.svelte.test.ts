@@ -6,7 +6,7 @@ vi.hoisted(() => {
 	Object.assign(globalThis, { $state: <T>(value: T) => value });
 });
 
-import { ListCursor, reveal } from './cursor.svelte';
+import { ListCursor, reveal } from '../src/cursor.svelte';
 
 type Press = Partial<KeyboardEvent> & { prevented?: boolean };
 

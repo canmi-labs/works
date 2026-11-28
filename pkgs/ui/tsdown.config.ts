@@ -14,5 +14,6 @@ export default defineConfig({
 	copy: [
 		{ from: 'primitives/src/style.css', to: 'dist/primitives/src' },
 		{ from: 'svg-canvas/src/style.css', to: 'dist/svg-canvas/src' },
+		{ from: 'svg-canvas/src/dark.css', to: 'dist/svg-canvas/src' },
 	],
 });

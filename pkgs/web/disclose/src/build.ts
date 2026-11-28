@@ -71,7 +71,7 @@ export function disclosure(root: string): Disclosure {
 	};
 }
 
-/** `disclosure(root)` as a Vite `define` entry, so a page reads it as `import.meta.env.VITE_DISCLOSURE`. */
+/** `disclosure(root)` as a Vite `define` entry, which a page reads as its VITE_DISCLOSURE. */
 export function discloseDefine(root: string): Record<string, string> {
 	return { 'import.meta.env.VITE_DISCLOSURE': JSON.stringify(disclosure(root)) };
 }

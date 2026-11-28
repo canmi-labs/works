@@ -10,7 +10,7 @@ Rate-limiting middleware for [Axum](https://docs.rs/axum) powered by
 axum-governor = "2"
 ```
 
-```rust
+```rust no_run
 use std::net::SocketAddr;
 use axum::{Router, routing::get};
 use axum_governor::{GovernorConfigBuilder, GovernorLayer, Quota, nz, extractor::PeerIp};

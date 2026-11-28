@@ -6,7 +6,7 @@ vi.hoisted(() => {
 	Object.assign(globalThis, { $state: <T>(value: T) => value });
 });
 
-import { DebouncedQuery, QUIET_MS } from './query.svelte';
+import { DebouncedQuery, QUIET_MS } from '../src/query.svelte';
 
 /** A request that answers when told to. */
 function deferred<T>() {

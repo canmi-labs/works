@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { record, type Step, type Store } from './state';
+import { record, type Step, type Store } from '../src/state';
 
 const KEY = 'state';
 

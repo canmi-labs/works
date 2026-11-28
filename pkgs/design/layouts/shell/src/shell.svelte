@@ -1,13 +1,10 @@
 <script lang="ts">
 	/**
-	 * A page's whole frame: the sidebar down the left, its head, if it has one, as tall as the top
-	 * bar, its pages below and its foot at the bottom; the top bar, its three places left, middle
-	 * and right; and the page between them, the one region that scrolls. `span` says which of the
-	 * two bars runs the whole edge -- the sidebar from top to bottom with the top bar cut at it, or
-	 * the top bar from side to side with the sidebar under it -- and `density` how tall the top bar
-	 * stands. Where the viewport is too narrow for a sidebar, the regions stack into one column that
-	 * scrolls whole. An app fills each place and decides nothing of where they stand. See lib's
-	 * spec/design/layouts.md, "The shell".
+	 * A page's whole frame: the sidebar down the left with its head, pages and foot, the top bar
+	 * with its three places, and the page between them, the one region that scrolls. `span` says
+	 * which bar runs the whole edge, and `density` how tall the top bar stands. Too narrow for a
+	 * sidebar, the regions stack into one column. An app fills each place and decides nothing of
+	 * where they stand. See lib's spec/design/layouts.md, "The shell".
 	 */
 	import * as stylex from '@stylexjs/stylex';
 	import type { Snippet } from 'svelte';

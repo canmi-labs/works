@@ -8,7 +8,7 @@
  */
 
 export type Modifiers = {
-	/** Shift held as well. Unset means Shift must not be held, so `⌘⇧K` stays free for another binding. */
+	/** Shift held as well. Unset means Shift must not be held, so `⌘⇧K` stays free elsewhere. */
 	shift?: boolean;
 	/** Alt (Option) held as well, on the same terms as `shift`. */
 	alt?: boolean;

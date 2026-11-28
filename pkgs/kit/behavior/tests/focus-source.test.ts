@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { trackFocusSource } from './focus-source';
+import { trackFocusSource } from '../src/focus-source';
 
 /** A stand-in for the document: listeners kept by type, fired by hand. */
 function stage() {

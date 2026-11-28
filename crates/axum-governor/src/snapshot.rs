@@ -12,18 +12,12 @@ where
 	pub(crate) shared: Arc<LimiterShared<K>>,
 }
 
-/// Snapshot of the limiter's runtime state. Intended for monitoring; values are
-/// point-in-time.
+/// Snapshot of the limiter's runtime state, point-in-time, for monitoring.
 ///
-/// `top_n` is sourced from the per-limiter sidecar tracker (see `tracker.rs`),
-/// not from governor's keyed state store, which 0.10 does not let us iterate.
-/// As a consequence:
-///   * Keys appear in `top_n` only after they have been touched at least once.
-///   * Hit counts are tracked per key and saturate at `u64::MAX`.
-///   * When `max_keys` is set, the tracker bounds itself to that value. When unset,
-///     it uses an internal observability budget and evicts least-recently-touched
-///     tracker entries after the budget is reached. This keeps `top_n` approximate
-///     instead of letting monitoring state grow without bound.
+/// `top_n` comes from a sidecar tracker, since governor's keyed store cannot be iterated: a key
+/// appears once touched, hit counts saturate at `u64::MAX`, and the tracker is bounded by
+/// `max_keys`, or without it by a fixed budget evicting the least recently touched, so `top_n`
+/// is approximate rather than unbounded.
 #[derive(Clone, Debug)]
 pub struct LimiterSnapshot {
 	pub key_count: usize,
@@ -55,7 +49,7 @@ where
 		}
 		key_count += self.shared.tier_cache.total_len();
 
-		// Per-entry estimate: K + governor's TAT (~24 bytes) + DashMap shard overhead (~16 bytes amortized).
+		// Per-entry estimate: K + governor's TAT (~24 bytes) + DashMap shard overhead (~16 amortized).
 		let per_entry = std::mem::size_of::<K>() + 24 + 16;
 		let approx_bytes = key_count.saturating_mul(per_entry).saturating_add(64);
 

@@ -35,12 +35,10 @@ const SUPPRESS = '*,*::before,*::after{transition:none!important;animation:none!
 
 /**
  * Settle the class and the cookie before the first frame, and again whenever the system's
- * preference moves, the sun rises or sets, or the tab comes back from hiding, which is when a timer
- * held through sleep would fire late. Each run reads the cookie afresh, so a mode chosen after the
- * page loaded is followed as one chosen before it. The same reading as `parseTheme`, `isDay` and
- * `paintOf`, written small; the tests run both. **Only a change the reader did not make turns as a
- * view transition**, with `theme-turn` on the root for `turn.css` to answer; the first frame and a
- * press cut. See spec/kit/theme.md, "A change nobody pressed for turns, every other cuts".
+ * preference moves, the sun rises or sets, or the tab comes back from hiding. Each run reads the
+ * cookie afresh, and does what `parseTheme`, `isDay` and `paintOf` do, written small, the tests
+ * running both. Only a change the reader did not make turns, by `theme-turn` on the root. See
+ * spec/kit/theme.md, "A change nobody pressed for turns, every other cuts".
  */
 export const themeScript =
 	'(function(){var d=document,h=d.documentElement,q=matchMedia(' +
@@ -83,7 +81,7 @@ export interface Settled {
 	theme: Theme;
 	/** What the control shows. */
 	choice: Choice;
-	/** The cookie's value as it should now stand, to be written where it differs from the one read. */
+	/** The cookie's value as it should now stand, written where it differs from the one read. */
 	value: string;
 }
 

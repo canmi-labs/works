@@ -1,10 +1,8 @@
 //! Sidecar key tracker that backs `max_keys` shedding and `LimiterSnapshot::top_n`.
 //!
-//! governor 0.10 only lets us read `len()` and call `retain_recent()` on a keyed state
-//! store; it does not expose per-key removal or iteration. So we keep our own table
-//! of observed keys: a hit counter plus a monotonic sequence stamp for approximate LRU
-//! eviction. Operations are O(log n) on touch (one `BTreeMap` insert + one remove of
-//! the previous stamp).
+//! governor 0.10 exposes only `len()` and `retain_recent()` on a keyed state store, so we
+//! keep our own table of observed keys: a hit counter plus a monotonic sequence stamp for
+//! approximate LRU eviction, O(log n) on touch.
 //!
 //! `max_keys` is best-effort for governor's state store because we cannot delete a
 //! specific key from governor. The tracker cap is strict for this sidecar; when a

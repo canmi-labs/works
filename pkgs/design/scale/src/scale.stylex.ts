@@ -1,8 +1,8 @@
 /**
- * The measures every component draws with, one value each and the same under every style: a style
- * changes colors, never a size. `defineConsts`, so a reading declaration keeps the value as written.
- * The `.stylex` in the name is the compiler's own requirement. See lib's spec/design/styles.md, "The
- * scale".
+ * The measures every component draws with, one value each and the same under every style: a
+ * style changes colors, never a size. `defineConsts`, so a reading declaration keeps the value as
+ * written. The `.stylex` in the name is the compiler's own requirement. See lib's
+ * spec/design/styles.md, "The scale".
  */
 
 import * as stylex from '@stylexjs/stylex';

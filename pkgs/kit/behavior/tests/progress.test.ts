@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { keepPosition, positionOf } from './progress';
-import { record, type Store } from './state';
+import { keepPosition, positionOf } from '../src/progress';
+import { record, type Store } from '../src/state';
 
 /** A record for one tab, as a project would declare it. */
 const tab = record('state', []);

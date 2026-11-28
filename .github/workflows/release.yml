@@ -21,24 +21,22 @@ jobs:
     runs-on: ubuntu-24.04-arm
     steps:
       # The workspace above the project, as it is checked out at home: its mise.toml pins the
-      # tools and its rust-toolchain.toml the compiler. Pinned to the workspace this repository was
-      # last built against, whose layout holds it at repos/lib, until the workspace is rebuilt.
+      # tools and its rust-toolchain.toml the compiler.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: canmi21/canmi
-          ref: 85779eec15c1bd842a0197fa8861ebff5627cdee
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: repos/lib
+          path: repos/canmi/lib
           fetch-depth: 0
       - uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
-      - working-directory: repos/lib
-        run: |
-          pnpm install --frozen-lockfile
-          mise run verify
+      - working-directory: repos/canmi/lib
+        run: pnpm install --frozen-lockfile
+      - working-directory: repos/canmi/lib
+        run: mise run verify
       - id: crates
         uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
-      - working-directory: repos/lib
+      - working-directory: repos/canmi/lib
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.crates.outputs.token }}
-        run: .mise/tasks/release
+        run: mise run release

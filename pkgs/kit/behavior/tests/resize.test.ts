@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { clampSpan, dividerScript, dragged, rememberedWidth, type Divider } from './resize';
-import { record, type Store } from './state';
+import { clampSpan, dividerScript, dragged, rememberedWidth, type Divider } from '../src/resize';
+import { record, type Store } from '../src/state';
 
 const reader = record('state', []);
 

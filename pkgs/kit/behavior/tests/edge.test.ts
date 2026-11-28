@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { edgeIntent, type EdgeWatch } from './edge';
+import { edgeIntent, type EdgeWatch } from '../src/edge';
 
 const LEFT: EdgeWatch = { side: 'left', within: 8, release: 24 };
 const RIGHT: EdgeWatch = { side: 'right', within: 8, release: 24 };

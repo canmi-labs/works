@@ -109,5 +109,7 @@ published: a consumer takes the crates from this checkout by a `[patch]`, in eit
 
 **`lib-local` is written once, here**: `.mise/tasks/consumer/lib-local.ts`, run by node with the
 consumer's root by the shim each consumer keeps as its `.mise/tasks/lib-local`, so web, infra and
-platform run one copy -- RFC zlifc. Its tests, `lib-local.test.ts` beside it, run in this
+platform run one copy -- RFC zlifc. Every file either mode rewrites is copied to the consumer's
+`.local/lib/` first, `--off` puts each back, and the consumer's `verify` refuses to pass while the
+copies exist, so neither a local version nor a `link:` reaches a commit. Its tests, `lib-local.test.ts` beside it, run in this
 repository's `mise run test`, and `mise run check` type-checks it with the packages.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { label, matches, shortcut } from './shortcut';
+import { label, matches, shortcut } from '../src/shortcut';
 
 type Press = Partial<KeyboardEvent> & { prevented?: boolean };
 
