@@ -27,16 +27,16 @@ jobs:
           repository: canmi21/canmi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: repos/canmi/lib
+          path: repos/canmi-labs/works
           fetch-depth: 0
       - uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
-      - working-directory: repos/canmi/lib
+      - working-directory: repos/canmi-labs/works
         run: pnpm install --frozen-lockfile
-      - working-directory: repos/canmi/lib
+      - working-directory: repos/canmi-labs/works
         run: mise run verify
       - id: crates
         uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
-      - working-directory: repos/canmi/lib
+      - working-directory: repos/canmi-labs/works
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.crates.outputs.token }}
         run: mise run release

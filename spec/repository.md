@@ -23,7 +23,7 @@ across a repository resolves only while both are cloned side by side.
 
 `mise run verify` checks every package here: type checks, clippy with warnings denied, oxlint --
 whose warnings fail only under `mise run audit` -- the Rust and TypeScript tests, and the package
-build. It is what `mise run check lib` dispatches to from the workspace, and what a release runs
+build. It is what `mise run check canmi-labs/works` dispatches to from the workspace, and what a release runs
 first.
 
 ## Versions and publishing

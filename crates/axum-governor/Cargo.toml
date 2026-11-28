@@ -1,12 +1,12 @@
 [package]
 name = "axum-governor"
-version = "2.1.4"
+version = "2.1.5"
 categories = ["network-programming", "web-programming"]
 edition = "2024"
 keywords = ["axum", "middleware", "ratelimit", "governor", "tower"]
 license = "MIT"
 readme = "README.md"
-repository = "https://github.com/canmi21/lib"
+repository = "https://github.com/canmi-labs/works"
 description = "Rate limiting middleware for Axum, powered by governor."
 
 [features]

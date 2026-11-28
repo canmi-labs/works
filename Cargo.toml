@@ -7,7 +7,7 @@ members = ["crates/*"]
 [workspace.package]
 edition = "2024"
 license = "MIT"
-repository = "https://github.com/canmi21/lib"
+repository = "https://github.com/canmi-labs/works"
 
 [workspace.lints.clippy]
 # `style` is left at clippy's default, a warning; see the workspace's spec/lint-format.md.
