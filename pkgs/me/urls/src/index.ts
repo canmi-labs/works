@@ -98,7 +98,7 @@ export const EXTERNAL = {
 	// Bases for social profile links. Handles are `@canmi/me/identity`'s; these are only where a
 	// handle is reachable.
 	//
-	// `twitter.com` rather than `x.com`, on both. The service renamed itself and kept the
+	// `twitter.com` rather than the renamed host, on both. The service renamed itself and kept the
 	// old host as a permanent redirect, which it will go on keeping -- too much of the web
 	// points at it to drop. So the choice is between a name its owner picked and the name
 	// everybody uses, at the cost of one redirect nobody waits on. See web's spec/twitter.md.
@@ -112,7 +112,7 @@ export const EXTERNAL = {
 	// X as its own API links it: a post at `<web>/<user>/status/<id>`, and the media it serves on
 	// `<media>`. Not `social.twitter`, which is where a page links the author's profile.
 	x: {
-		web: 'https://x.com',
+		web: 'https://twitter.com',
 		media: 'https://pbs.twimg.com',
 	},
 	// Where xAI publishes the Grok Build CLI that the platform's `grok` drives: `<base>/<channel>`
