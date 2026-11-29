@@ -35,7 +35,10 @@ class written here is generated; a caller's `class` is still taken and set after
 
 **A `.svelte` file is published as written** and imports its neighbors by the name the build gives
 them -- `./optics.js` for `optics.ts` -- since the app's Svelte compiles it and the build only
-copies it. **StyleX is compiled by the app**, so what is published keeps every `stylex.create` and
+copies it. **Each is declared beside it**, its `.svelte.d.ts` emitted by svelte2tsx as
+`@sveltejs/package` emits one, a generic kept, and named by its export's `types`, so an app's
+svelte-check holds every prop it passes; svelte2tsx reads TypeScript 6's API, which TypeScript 7 has
+not, so design's build holds TypeScript 6 while works' own check runs 7. **StyleX is compiled by the app**, so what is published keeps every `stylex.create` and
 `defineConsts` as written, for the app's StyleX plugin to compile with its own.
 
 ## A theme scope

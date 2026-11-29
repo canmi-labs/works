@@ -1,4 +1,30 @@
+import { existsSync } from 'node:fs';
+import { cp, mkdtemp, readdir, rm } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { emitDts } from 'svelte2tsx';
 import { defineConfig } from 'tsdown';
+
+/**
+ * Declares each component as `@sveltejs/package` does, svelte2tsx on ./tsconfig.json, and keeps
+ * its `.svelte.d.ts` beside the component in dist/, the modules' own declarations being tsdown's.
+ */
+async function declareComponents(): Promise<void> {
+	const here = import.meta.dirname;
+	const out = await mkdtemp(join(tmpdir(), 'design-declarations-'));
+	try {
+		const shims = createRequire(import.meta.url).resolve('svelte2tsx/svelte-shims-v4.d.ts');
+		await emitDts({ libRoot: here, svelteShimsPath: shims, declarationDir: out });
+		for (const file of await readdir(out, { recursive: true })) {
+			// A component's alone, as a `.svelte.ts` module is declared by tsdown with the rest.
+			const component = file.endsWith('.svelte.d.ts') && existsSync(join(here, file.slice(0, -5)));
+			if (component) await cp(join(out, file), join(here, 'dist', file));
+		}
+	} finally {
+		await rm(out, { recursive: true, force: true });
+	}
+}
 
 // One output per source file, named as the source is; what is not TypeScript, a component or a
 // sheet, is copied as it is, beside the modules it imports.
@@ -26,6 +52,7 @@ export default defineConfig({
 	platform: 'neutral',
 	dts: true,
 	outExtensions: () => ({ js: '.js', dts: '.d.ts' }),
+	hooks: { 'build:done': declareComponents },
 	copy: [
 		{ from: 'components/controls/src/button.svelte', to: 'dist/components/controls/src' },
 		{ from: 'components/controls/src/confirm-words.svelte', to: 'dist/components/controls/src' },

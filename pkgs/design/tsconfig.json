@@ -1,0 +1,19 @@
+{
+	// What design's components are declared against, for svelte2tsx's emit at the build; works'
+	// own type check is the root's program, which leaves `.svelte` to Svelte.
+	"compilerOptions": {
+		"target": "es2023",
+		"module": "preserve",
+		"moduleResolution": "bundler",
+		"moduleDetection": "force",
+		"strict": true,
+		"allowImportingTsExtensions": true,
+		"verbatimModuleSyntax": true,
+		"isolatedModules": true,
+		"skipLibCheck": true,
+		"lib": ["es2023", "dom", "dom.iterable"],
+		"types": []
+	},
+	"include": ["**/*.ts", "**/*.svelte"],
+	"exclude": ["node_modules", "dist", "**/*.test.ts", "tsdown.config.ts"]
+}
