@@ -111,7 +111,8 @@
 		"prepare": "tsdown"
 	},
 	"dependencies": {
-		"core-js": "^3.50.0"
+		"core-js": "^3.50.0",
+		"esm-env": "^1.2.2"
 	},
 	"devDependencies": {
 		"@canmi/kit": "workspace:*",

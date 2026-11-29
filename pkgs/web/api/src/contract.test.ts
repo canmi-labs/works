@@ -2,8 +2,8 @@
 import * as v from 'valibot';
 import { describe, expect, it, vi } from 'vitest';
 
-const env = vi.hoisted(() => ({ dev: true }));
-vi.mock('$app/env', () => env);
+const env = vi.hoisted(() => ({ DEV: true }));
+vi.mock('esm-env', () => env);
 const { addressOf, canonical, provedFor } = await import('./contract.ts');
 type Contract = import('./contract.ts').Contract;
 
@@ -46,12 +46,12 @@ describe('canonical', () => {
 
 describe('addressOf', () => {
 	it('is the name in development', () => {
-		env.dev = true;
+		env.DEV = true;
 		expect(addressOf('label', label())).toBe('label');
 	});
 
 	it('is eight hex digits in a build, moving with the contract and not with a message', () => {
-		env.dev = false;
+		env.DEV = false;
 		const address = addressOf('label', label());
 		expect(address).toMatch(/^[0-9a-f]{8}$/);
 		expect(addressOf('label', label())).toBe(address);
@@ -61,6 +61,6 @@ describe('addressOf', () => {
 		};
 		expect(addressOf('label', reworded)).toBe(address);
 		expect(addressOf('label', { ...label(), revision: 2 })).not.toBe(address);
-		env.dev = true;
+		env.DEV = true;
 	});
 });

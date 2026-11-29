@@ -279,6 +279,9 @@ importers:
       core-js:
         specifier: ^3.50.0
         version: 3.50.0
+      esm-env:
+        specifier: ^1.2.2
+        version: 1.2.2
     devDependencies:
       '@canmi/kit':
         specifier: workspace:*

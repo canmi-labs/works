@@ -21,6 +21,7 @@ export default defineConfig({
 		'sentry/src/server.ts',
 		'seams/src/index.ts',
 		'api/src/contract.ts',
+		'api/src/prefix.ts',
 		'api/src/hex.ts',
 		'api/src/kept.ts',
 		'api/src/hold.ts',

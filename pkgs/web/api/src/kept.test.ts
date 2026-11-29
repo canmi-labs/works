@@ -1,8 +1,6 @@
 // What the server keeps of live answers, named and asked for.
-import { describe, expect, it, vi } from 'vitest';
-
-vi.mock('$app/env', () => ({ dev: true }));
-const { asksOf, KEPT_ADDRESS, keptAddress, keptOnServer, paramsKey } = await import('./kept.ts');
+import { describe, expect, it } from 'vitest';
+import { asksOf, KEPT_ADDRESS, keptAddress, keptOnServer, paramsKey } from './kept.ts';
 
 const FACETS = {
 	zones: { source: 'live', persist: true },

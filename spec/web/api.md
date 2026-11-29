@@ -9,7 +9,9 @@ names, parameters and answers are typed by the registries, so a facet or a comma
 exist, a live facet a load would wait on, or a parameter of the wrong shape does not type-check.
 **What the server reads too stays a plain module**: the contracts and their addresses,
 `@canmi/web/api/contract`; what the server keeps of live answers, `/api/kept`; and the head's hold,
-`/api/hold`, so a router keys its readers by the same names and stays exhaustive. What only the app
+`/api/hold`, so a router keys its readers by the same names and stays exhaustive. **A plain module
+needs none of SvelteKit's modules**, as a Worker's second build bundles it outside SvelteKit: it reads
+development through `esm-env`, and `plain.test.ts` loads each with nothing standing in for `$app`. What only the app
 knows comes in as an option: where the cache is kept on disk, the words a lost read is answered in,
 how a recent proof is asked over the page, the wait the page shows while a command is under way,
 where a path was scrolled to, and where a blown fuse is said. The console's architecture is the one

@@ -4,7 +4,8 @@
  * answer is served for `KEPT_ON_SERVER_MS` at most, and past that a reload is held as ./hold.ts
  * has it. See spec/web/api.md, "The server keeps the latest live answers".
  */
-import { PREFIX, type Facets, type FacetNameOf } from './contract.ts';
+import type { Facets, FacetNameOf } from './contract.ts';
+import { PREFIX } from './prefix.ts';
 
 /** How long the server serves a kept answer and keeps it, the one place the hour is set. */
 export const KEPT_ON_SERVER_MS = 60 * 60 * 1000;

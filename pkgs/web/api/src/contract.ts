@@ -2,14 +2,14 @@
  * A call's contract, what it takes and what it answers as Valibot schemas, and the address it is
  * asked at under `/api/`: its name in development, and in a build the short hex of a BLAKE3 over
  * its name, revision and both schemas, so the address moves with them alone. Read by the server and
- * the page alike. See spec/web/api.md, "A call is a facet or a command under /api/".
+ * the page alike, and by a build outside SvelteKit, so it needs none of SvelteKit's modules. See
+ * spec/web/api.md, "A call is a facet or a command under /api/".
  */
-import { dev } from '$app/env';
+import { DEV } from 'esm-env';
 import type * as v from 'valibot';
 import { digestOf, shortHex } from './hex.ts';
 
-/** Where every facet is asked, on whatever origin the page stands at, a custom domain's too. */
-export const PREFIX = '/api/';
+export { PREFIX } from './prefix.ts';
 
 type Schema = v.GenericSchema;
 
@@ -103,7 +103,7 @@ export function canonical(value: unknown): unknown {
 
 /** The address `name` is asked at, under `PREFIX`. */
 export function addressOf(name: string, contract: Contract): string {
-	if (dev) return name;
+	if (DEV) return name;
 	const text = JSON.stringify([
 		name,
 		contract.revision,
