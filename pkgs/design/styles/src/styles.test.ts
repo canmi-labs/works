@@ -1,10 +1,13 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CONTRACT } from '../../contract/src/index.ts';
 
-/** Every style is a stylesheet beside this test; what a style keeps under it is in a directory. */
+/** The directory the styles stand in, beside the frame's sheets and each style's palette. */
 const STYLES = import.meta.dirname;
+
+/** Each style, a stylesheet giving the contract its values; the other sheets here are no style. */
+const STYLE_SHEETS = ['mono.css'];
 
 /** The names a rule declares, from its selector's opening brace to its close. */
 function declared(css: string, selector: RegExp): string[] {
@@ -13,7 +16,7 @@ function declared(css: string, selector: RegExp): string[] {
 	return [...body.matchAll(/^\t(--[a-z0-9-]+):/gm)].map(([, name]) => name as string);
 }
 
-describe.each(readdirSync(STYLES).filter((file) => file.endsWith('.css')))('%s', (file) => {
+describe.each(STYLE_SHEETS)('%s', (file) => {
 	const css = readFileSync(join(STYLES, file), 'utf8');
 
 	it("gives every name in the contract a value, on the root and on either theme's mark", () => {
@@ -37,7 +40,7 @@ describe.each(readdirSync(STYLES).filter((file) => file.endsWith('.css')))('%s',
  */
 describe('mono', () => {
 	const mono = readFileSync(join(STYLES, 'mono.css'), 'utf8');
-	const palette = readFileSync(join(STYLES, 'mono', 'palette.css'), 'utf8');
+	const palette = readFileSync(join(STYLES, 'palette.css'), 'utf8');
 
 	/** The body of the first rule whose selector list starts as `head` does. */
 	const block = (css: string, head: RegExp) => {

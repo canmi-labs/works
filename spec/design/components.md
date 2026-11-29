@@ -2,8 +2,9 @@
 
 What `@canmi/design` draws: each a unit an interface is made of, standing on the contract and the
 scale -- [styles.md](styles.md). What frames a whole page is a layout, not a component --
-[layouts.md](layouts.md). Its layers and who is on it are web's
-`spec/architecture/space.md`, "The design system: its layers, and a style across them".
+[layouts.md](layouts.md). Each is the console's own, moved here as it draws there, and is exported
+by its name: `@canmi/design/components/<name>.svelte`, and a module beside it as
+`@canmi/design/components/<name>`.
 
 ## What makes a component, and what does not
 
@@ -27,22 +28,15 @@ here, and the app reads it back.
 
 ## How one is written
 
-**A component is styled with StyleX alone**, on the contract's names and the scale. An app's
-Tailwind reads the app's own files and never `node_modules`, so a Tailwind class written here would
-draw nothing; a caller's `class` is still taken and set after the component's own.
+**A component draws with StyleX and frames with Tailwind**, on the contract's names and the scale,
+the two put on one element by `framed`, [styles.md](styles.md), "Tailwind is the frame, opened only
+as far as the design allows". The app names design's `dist/` among Tailwind's sources, so a frame
+class written here is generated; a caller's `class` is still taken and set after the component's own.
 
 **A `.svelte` file is published as written** and imports its neighbors by the name the build gives
 them -- `./optics.js` for `optics.ts` -- since the app's Svelte compiles it and the build only
-copies it.
-
-## A link to a page
-
-**`@canmi/design/components/nav-link.svelte` is one page in a list of pages**: an 18px icon and the
-page's name, 2.25rem tall, `--interaction-subtle` under the pointer and `--interaction-muted` when
-it is the page being read -- the two lower ranks, since a chosen page stands among pages that can be
-pointed at, and the hover must stay below it. Its `current` is what assistive technology is told --
-`page` where it is the page, `true` where the page is somewhere under it -- and either draws it
-selected. It is a component and not the sidebar's: a list of pages may stand anywhere.
+copies it. **StyleX is compiled by the app**, so what is published keeps every `stylex.create` and
+`defineConsts` as written, for the app's StyleX plugin to compile with its own.
 
 ## A theme scope
 
@@ -68,23 +62,11 @@ here on 2026-10-11.
 
 ## A tooltip
 
-**`@canmi/design/components/tooltip.svelte` names what it holds, in as few words as say it**, in a
-small card on the surface above it, its point down at the middle: shown while the pointer rests on
-what it holds or the keyboard is inside it, and never the browser's own `title`, which waits, cannot
-be styled, and is not read the same way by every reader. Its words are a caption's, medium weight,
-in the strong text; what it holds is told of it by `aria-describedby` while it shows. A tooltip
-names; anything a reader would act on belongs in a card of its own. **A tip is for a mark that says
-less than its name**, a swatch or an icon with nothing beside it; where the name already stands next
-to what it holds, nothing shows on the pointer and the mark keeps its own action. **Marks with tips
-in a row share the gaps between them**: each takes half of the gap on either side as its own,
-unseen, so the pointer crossing the row never falls between two and the tip follows it without a
-break. Its point stands at the card's middle as the browser places it, never measured, so it is
-right from the first frame. **A pointer that leaves the window sends no leave**, so every tip
-checks, on each `pointerover` the document gets, that the element under the pointer is still inside
-what it holds, and closes when it is not: the first move back into the window settles every tip left
-open. A tip the keyboard opened is held by focus alone and closes when focus leaves; **focus counts
-only where it is `:focus-visible`**, so the focus a click leaves on a button holds nothing open once
-the pointer goes. Why, and what was tried first, is RFC 0qssu.
+**A tooltip, `@canmi/design/components/tooltip.svelte`, stands in the theme, never inverted**: on the
+theme's own surface and rule as a menu's panel does, light in the light theme and dark in the dark,
+its point drawn in the same two colors over the label's rule, and never in the words' ink turned
+into a ground. It names what it holds, in as few words as say it, and never by the browser's own
+`title`. `info.svelte` is a tooltip on an info mark, for a note beside a label.
 
 ## An error page
 
@@ -151,3 +133,70 @@ because two circles and the stem sit on the left and one on the right. Its corre
 quarters of that, 1.5 units right, since a drawing moved all the way to its centroid reads as having
 overshot. The table holds one row per icon, so an icon is corrected once and is the same wherever it
 appears.
+
+## A link is never underlined
+
+No link drawn on design is underlined, at rest or pointed at: a link in running words is told apart
+by its stronger ink alone, and an app takes the line off every `a` in its own sheet.
+
+## A button says its tone and whether it may be pressed, apart
+
+A button's tone, primary, danger or warning, says what the action is; whether it may be pressed is
+said apart, the same for every tone: one that cannot be is a neutral wash with faint words, a
+`not-allowed` cursor and no change under a pointer, never faded and never tinted,
+`@canmi/design/components/button.svelte`. A card refusing what it holds says so by its words in
+critical and its rule round in critical, its foot on its own ground, and its button simply waits.
+
+## A lone action stands bare, and a menu only where a neighbour holds more
+
+A row's actions go in a menu behind its three dots, `more-menu.svelte`, only where the rows around it
+hold more than one; where every row of a list holds one, each stands bare, pressed twice when it
+cannot be undone, by the author's word. Such an action is a `compact` button, 24px, its row's words'
+own height, its inline padding 8px and its corner `chip`, beside an icon button's `xs` of the same
+side; `small`, 32px, stays a card's lesser action and `regular`, 40px, its main one. Its words may
+widen as it asks a second press, never narrow.
+
+## An action asked twice in place
+
+An action in a row or a menu that cannot be undone runs on a second press, and the first asks for it
+there: its words turn to `Confirm` in the action's tone, warning yellow or critical red, while its
+ground and border stay as they were, and a menu stays open. The words keep at least the room the
+action's own took, so a longer action never shrinks and a shorter one grows only once asked.
+Pressing elsewhere or closing the menu puts it back. `confirm-words.svelte` holds the words for a
+button's `armed` and a menu row's `confirm`. A card's two-press Save keeps its own solid Confirm.
+
+## A word the interface repeats is not selectable, and everything else is
+
+Text a person may want to copy is selectable wherever it stands, inside a link, a button or a fold's
+head alike, by the author's word: an item of a sidebar, a card's title and lead, a note, a refusal,
+and every value. What the interface repeats is not: a kind's name, a status word, a button's verb, a
+count, a group's heading and a bar's page title, marked by `REPEATED` of
+`@canmi/design/styles/selecting`. A link is not draggable, so a drag inside it selects rather than
+carrying the link, and a head holding selectable text is not a `<button>`, inside which Firefox
+selects nothing.
+
+## A field is marked wrong once left
+
+A form of several fields says nothing of a field the person has not reached, by the author's word:
+an empty field is no problem, and Save stays dimmed until every field is filled and none is wrong. A
+field filled wrongly is marked, and its problem said in the card's foot, once the person leaves it
+with something in it, and from then on as it is typed, so a mend clears the mark at once. What the
+server refuses is said once Save was pressed. A card of one field keeps checking it as it is typed.
+
+## A notice says what has no card to say it
+
+A problem is said in its card's foot where a card holds the thing done, and where none does it is
+said as a notice, by the author's word: a line in its tone, critical, warning, success or info, with
+its icon and a way to close it, standing in the window's top right under the top bar, newest last and
+three at most, the oldest going as one more comes. It goes by itself after six seconds, its time
+held while pointed at or focused, and comes and goes from the right, at once where less motion is
+asked; a critical one is told to assistive technology at once. A page raises one by `notify` of
+`@canmi/design/components/notify`, and the app's root layout draws the corner once,
+`notices.svelte`.
+
+## A theme switch
+
+`theme-switch.svelte` is a quick switch between light and dark, wherever one stands: a press always
+fixes the color opposite the one painted, so a theme following the system or the sun stops until a
+preferences page saves that again. It paints at once through `@canmi/kit/theme` and holds the choice
+in `@canmi/kit/theme/applied`, so every switch shows the same, [../kit/theme.md](../kit/theme.md).

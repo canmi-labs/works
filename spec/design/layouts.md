@@ -1,7 +1,8 @@
 # Layouts
 
-What `@canmi/design` frames a page with. A layout stands between the components and an app's own
-interface: it may draw components, and no component draws it -- [components.md](components.md).
+What `@canmi/design` frames a page with, exported as `@canmi/design/layouts/<name>.svelte` and a
+module beside it as `@canmi/design/layouts/<name>`. A layout stands between the components and an
+app's own interface: it may draw components, and no component draws it -- [components.md](components.md).
 
 ## A layout owns the viewport, so it is never put inside anything
 
@@ -19,7 +20,7 @@ by hand from the other.
 
 ## The shell
 
-**`@canmi/design/layouts/shell.svelte` is the console's frame.** The sidebar down the left, 15rem
+**`@canmi/design/layouts/shell.svelte` is the frame an app's pages stand in**, the console's. The sidebar down the left, 15rem
 wide: its head as tall as the top bar, inset 0.75rem; its pages below, inset as the head is and a
 quarter rem from the head, scrolling on their own; its foot under them. **The head is the app's to
 give or leave out** -- the console's holds finding, space's sidebar has none -- and without one the
@@ -50,3 +51,59 @@ app bound and with its scroll, for an app that keeps a reader's place in it.
 
 **Neither bar is selectable, and the page is**; what a reader would quote in a bar is made
 selectable by the app where it stands.
+
+**What only the app's framework knows reaches the shell as a prop**: `afterNavigate`, which it calls
+with what to do after each move to another page, as SvelteKit's `afterNavigate` is passed, and the
+loading bar's `navigating`, a getter saying whether a move is under way, as SvelteKit's
+`navigating.to` says. Design imports no framework, [styles.md](styles.md), "Design builds on kit,
+and on no framework".
+
+## A narrow screen keeps the page first and the sidebar in a drawer
+
+Below 48rem the shell stands the top bar first and the page under it, by the author's word: the bar
+holds the menu, the page's title and the theme switch, and the bar's left place moves to the top of
+the drawer. The menu draws the sidebar from the left as a drawer over the page, the page dimmed
+under it, closed by a press on the page, a move or Escape. The page runs under the browser's own
+bars, `viewport-fit=cover`, its bar, its drawer and its foot kept clear by the safe area's insets,
+and `page.svelte` holds a narrower inset. Safari colors its bottom bar from what stands at the
+page's bottom edge, so while the drawer is drawn a strip of the drawer's surface stands there, and
+for a moment after it closes a strip of the page's ground.
+
+## A list of pages
+
+**`nav-link.svelte` is one page in a list of pages**: an 18px icon, or the app's own mark given as
+the `mark` snippet, and the page's name. Its `current` is what assistive technology is told, `page`
+where it is the page and `true` where the page is somewhere under it, and either draws it selected.
+**An entry leading a level below ends in a chevron**, `deeper`, as quiet as the way back up,
+`up-link.svelte`; `back-link.svelte` is the way back to where the reader came from.
+
+**A list's selection glides to the page pressed**, by the author's word: one wash drawn under the
+page being read, `nav-selection.svelte`, which springs from the row it stood on to the one pressed,
+its height following, at once where less motion is asked. Each row keeps the wash under the pointer
+as its own, `lifted`, and draws its own selection until the list's stands, handing it over in one
+frame. It is the reader's to turn off, kept by the app and passed as `glide`, and holds only while
+motion is not reduced.
+
+**A wait outlasting a glance draws a thin bar across the top**, `loading-bar.svelte`: while a move
+is under way or `waiting` of `waiting.svelte` holds, shown after 120ms, easing toward the end and
+never reaching it, still for a reader moving less.
+
+## A move between pages carries its cards
+
+By the author's word, a move between two pages of the same host is carried by their cards as a
+container transform, `carry` of `@canmi/design/layouts/morph` on the app's `onNavigate`, and
+`move.css`: every card marks its outer frame `data-card`, and each card of the page left shares a
+view transition name with the new page's card of the same place among them. The transition draws
+each outline itself at every size, its ground, rule, radius and corner shape easing from the old
+card's to the new card's, on the author's spring of a card changing state, stiffness 280 and damping
+32 on a mass of one, drawn by CSS as a `linear()` curve, its length following how far the outlines
+travel. The contents cross with a blur, and a word or a mark standing the same on both pages slides
+whole and sharp. Only cards with a match move. Which parts run is the reader's, kept by the app and
+passed as `moves`: `cards` whether a move is carried at all, `pieces` whether the words and marks
+slide; both hold only while motion is not reduced.
+
+## A page and its head
+
+`page.svelte` is a page's column inside the shell, and `page-head.svelte` its top: the title, named
+once in the top bar and here for assistive technology alone, a line of facts or the page's own
+`start`, as a search field, on the left, and the page's actions on the right.

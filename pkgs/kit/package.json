@@ -1,7 +1,7 @@
 {
 	"name": "@canmi/kit",
 	"version": "0.0.0",
-	"description": "Theme, tokens and motion for my sites.",
+	"description": "The framework-free base my sites stand on.",
 	"keywords": [
 		"canmi",
 		"design-tokens",

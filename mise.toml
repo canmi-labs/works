@@ -1,5 +1,8 @@
+# A package reads another's types and modules from its dist/, which the build clears and writes
+# again, so the type check and the tests wait for it rather than racing it.
 [tasks.check]
 description = "Type-check every crate and its targets, and every package's TypeScript"
+depends = ["build"]
 run = ["cargo check --all-targets", "pnpm exec tsc -p tsconfig.json"]
 
 # Both feature extremes are linted because every optional feature has a `not(feature)` twin
@@ -14,6 +17,7 @@ run = [
 
 [tasks.test]
 description = "Run every crate's tests at both feature extremes, every package's, and the consumers' lib-local's"
+depends = ["build"]
 run = ["cargo test --all-features", "cargo test --no-default-features", "pnpm exec vitest run"]
 
 # What is published is what this builds, so a package that does not build is a failed change.

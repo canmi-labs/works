@@ -1,0 +1,143 @@
+<script lang="ts">
+	/**
+	 * An action, filled in the strongest ink when it is the page's primary one and on the surface
+	 * otherwise. bits-ui draws it, a link when it has an `href`. Whatever its tone, one that cannot
+	 * be pressed is drawn one way, a neutral wash with faint words, and answers no pointer.
+	 */
+	import * as stylex from '@stylexjs/stylex';
+	import { Button } from 'bits-ui';
+	import { framed } from '../../../styles/src/framed.js';
+	import { REPEATED } from '../../../styles/src/selecting.js';
+	import { duration, fontSize, fontWeight } from '../../../scale/src/scale.stylex.js';
+
+	let {
+		variant = 'secondary',
+		size = 'regular',
+		nested = false,
+		wide = false,
+		armed,
+		...rest
+	}: Button.RootProps & {
+		/**
+		 * `danger` for an action that cannot be undone, laid solid in critical, and `warning` for one
+		 * asked about before it is done, laid solid in warning; `quiet` for one a row keeps in reserve,
+		 * its words alone until a pointer is on it.
+		 */
+		variant?: 'primary' | 'secondary' | 'danger' | 'warning' | 'quiet';
+		/**
+		 * `small` for a card's lesser action, `compact` for the one action a list's row shows bare, its
+		 * words' own height, spec/design/components.md.
+		 */
+		size?: 'regular' | 'small' | 'compact';
+		/**
+		 * Sitting in its container's corner, so its corner is concentric with the container's, a plain
+		 * arc, or the squircle's curve where `squircle`.
+		 */
+		nested?: boolean | 'squircle';
+		/** The width of what holds it, as a card's actions are. */
+		wide?: boolean;
+		/** Asking a second press, its words alone turned to the tone, by ./confirm-words.svelte. */
+		armed?: 'warning' | 'critical';
+	} = $props();
+
+	const styles = stylex.create({
+		base: {
+			height: '2.5rem',
+			paddingInline: '1rem',
+			fontSize: fontSize.body,
+			fontWeight: fontWeight.medium,
+			cursor: 'pointer',
+			transitionProperty: 'color, background-color, border-color',
+			transitionDuration: duration.base,
+		},
+		small: { height: '2rem', paddingInline: '0.75rem', fontSize: fontSize.label },
+		compact: { height: '1.5rem', paddingInline: '0.5rem', fontSize: fontSize.label },
+		wide: { width: '100%' },
+		primary: {
+			backgroundColor: {
+				default: 'var(--foreground-strong)',
+				// The ink thinned under the pointer, a muted share of what is behind it let through.
+				':hover': 'color-mix(in oklab, var(--foreground-strong), transparent var(--mix-muted))',
+			},
+			borderColor: 'transparent',
+			color: 'var(--background-base)',
+		},
+		danger: {
+			backgroundColor: {
+				default: 'var(--status-critical)',
+				':hover': 'color-mix(in oklab, var(--status-critical), transparent var(--mix-muted))',
+			},
+			borderColor: 'transparent',
+			color: 'var(--foreground-on-status)',
+		},
+		warning: {
+			backgroundColor: {
+				default: 'var(--status-warning)',
+				':hover': 'color-mix(in oklab, var(--status-warning), transparent var(--mix-muted))',
+			},
+			borderColor: 'transparent',
+			color: 'var(--foreground-on-warning)',
+		},
+		secondary: {
+			backgroundColor: {
+				default: 'var(--background-surface)',
+				':hover': 'var(--interaction-subtle)',
+			},
+			borderColor: 'var(--border-default)',
+			color: 'var(--foreground-strong)',
+		},
+		/** The tone's words on the ground as it was; yellow is deepened toward the ink on light. */
+		warningWords: {
+			color: {
+				default: 'var(--status-warning)',
+				':is([data-theme=light] *)':
+					'color-mix(in oklab, var(--status-warning), var(--foreground-strong) var(--mix-strong))',
+			},
+		},
+		criticalWords: { color: 'var(--status-critical)' },
+		/** Not to be pressed, the same for every tone, and still under a pointer. */
+		still: {
+			backgroundColor: 'var(--interaction-strong)',
+			borderColor: 'var(--border-default)',
+			color: 'var(--foreground-subtle)',
+			cursor: 'not-allowed',
+		},
+		// Washed under the pointer unless disabled, a link as well, which is never `:enabled`.
+		quiet: {
+			backgroundColor: {
+				default: 'transparent',
+				':hover:not(:disabled)': 'var(--interaction-subtle)',
+			},
+			borderColor: 'transparent',
+			color: {
+				default: 'var(--foreground-muted)',
+				':hover:not(:disabled)': 'var(--foreground-strong)',
+			},
+		},
+	});
+</script>
+
+<Button.Root
+	{...rest}
+	{...framed(
+		`inline-flex items-center justify-center gap-2 border whitespace-nowrap ${REPEATED} ${
+			nested === 'squircle'
+				? 'rounded-nested-squircle'
+				: nested
+					? 'rounded-nested'
+					: size === 'compact'
+						? 'rounded-chip'
+						: size === 'small'
+							? 'rounded-control'
+							: 'rounded-field'
+		}`,
+		styles.base,
+		styles[variant],
+		size === 'small' && styles.small,
+		size === 'compact' && styles.compact,
+		wide && styles.wide,
+		armed === 'warning' && styles.warningWords,
+		armed === 'critical' && styles.criticalWords,
+		rest.disabled && styles.still,
+	)}
+/>

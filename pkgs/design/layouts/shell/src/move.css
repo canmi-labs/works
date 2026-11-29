@@ -1,0 +1,41 @@
+/* A move between two pages of the same host, carried by their cards as a container transform, the
+   root marked `page-move` for the one transition so the theme's wipe and any other are left alone.
+   ./morph.ts names the cards and the pieces standing the same on both pages, sets the curve and
+   the move's length, and writes each card's own outline, snapshots and crossing as it moves.
+   spec/design/layouts.md, "A move between pages carries its cards". */
+
+/* The page around the cards cuts at once; a named part outranks `*`, so these hold for it alone. */
+.page-move::view-transition-old(root) {
+	display: none;
+}
+
+.page-move::view-transition-new(root) {
+	animation: none;
+}
+
+.page-move::view-transition-group(root) {
+	animation: none;
+}
+
+/* Every outline and every piece moves on the author's spring, over the move's whole length. */
+.page-move::view-transition-group(*) {
+	animation-duration: var(--page-move-duration);
+	animation-timing-function: var(--page-move-ease);
+}
+
+/* A card's contents cross with a blur: the old holds a moment and goes soft as it fades, the new
+   comes soft and sharpens as it rises, the two together never fainter than one, and where they
+   meet both are soft, so no blank shows and no two lines of words are read over each other. */
+@keyframes page-move-out {
+	to {
+		opacity: 0;
+		filter: blur(6px);
+	}
+}
+
+@keyframes page-move-in {
+	from {
+		opacity: 0;
+		filter: blur(6px);
+	}
+}

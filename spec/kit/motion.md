@@ -11,7 +11,9 @@ reader's own choice, kept in the `motion` cookie by `@canmi/kit/motion/preferenc
 before the first frame by its `motionScript`, the device's setting taken on a first visit; the
 server, which draws no motion, reads as stilled.
 
-**Svelte's own motion is not used.** No `svelte/motion` -- its `Tween` and `Spring` -- none of
-the transitions `svelte/transition` ships, no `svelte/animate`, and no `animate:` directive. Their timings would be a second set of numbers
-beside GSAP's. A Svelte transition is used only as the hook GSAP draws in, as `shift` and `glide`
-are, its `duration` the one the movement runs for.
+**Svelte's own motion is not used.** No `svelte/motion` -- its `Tween` and `Spring` -- no
+`svelte/animate`, and no `animate:` directive. Their timings would be a second set of numbers
+beside GSAP's. A Svelte transition is the hook GSAP draws in, as `shift` and `glide` are, its
+`duration` the one the movement runs for, and `svelte/transition`'s own `fly` and `fade` are used
+where a part comes and goes whole, as a notice and a face do, at no duration where less motion is
+asked.

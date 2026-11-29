@@ -32,7 +32,7 @@ first.
 day, and the release's number within that day from 0 -- `2026.1004.0`, then `2026.1004.1`; the
 fourth of January is `2026.104.0`. Nothing is zero-padded, which semver forbids. A day holds as many
 releases as it needs, so a change is never held back for the date to turn. `@canmi/me`,
-`@canmi/design`, `@canmi/kit`, `@canmi/ui` and `@canmi/web` are dated, and the `canmi` crate takes `@canmi/me`'s
+`@canmi/design`, `@canmi/kit` and `@canmi/web` are dated, and the `canmi` crate takes `@canmi/me`'s
 version. The earlier `2026.10.3` and `2026.10.4` were `YYYY.M.D`, and sort below every one since.
 
 **A dated package is published on demand, and a push to main publishes nothing**, by the author's

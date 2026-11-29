@@ -1,23 +1,23 @@
 /**
- * The measures every component draws with, one value each and the same under every style: a
- * style changes colors, never a size. `defineConsts`, so a reading declaration keeps the value as
- * written. The `.stylex` in the name is the compiler's own requirement. See lib's
- * spec/design/styles.md, "The scale".
+ * The measures every component draws with, the same under every style, as a style changes
+ * colors and never a size. `defineConsts` keeps a value as written, and `.stylex` in the name is
+ * the compiler's. See spec/design/styles.md, "The scale".
  */
 
 import * as stylex from '@stylexjs/stylex';
 
 /**
- * A corner's rounding, five steps and the pill; the same steps and values as Tailwind's
- * `rounded-*`. One of two corners nested is worked out from the other, spec/design/styles.md.
+ * A corner's rounding by what it rounds, six steps and the pill, as `rounded-*` names them in
+ * ../../styles/src/tailwind.css. One of two corners nested is the outer less the padding between.
  */
 export const radius = stylex.defineConsts({
-	xs: '0.125rem',
-	sm: '0.25rem',
-	md: '0.375rem',
-	lg: '0.5rem',
-	xl: '0.75rem',
-	full: 'calc(infinity * 1px)',
+	chip: 'var(--radius-chip)',
+	control: 'var(--radius-control)',
+	field: 'var(--radius-field)',
+	panel: 'var(--radius-panel)',
+	card: 'var(--radius-card)',
+	stage: 'var(--radius-stage)',
+	full: 'var(--radius-full)',
 });
 
 /** Type sizes named for what they set, smallest first. */
@@ -52,6 +52,19 @@ export const fontWeight = stylex.defineConsts({
 export const borderWidth = stylex.defineConsts({
 	/** One device pixel's rule at the default density. */
 	hairline: '1px',
+});
+
+/**
+ * How wide a ring around a control is drawn, by what it says. See spec/design/styles.md,
+ * "The focus ring marks the control a key reached, in its shape".
+ */
+export const ring = stylex.defineConsts({
+	/** A choice standing unpicked, its own rule in `--border-default`. */
+	rest: '1px',
+	/** The accent of every ring, flush or apart, a key's focus always among them. */
+	bold: '2px',
+	/** How far a ring stands apart from a bare mark it surrounds. */
+	offset: '2px',
 });
 
 export const duration = stylex.defineConsts({

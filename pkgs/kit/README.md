@@ -1,9 +1,8 @@
 # Kit
 
-Theme, tokens and motion for my sites.  
-Built on StyleX and Svelte, mostly for my own projects.
-
-Frozen and to be deprecated: new work goes to [`@canmi/design`](https://www.npmjs.com/package/@canmi/design).
+The framework-free base my sites stand on.  
+State, behavior, theme and motion, which [`@canmi/design`](https://www.npmjs.com/package/@canmi/design)
+builds on. Mostly for my own projects.
 
 ## License
 

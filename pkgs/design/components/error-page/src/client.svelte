@@ -11,22 +11,15 @@
 	let {
 		message = 'This page crashed in the browser. Describing what you were doing helps',
 		offer,
-	}: { message?: string; offer: Snippet } = $props();
+		reason,
+	}: {
+		message?: string;
+		offer: Snippet;
+		/** Why it stopped, under the way out, where the page is one the app refuses. */
+		reason?: string;
+	} = $props();
 
 	const styles = stylex.create({
-		page: {
-			display: 'flex',
-			minHeight: 'calc(100dvh - 10rem)',
-			alignItems: 'center',
-			justifyContent: 'center',
-		},
-		column: {
-			display: 'flex',
-			flexDirection: 'column',
-			alignItems: 'center',
-			gap: '1rem',
-			textAlign: 'center',
-		},
 		said: {
 			fontSize: fontSize.body,
 			lineHeight: lineHeight.relaxed,
@@ -40,9 +33,12 @@
 	});
 </script>
 
-<div class={stylex.attrs(styles.page).class}>
-	<div class={stylex.attrs(styles.column).class}>
+<div class="flex grow items-center justify-center">
+	<div class="flex flex-col items-center gap-4 text-center">
 		<h1 class={stylex.attrs(styles.said).class}>{message}</h1>
-		<p class={stylex.attrs(styles.offer).class}>{@render offer()}</p>
+		<div class="flex flex-col gap-1">
+			<p class={stylex.attrs(styles.offer).class}>{@render offer()}</p>
+			{#if reason}<p class={stylex.attrs(styles.offer).class}>{reason}</p>{/if}
+		</div>
 	</div>
 </div>

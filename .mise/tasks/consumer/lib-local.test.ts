@@ -60,7 +60,7 @@ beforeEach(() => {
 	const lib = join(base, 'lib');
 	for (const [name, built] of [
 		['kit', true],
-		['ui', false],
+		['design', false],
 	] as const) {
 		const directory = join(lib, 'pkgs', name);
 		mkdirSync(directory, { recursive: true });
@@ -94,7 +94,7 @@ describe('lib-local', () => {
 		expect(workspace).toContain('overrides:\n  # Written by `mise run lib-local --link`');
 		expect(workspace).toContain("  '@canmi/kit': link:../lib/pkgs/kit\n  # Kept.");
 		// Only what a manifest here names is linked; the package.json is left as it was.
-		expect(workspace).not.toContain('@canmi/ui');
+		expect(workspace).not.toContain('@canmi/design');
 		expect(read('apps/console/package.json')).toContain('"^1"');
 		expect(read('.cargo/config.toml')).toContain('canmi = { path = "../lib/crates/canmi" }');
 		expect(commands).toContainEqual(['pnpm', 'install']);
@@ -122,9 +122,9 @@ describe('lib-local', () => {
 	});
 
 	test('stops before writing anything when a linked package has no dist', () => {
-		write('apps/console/package.json', JSON.stringify({ dependencies: { '@canmi/ui': '^1' } }));
+		write('apps/console/package.json', JSON.stringify({ dependencies: { '@canmi/design': '^1' } }));
 		expect(() => linked(here)).toThrow(Stop);
-		expect(() => linked(here)).toThrow(/@canmi\/ui has no dist\/.*mise run build --watch/);
+		expect(() => linked(here)).toThrow(/@canmi\/design has no dist\/.*mise run build --watch/);
 		expect(read('pnpm-workspace.yaml')).toBe(WORKSPACE);
 		expect(exists('.local')).toBe(false);
 	});

@@ -6,6 +6,9 @@
 	 */
 	import * as stylex from '@stylexjs/stylex';
 	import { duration } from '../../../scale/src/scale.stylex.js';
+	import { framed } from '../../../styles/src/framed.js';
+	import { WORDS } from './words.js';
+	import { selectable } from '../../../styles/src/selecting.js';
 
 	let {
 		address,
@@ -16,7 +19,7 @@
 		address: string;
 		/** Opens the app's report form; none, and only the address is offered. */
 		report?: () => unknown;
-		/** An absence rather than a failure: nothing to report, so only the address. */
+		/** A refusal or an absence, a status under 500 rather than a failure, so only the address. */
 		missing?: boolean;
 	} = $props();
 
@@ -29,27 +32,25 @@
 			transitionProperty: 'color',
 			transitionDuration: duration.base,
 		},
-		button: {
-			padding: 0,
-			borderWidth: 0,
-			backgroundColor: 'transparent',
-			font: 'inherit',
-			cursor: 'pointer',
-		},
+		button: { backgroundColor: 'transparent', font: 'inherit' },
 	});
 </script>
 
-{#snippet written()}<a href="mailto:{address}" class={stylex.attrs(styles.control).class}
-		>{address}</a
+{#snippet written()}<a
+		{@attach selectable}
+		href="mailto:{address}"
+		class={stylex.attrs(styles.control).class}>{address}</a
 	>{/snippet}
 
 {#if missing || !report}
-	If you think this is a mistake, write to {@render written()}
+	{WORDS.mistake} {@render written()}
 {:else}
-	File a <button
+	{WORDS.report[0]}
+	<button
 		type="button"
-		class={stylex.attrs(styles.button, styles.control).class}
-		onclick={() => void report()}>report</button
+		{...framed('cursor-pointer', styles.button, styles.control)}
+		onclick={() => void report()}>{WORDS.report[1]}</button
 	>
-	or email {@render written()}
+	{WORDS.report[2]}
+	{@render written()}
 {/if}

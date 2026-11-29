@@ -1,19 +1,18 @@
-# Design: the system the console and space are built on
+# Design: the system the console and Lookout are built on
 
 `@canmi/design` is the design system: a contract of names every style gives a value to, the styles,
-a scale of measures, and in time the primitives and the components standing on them. What it draws is
-[components.md](components.md), and what it frames a page with [layouts.md](layouts.md). Its layers and who is on it are web's
-`spec/architecture/space.md`, "The design system: its layers, and a style across them".
+a scale of measures, the frame's sheets, and the components and layouts standing on them, each the
+console's own, moved here with its architecture. What it draws is [components.md](components.md),
+and what it frames a page with [layouts.md](layouts.md).
 
-## Kit is frozen
+## Design builds on kit, and on no framework
 
-**`@canmi/kit` takes nothing new and is to be deprecated**: its name says nothing of what it holds,
-and half of it is a foundation the other half's behavior has nothing to do with. Renaming it would
-move every app that depends on it at once, so the new system is a package of its own instead, the
-console and space move to it first, and each other consumer moves when there is time -- the site
-and the CMS are RFC 4fnln and RFC ei71f. Kit is deprecated once
-nothing reads it -- RFC vnxej. What `@canmi/design` needs of kit's it takes as its own, so it depends on none of
-it: mono's palette was copied rather than imported.
+**`@canmi/kit` is the framework-free base, and design stands on it**: state with its seams, behavior,
+theme and motion are kit's, [../kit/state.md](../kit/state.md) and [../kit/motion.md](../kit/motion.md),
+and design imports them rather than holding copies. **Neither depends on a framework**: no
+SvelteKit, no `$app`, by the author's word. What only an app's framework knows reaches a component as
+a prop or a snippet, as the shell's `afterNavigate` and the loading bar's `navigating` do, and kit's
+preferences are wired by the app through kit's seams, `@canmi/web/seams` for a SvelteKit app.
 
 ## A component reads a role, and a style gives every role a value
 
@@ -30,7 +29,7 @@ either theme's mark, and nothing declared outside the contract's groups.
 
 **Mono is the first style, `@canmi/design/styles/mono.css`**, the console's neutral look. It imports
 its palette itself, so an app imports the style and nothing under it. The palette is exported as well,
-`@canmi/design/styles/mono/palette.css`, for a page that reads the values as text -- space's
+`@canmi/design/styles/palette.css`, for a page that reads the values as text -- space's
 specimens, which write each value where the server renders it -- never for an app to import.
 
 ## A theme is a mark, and any element may carry one
@@ -84,18 +83,12 @@ value as written. A measure joins when a component on the system first reads it,
   14px for the interface; `prose` 16px for text to be read; `title` 20px for a section, `headline`
   24px for a page and `display` 32px for a document and a figure read at a glance. Never a t-shirt
   size or a number -- RFC wb3ro.
-- **Radii keep the t-shirt sizes, five steps and the pill**: `xs` 2px, `sm` 4px, `md` 6px, `lg`
-  8px, `xl` 12px, and `full`, a shape rather than a step. They are Tailwind's `rounded-*` steps at
-  Tailwind's values: one word, one value, either way it is read. A radius is the visual layer's,
-  written in StyleX and never as a `rounded-*` class.
-- **Weights are `regular`, `medium`, `semibold`; a border's width is `hairline`; a transition's
-  length is `duration.base`.**
-
-**Of two corners nested, one holds a step and the other is worked out from it.** The one that holds
-is the outer by default, since a container is what is tuned; the inner's radius is the outer's less
-the gap between them, whatever value that comes to, a pixel included, so the two curves run
-parallel. Where that is zero or less the two stand too far apart to nest, and the inner holds a step
-of its own.
+- **Radii are named for what they round, six steps and the pill**: `chip`, `control`, `field`,
+  `panel`, `card`, `stage` and `full`, each the `--radius-*` value the frame's `rounded-*` class
+  reads, so a corner written in StyleX and one written as a class are one value. Their sizes and
+  their nesting are "A corner is Apple's app icon curve, a step by what it rounds", below.
+- **Weights are `regular`, `medium`, `semibold`; a border's width is `hairline`; a line's height
+  `relaxed`; a ring's widths `rest`, `bold` and `offset`; a transition's length is `duration.base`.**
 
 A style may derive its values from parameters no component reads: mono's ranks and borders are one
 tint of the foreground, `--interaction-tint`, and `--interaction-strength` is the default rank's
@@ -149,8 +142,73 @@ information is OKHSL lightness 50.8 at 258.6 in the dark, success 58.9 at 147.2,
 23.1, each 9 lighter in the light. **Warning is the one exception: one value in both themes**, 79.1
 at 76. Why, and what was tried first, is RFC b0i0r.
 
+## Tailwind is the frame, opened only as far as the design allows
+
+**Three layers write a page's CSS, and a declaration's layer is what it says, never where it is
+written.** A static structure is Tailwind's, written on the element: display, flex and grid,
+alignment, gap, padding and margin, size, position and layering, overflow, radius, a border's width
+and style, text alignment, wrapping and truncation, the cursor, pointer events and selection.
+StyleX keeps the design: every color and type size, transitions and animations, a structure that
+moves with an animation or a state, a value worked out at run time, and a value the frame's steps
+cannot write. A Svelte `<style>` is for an element with no class.
+
+**Tailwind is opened only as far as the design allows, `@canmi/design/styles/tailwind.css`**: no
+color, type size, weight or shadow of its own, the design's radii, one breakpoint, the reading
+width, and spacing on the steps of `@canmi/design/styles/spacing`, which StyleX's spacing keeps as
+well. **`framed` of `@canmi/design/styles/framed` puts the frame and StyleX's styles on one
+element**, and one family of properties, its sides and shorthand folded in, is set on an element by
+one of them alone, as StyleX's layers stand above Tailwind's and the frame would lose without a word.
+
+**An app builds the frame itself**: its own sheet imports Tailwind's theme,
+`@canmi/design/styles/tailwind.css`, Tailwind's utilities and `@canmi/design/styles/corners.css`,
+and names its own markup and design's `dist/` as Tailwind's sources, so the classes design's
+components write are generated. An app's tools may hold its markup to the frame, as the console's
+check does; design ships the steps they read.
+
+## A color is mixed only at a strength the scale names
+
+`color-mix` derives a color the contract does not hold, so a component mixes only at one of the
+contract's four strengths, `--mix-subtle`, `--mix-muted`, `--mix-default` and `--mix-strong`, ranked
+as the interactions are and set for each theme, in oklab, and never writes a percentage of its own.
+
+## A corner is Apple's app icon curve, a step by what it rounds
+
+**Every corner is the superellipse Apple masks an app icon with**, `corner-shape: superellipse(1.585)`
+on every element where the browser draws one, `@canmi/design/styles/corners.css`, a pill or a circle,
+`full`, kept round. A square, as a face, a mark's box or a square button, takes `rounded-icon`, the
+app icon's own corner, 36% of the side, and where the browser draws no corner shape the round corner
+nearest it, 26.8%, `--radius-icon`.
+
+**Anything else takes a step named for what it rounds**, its value at 1.33 h^0.6 of the height it
+stands at, so a corner grows slower than what it rounds: `chip` 8px, a key, an inline label;
+`control` 10px, a button of 32px, a link, a tooltip, a row's wash; `field` 12px, a field, a button of
+40px; `panel` 16px, a menu, a tile; `card` 28px, a card or a section; `stage` 40px, a card standing
+alone on a stage. A step holds a kind of thing, never a measured height. Where the browser draws no
+corner shape each step stands round at 0.744 of its value, `@canmi/design/styles/tailwind.css`.
+
+**A corner sitting in its container's corner takes `rounded-nested`, concentric with it**: the
+container's `--outer-radius` less the `--inset` its place declares, never under `control`. A long one
+keeps the squircle, `rounded-nested-squircle`, and a short one is a plain arc; elements side by side
+take one shape, their longest's. No other value is written.
+
+**The squircle is the reader's**, on unless turned off, kept as `squircle=off` in the `switches`
+cookie and marked on the root as `data-corners` before the first frame, `@canmi/kit/theme/corners`;
+off, each step is a plain arc at its first values, 4, 6, 6, 8, 10 and 10px, a square keeping its own.
+
+## The focus ring marks the control a key reached, in its shape
+
+**Keyboard focus draws a `0.125rem` outline in `--interaction-focus`, flush with the shape a person
+sees**: a nav row's ring is on its inset wash, a field's on its whole box. A press draws none, as
+`@canmi/kit/behavior/focus-source` records which input came last and
+`@canmi/design/styles/interaction.css` takes the ring away after a pointer. A roving menu row is
+marked by its highlighted ground and no ring. Where a control already draws a line for being chosen,
+its focus ring is that same line. **A ring's width is one of `ring` of the scale**, never a number
+written where it is drawn: `rest` a choice's own rule while unpicked, `bold`, 2px, the accent on
+every ring, flush with what it surrounds or standing apart by a gap `offset` wide. A ring stands
+apart only around a bare mark that fills no box of its own; a flush ring lies wholly outside the
+edge, so it takes nothing of the room inside.
+
 ## Who is on it
 
-The console's polished parts and space, first -- web's `spec/architecture/space.md`, "The design
-system: its layers, and a style across them". The rest of the console reads its old names, each
-declared in its own stylesheet as the contract's value, until each part is polished.
+The console, and Lookout, the workshop's plan board, by the author's word of 2026-11-29. The site and
+space stay on the versions they pin until each moves.

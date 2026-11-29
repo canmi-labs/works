@@ -1,0 +1,43 @@
+/* The part of Tailwind design opens, the frame alone: every color, type size, weight and
+   shadow of its own closed, the radii the design names, one breakpoint and the reading width.
+   Spacing keeps its quarter rem, on the steps of ./spacing.ts. See spec/design/styles.md,
+   "Tailwind is the frame, opened only as far as the design allows". */
+@theme {
+	--color-*: initial;
+	--text-*: initial;
+	--font-weight-*: initial;
+	--tracking-*: initial;
+	--leading-*: initial;
+	--shadow-*: initial;
+	--inset-shadow-*: initial;
+	--drop-shadow-*: initial;
+	--text-shadow-*: initial;
+	--blur-*: initial;
+	--breakpoint-*: initial;
+	--breakpoint-md: 48rem;
+	--container-*: initial;
+	--container-2xl: 42rem;
+	--radius-*: initial;
+	/* A corner by what it rounds, round here at 0.744 of the superellipse ./frame.css draws where a
+	   browser can, so both read alike. See spec/design/styles.md on corners. */
+	--radius-chip: 0.375rem;
+	--radius-control: 0.46875rem;
+	--radius-field: 0.5625rem;
+	--radius-panel: 0.75rem;
+	--radius-card: 1.3125rem;
+	--radius-stage: 1.875rem;
+	--radius-full: calc(infinity * 1px);
+	/* A square's corner, Apple's app icon mask drawn round where no corner shape is, ./frame.css
+	   giving it the superellipse it was fitted as. See spec/design/styles.md. */
+	--radius-icon: 26.8%;
+	--spacing: 0.25rem;
+}
+/* A corner sitting in a container's corner, concentric with it, its container's `--outer-radius`
+   less the `--inset` between them and never under `control`, worked out on the element itself. */
+@theme inline {
+	--radius-nested: max(var(--radius-control), calc(var(--outer-radius, 0px) - var(--inset, 0px)));
+	--radius-nested-squircle: max(
+		var(--radius-control),
+		calc(var(--outer-radius, 0px) - var(--inset, 0px))
+	);
+}

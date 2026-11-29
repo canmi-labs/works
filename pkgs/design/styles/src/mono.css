@@ -1,8 +1,8 @@
 /* Mono's values for the contract every component reads: a component names a role here and never a
    color, so one family of components takes any style. The palette's own names stay under it, and
    a style's light and dark are two sets of values for the same names. See lib's
-   spec/design/styles.md. */
-@import './mono/palette.css';
+   spec/design/styles.md. The few src/error.html reads are copied there, held by its test. */
+@import './palette.css';
 
 /* On every element that marks a theme, not on the root alone: a name made of others is worked out
    where it is declared, so a part of a page in the other theme needs each one declared again
@@ -15,8 +15,8 @@
 	   Every other ground is an interaction rank laid on one of these. */
 	--background-base: oklch(0.979 0 0);
 	--background-surface: var(--color-paper);
-	/* The one gray the themes share, CIELAB L* 50, halfway between them: what both stand on where
-	   they stand side by side, so neither reads as the odd one out. Not stepped, nor redeclared. */
+	/* The one gray the themes share, CIELAB L* 50, halfway between them, so where both stand side
+	   by side neither reads as the odd one out. Not stepped, and not redeclared below. */
 	--background-neutral: oklch(0.569 0 0);
 
 	/* A border is a share of the foreground's own color rather than a gray of its own, so it sits
@@ -52,6 +52,19 @@
 	--status-info: oklch(0.654 0.185 258.6);
 	--status-warning: oklch(0.82 0.161 76);
 	--status-critical: oklch(0.703 0.189 23.1);
+	/* The ink on a status laid solid, as a button that deletes, white in both themes, and on
+	   warning, too light to carry white, black. */
+	--foreground-on-status: oklch(1 0 0);
+	--foreground-on-warning: oklch(0 0 0);
+
+	/* How much of a color a component mixes in, ranked as the interactions are, so a status tints
+	   a ground or a rule at a rank and never at a share of its own:
+	   `color-mix(in oklab, <color> var(--mix-subtle), <ground>)`. The dark's are the light's times
+	   1.5, as its grays stand 1.5 times as far off the base. */
+	--mix-subtle: 8%;
+	--mix-muted: 12%;
+	--mix-default: 16%;
+	--mix-strong: 28%;
 
 	/* A surface stands off the base by its own ground and its border, in either theme. */
 	--shadow-surface: none;
@@ -81,6 +94,10 @@
 	--interaction-subtle: oklch(var(--interaction-tint) 0 0 / 0.049);
 	--interaction-muted: oklch(var(--interaction-tint) 0 0 / 0.056);
 	--interaction-strong: oklch(var(--interaction-tint) 0 0 / 0.105);
+	--mix-subtle: 12%;
+	--mix-muted: 18%;
+	--mix-default: 24%;
+	--mix-strong: 42%;
 }
 
 /* A selection is the reader's own choice, so it is drawn as focus is: the ring's blue, white on

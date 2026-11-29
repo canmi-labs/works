@@ -1,0 +1,48 @@
+/* Every corner as Apple's app icon curve where a browser draws one, a pill kept round, and
+   ./tailwind.css's round steps where none is, imported by an app's frame after Tailwind's
+   utilities. spec/design/styles.md, "A corner is Apple's app icon curve". */
+@layer utilities {
+	/* How far along its radius a corner visibly leaves the edge, all of it for a plain arc. */
+	:root {
+		--corner-reach: 1;
+	}
+	/* The squircle turned off by the reader, every step a plain arc at the first values. */
+	:root[data-corners='round'] {
+		--radius-chip: 0.25rem;
+		--radius-control: 0.375rem;
+		--radius-field: 0.375rem;
+		--radius-panel: 0.5rem;
+		--radius-card: 0.625rem;
+		--radius-stage: 0.625rem;
+	}
+	@supports (corner-shape: superellipse(2)) {
+		:root:not([data-corners='round']) {
+			--radius-chip: 0.5rem;
+			--radius-control: 0.625rem;
+			--radius-field: 0.75rem;
+			--radius-panel: 1rem;
+			--radius-card: 1.75rem;
+			--radius-stage: 2.5rem;
+			/* The squircle hugs its edge further, bending visibly at about 0.55 of its radius. */
+			--corner-reach: 0.55;
+		}
+		:where(:root:not([data-corners='round'])) *,
+		:where(:root:not([data-corners='round'])) ::before,
+		:where(:root:not([data-corners='round'])) ::after {
+			corner-shape: superellipse(1.585);
+		}
+		.rounded-full {
+			corner-shape: round;
+		}
+		/* A corner concentric with its container's is a plain arc, a capsule's ends round, unless it
+		   is the squircle variant, which keeps the curve. */
+		.rounded-nested {
+			corner-shape: round;
+		}
+		/* A square keeps the app icon's own corner either way. */
+		.rounded-icon {
+			border-radius: 36%;
+			corner-shape: superellipse(1.585);
+		}
+	}
+}

@@ -12,8 +12,8 @@ Published to npm and crates.io, mostly for my own projects.
 
 | Package                             |                                              |
 | ----------------------------------- | -------------------------------------------- |
-| [`@canmi/kit`](pkgs/kit/)           | Theme, tokens and motion for my sites        |
-| [`@canmi/ui`](pkgs/ui/)             | UI primitives built on the kit               |
+| [`@canmi/kit`](pkgs/kit/)           | The framework-free base my sites stand on    |
+| [`@canmi/design`](pkgs/design/)     | A design system on the kit                   |
 | [`@canmi/web`](pkgs/web/)           | SvelteKit compat, referer, errors and Sentry |
 | [`@canmi/response`](pkgs/response/) | One response envelope, for TypeScript        |
 | [`@canmi/me`](pkgs/me/)             | My addresses, identity and languages         |

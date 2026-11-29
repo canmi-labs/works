@@ -19,34 +19,113 @@
 	],
 	"type": "module",
 	"exports": {
+		"./components/button.svelte": "./dist/components/controls/src/button.svelte",
+		"./components/confirm-words.svelte": "./dist/components/controls/src/confirm-words.svelte",
+		"./components/quiet-link.svelte": "./dist/components/controls/src/quiet-link.svelte",
+		"./components/raised": {
+			"types": "./dist/components/controls/src/raised.d.ts",
+			"default": "./dist/components/controls/src/raised.js"
+		},
+		"./components/segmented.svelte": "./dist/components/controls/src/segmented.svelte",
+		"./components/switch.svelte": "./dist/components/controls/src/switch.svelte",
+		"./components/theme-switch.svelte": "./dist/components/controls/src/theme-switch.svelte",
+		"./components/toggle-button.svelte": "./dist/components/controls/src/toggle-button.svelte",
+		"./components/client.svelte": "./dist/components/error-page/src/client.svelte",
+		"./components/offer.svelte": "./dist/components/error-page/src/offer.svelte",
+		"./components/status.svelte": "./dist/components/error-page/src/status.svelte",
+		"./components/words": {
+			"types": "./dist/components/error-page/src/words.d.ts",
+			"default": "./dist/components/error-page/src/words.js"
+		},
+		"./components/box": {
+			"types": "./dist/components/fields/src/box.d.ts",
+			"default": "./dist/components/fields/src/box.js"
+		},
+		"./components/code-input.svelte": "./dist/components/fields/src/code-input.svelte",
+		"./components/copy-field.svelte": "./dist/components/fields/src/copy-field.svelte",
+		"./components/field.svelte": "./dist/components/fields/src/field.svelte",
+		"./components/key-hint.svelte": "./dist/components/fields/src/key-hint.svelte",
+		"./components/keys": {
+			"types": "./dist/components/fields/src/keys.d.ts",
+			"default": "./dist/components/fields/src/keys.js"
+		},
+		"./components/list-choice.svelte": "./dist/components/fields/src/list-choice.svelte",
+		"./components/search-box.svelte": "./dist/components/fields/src/search-box.svelte",
+		"./components/text-input.svelte": "./dist/components/fields/src/text-input.svelte",
+		"./components/icon-button.svelte": "./dist/components/icon/src/icon-button.svelte",
+		"./components/icon.svelte": "./dist/components/icon/src/icon.svelte",
+		"./components/optics": {
+			"types": "./dist/components/icon/src/optics.d.ts",
+			"default": "./dist/components/icon/src/optics.js"
+		},
+		"./components/menu-content.svelte": "./dist/components/menus/src/menu-content.svelte",
+		"./components/menu-group.svelte": "./dist/components/menus/src/menu-group.svelte",
+		"./components/menu-row.svelte": "./dist/components/menus/src/menu-row.svelte",
+		"./components/more-menu.svelte": "./dist/components/menus/src/more-menu.svelte",
+		"./components/notices.svelte": "./dist/components/notes/src/notices.svelte",
+		"./components/notify": {
+			"types": "./dist/components/notes/src/notify.svelte.d.ts",
+			"default": "./dist/components/notes/src/notify.svelte.js"
+		},
+		"./components/pill.svelte": "./dist/components/notes/src/pill.svelte",
+		"./components/top-pill.svelte": "./dist/components/notes/src/top-pill.svelte",
+		"./components/point.svelte": "./dist/components/point/src/point.svelte",
+		"./components/card.svelte": "./dist/components/settings/src/card.svelte",
+		"./components/fold.svelte": "./dist/components/settings/src/fold.svelte",
+		"./components/look": {
+			"types": "./dist/components/settings/src/look.d.ts",
+			"default": "./dist/components/settings/src/look.js"
+		},
+		"./components/meter.svelte": "./dist/components/settings/src/meter.svelte",
+		"./components/page.svelte": "./dist/components/settings/src/page.svelte",
+		"./components/pair.svelte": "./dist/components/settings/src/pair.svelte",
+		"./components/section.svelte": "./dist/components/settings/src/section.svelte",
+		"./components/theme-scope.svelte": "./dist/components/theme-scope/src/theme-scope.svelte",
+		"./components/info.svelte": "./dist/components/tips/src/info.svelte",
+		"./components/tooltip.svelte": "./dist/components/tips/src/tooltip.svelte",
 		"./contract": {
 			"types": "./dist/contract/src/index.d.ts",
 			"default": "./dist/contract/src/index.js"
 		},
-		"./components/icon": {
-			"types": "./dist/components/icon/src/optics.d.ts",
-			"default": "./dist/components/icon/src/optics.js"
+		"./layouts/page-head.svelte": "./dist/layouts/page/src/page-head.svelte",
+		"./layouts/page.svelte": "./dist/layouts/page/src/page.svelte",
+		"./layouts/back-link.svelte": "./dist/layouts/shell/src/back-link.svelte",
+		"./layouts/loading-bar.svelte": "./dist/layouts/shell/src/loading-bar.svelte",
+		"./layouts/morph": {
+			"types": "./dist/layouts/shell/src/morph.d.ts",
+			"default": "./dist/layouts/shell/src/morph.js"
 		},
-		"./components/icon.svelte": "./dist/components/icon/src/icon.svelte",
-		"./components/icon-button.svelte": "./dist/components/icon-button/src/icon-button.svelte",
-		"./components/error-page/client.svelte": "./dist/components/error-page/src/client.svelte",
-		"./components/error-page/offer.svelte": "./dist/components/error-page/src/offer.svelte",
-		"./components/error-page/status.svelte": "./dist/components/error-page/src/status.svelte",
-		"./components/nav-link.svelte": "./dist/components/nav-link/src/nav-link.svelte",
-		"./components/point.svelte": "./dist/components/point/src/point.svelte",
-		"./components/theme-scope.svelte": "./dist/components/theme-scope/src/theme-scope.svelte",
-		"./components/tooltip.svelte": "./dist/components/tooltip/src/tooltip.svelte",
+		"./layouts/move.css": "./dist/layouts/shell/src/move.css",
+		"./layouts/nav-link.svelte": "./dist/layouts/shell/src/nav-link.svelte",
+		"./layouts/nav-selection.svelte": "./dist/layouts/shell/src/nav-selection.svelte",
 		"./layouts/shell.svelte": "./dist/layouts/shell/src/shell.svelte",
+		"./layouts/up-link.svelte": "./dist/layouts/shell/src/up-link.svelte",
+		"./layouts/waiting": {
+			"types": "./dist/layouts/shell/src/waiting.svelte.d.ts",
+			"default": "./dist/layouts/shell/src/waiting.svelte.js"
+		},
 		"./scale.stylex": {
 			"types": "./dist/scale/src/scale.stylex.d.ts",
 			"default": "./dist/scale/src/scale.stylex.js"
 		},
-		"./styles/mono.css": "./dist/styles/src/mono.css",
-		"./styles/mono/palette.css": "./dist/styles/src/mono/palette.css",
-		"./theme": {
-			"types": "./dist/theme/src/index.d.ts",
-			"default": "./dist/theme/src/index.js"
+		"./styles/corners.css": "./dist/styles/src/corners.css",
+		"./styles/drawn.css": "./dist/styles/src/drawn.css",
+		"./styles/framed": {
+			"types": "./dist/styles/src/framed.d.ts",
+			"default": "./dist/styles/src/framed.js"
 		},
+		"./styles/interaction.css": "./dist/styles/src/interaction.css",
+		"./styles/mono.css": "./dist/styles/src/mono.css",
+		"./styles/palette.css": "./dist/styles/src/palette.css",
+		"./styles/selecting": {
+			"types": "./dist/styles/src/selecting.d.ts",
+			"default": "./dist/styles/src/selecting.js"
+		},
+		"./styles/spacing": {
+			"types": "./dist/styles/src/spacing.d.ts",
+			"default": "./dist/styles/src/spacing.js"
+		},
+		"./styles/tailwind.css": "./dist/styles/src/tailwind.css",
 		"./package.json": "./package.json"
 	},
 	"scripts": {
@@ -54,16 +133,23 @@
 		"prepare": "tsdown"
 	},
 	"devDependencies": {
+		"@canmi/kit": "workspace:*",
 		"@stylexjs/stylex": "^0.19.1",
 		"@tabler/icons-svelte-runes": "^3.49.0",
+		"bits-ui": "^2.21.0",
+		"gsap": "^3.15.1",
 		"svelte": "^5.57.1",
 		"tsdown": "^0.23.0",
 		"typescript": "^7.0.2"
 	},
 	"peerDependencies": {
+		"@canmi/kit": "*",
 		"@stylexjs/stylex": "^0.19.1",
 		"@tabler/icons-svelte-runes": "^3.49.0",
-		"svelte": "^5.57.1"
+		"bits-ui": "^2.21.0",
+		"gsap": "^3.15.1",
+		"svelte": "^5.57.1",
+		"tailwindcss": "^4.3.5"
 	},
 	"peerDependenciesMeta": {
 		"@stylexjs/stylex": {
@@ -72,7 +158,16 @@
 		"@tabler/icons-svelte-runes": {
 			"optional": true
 		},
+		"bits-ui": {
+			"optional": true
+		},
+		"gsap": {
+			"optional": true
+		},
 		"svelte": {
+			"optional": true
+		},
+		"tailwindcss": {
 			"optional": true
 		}
 	}

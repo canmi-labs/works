@@ -8,7 +8,7 @@
 	 * spec/design/components.md, "An icon is drawn in layers".
 	 */
 	import * as stylex from '@stylexjs/stylex';
-	import { radius } from '../../../scale/src/scale.stylex.js';
+	import { framed } from '../../../styles/src/framed.js';
 	import { OPTICS, type IconComponent, type Optics, heightBeside, viewBoxOf } from './optics.js';
 
 	let {
@@ -52,15 +52,10 @@
 	const styles = stylex.create({
 		inline: { display: 'inline-block' },
 		block: { display: 'block' },
-		box: { position: 'relative', flexShrink: 0 },
 		/** The dot, ringed in `--badge-ground` where its ground is not a surface. */
 		badge: {
-			position: 'absolute',
 			right: '-1px',
 			bottom: '-1px',
-			width: '0.375rem',
-			height: '0.375rem',
-			borderRadius: radius.full,
 			boxShadow: '0 0 0 1.5px var(--badge-ground, var(--background-surface))',
 		},
 	});
@@ -88,7 +83,7 @@
 	<!-- The box and its dot as one, which is what the words' line sets. -->
 	<span
 		class={joined(
-			stylex.attrs(styles.box, raised !== undefined ? styles.inline : styles.block).class,
+			framed('relative shrink-0', raised !== undefined ? styles.inline : styles.block).class,
 			className,
 		)}
 		style:width="{size}px"
@@ -96,7 +91,10 @@
 		style:vertical-align={raised}
 	>
 		{@render drawn(false)}
-		<span aria-hidden="true" class={joined(stylex.attrs(styles.badge).class, badge)}></span>
+		<span
+			aria-hidden="true"
+			class={joined(framed('absolute h-1.5 w-1.5 rounded-full', styles.badge).class, badge)}
+		></span>
 	</span>
 {:else}
 	{@render drawn(true)}

@@ -1,11 +1,11 @@
 /**
  * The contract's names, by group: every style gives each a value in light and in dark, and a
- * component reads these and no color of its own. See lib's spec/design/styles.md.
+ * component reads these and no color of its own. See works' spec/design/styles.md.
  */
 export const CONTRACT = [
 	{
 		group: 'background',
-		names: ['--background-base', '--background-surface'],
+		names: ['--background-base', '--background-surface', '--background-neutral'],
 	},
 	{ group: 'border', names: ['--border-subtle', '--border-default', '--border-strong'] },
 	{
@@ -15,6 +15,8 @@ export const CONTRACT = [
 			'--foreground-muted',
 			'--foreground-default',
 			'--foreground-strong',
+			'--foreground-on-status',
+			'--foreground-on-warning',
 		],
 	},
 	{
@@ -31,6 +33,7 @@ export const CONTRACT = [
 		group: 'status',
 		names: ['--status-success', '--status-info', '--status-warning', '--status-critical'],
 	},
+	{ group: 'mix', names: ['--mix-subtle', '--mix-muted', '--mix-default', '--mix-strong'] },
 	{ group: 'shadow', names: ['--shadow-surface'] },
 	{ group: 'font', names: ['--font-sans', '--font-mono', '--font-sans-cap-height'] },
 ] as const;
