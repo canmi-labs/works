@@ -1,11 +1,21 @@
 // A preference kept in memory and in its cookie both ways, read from the request on the server.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-/** What the root layout's server load handed the page, for a page drawn on the server. */
-const request = vi.hoisted(() => ({ data: {} as { cookies?: Record<string, string> } }));
-vi.mock('$app/state', () => ({ page: request }));
-const { followKept, keepLocalIn, localKept, preference } = await import('./kept.svelte.ts');
-const { record } = await import('@canmi/kit/behavior/state');
+import { record } from '../../behavior/src/state.ts';
+import {
+	followKept,
+	keepLocalIn,
+	keepRequestIn,
+	keepTabIn,
+	keptTab,
+	localKept,
+	preference,
+	SeamNotWired,
+} from './kept.svelte.ts';
+
+/** The cookies the request being drawn carried, as the app's reader hands them on. */
+const request = { cookies: {} as Record<string, string> };
+keepRequestIn((name) => request.cookies[name]);
 keepLocalIn(record('state', []));
 
 /** A page whose cookies are `jar`, which a write changes as a browser's does, listeners kept. */
@@ -113,10 +123,30 @@ describe('preference', () => {
 
 	it('reads on the server the cookie the request carried', () => {
 		const kept = corners();
-		request.data = { cookies: { switches: 'squircle=off' } };
+		request.cookies = { switches: 'squircle=off' };
 		expect(kept.current).toBe(false);
-		request.data = {};
+		request.cookies = {};
 		expect(kept.current).toBe(true);
+	});
+});
+
+describe('seams', () => {
+	it('refuses by name a seam read before the app gave it', async () => {
+		vi.resetModules();
+		const fresh = await import('./kept.svelte.ts');
+		const kept = fresh.preference<boolean>({ cookie: 'switches', read: (raw) => raw === 'on' });
+		expect(() => kept.current).toThrow(fresh.SeamNotWired);
+		expect(() => kept.current).toThrow('keepRequestIn(read)');
+		expect(() => fresh.keptTab()).toThrow('keepTabIn(record)');
+		vi.stubGlobal('document', {});
+		expect(() => fresh.localKept('example.open', false)).toThrow('keepLocalIn(record)');
+	});
+
+	it('hands back the tab record the app gave', () => {
+		expect(() => keptTab()).toThrow(SeamNotWired);
+		const tab = record('state', []);
+		keepTabIn(tab);
+		expect(keptTab()).toBe(tab);
 	});
 });
 

@@ -11,6 +11,16 @@ own. There is no eviction, no staleness and no serialization beyond `JSON`, beca
 facts expire and all of them are small. Decided with the author on 2026-10-10: the steps are each
 project's, and how a step runs is the kit's.
 
+**A preference is kept in a cookie on the domain and in memory, by `@canmi/kit/state/kept`**, and
+read by the scroll switch, the zone, motion, typed titles, the theme in force and the corners. Kit
+depends on no framework, so what an app's framework knows is handed in through three seams, each
+given once as the app starts and before anything reads a preference: `keepRequestIn(read)`, how
+the server reads a cookie the request carried; `keepLocalIn(record)`, the `reader` record a fact
+of this host is kept in; and `keepTabIn(record)`, the `tab` record. **A seam read before it is
+given throws `SeamNotWired`**, since a missed wire would otherwise draw every preference at its
+default and show as a flash rather than an error. A SvelteKit app wires all three with
+`@canmi/web/seams`, [../web/seams.md](../web/seams.md).
+
 **Keys are flat and dotted.** `support.preferred`, not a `support` object with a `preferred` inside
 it. Nesting buys grouping the dot already expresses, and costs every reader and writer a walk down a
 path that may not exist yet.

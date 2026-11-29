@@ -1,125 +1,269 @@
-/**
- * The gestures shared by everything here that moves.
- *
- * Only the shape of a movement lives here, never the thing being moved: a height is
- * `@canmi/kit/behavior/collapse`'s, and a sliding indicator's geometry is the surface's that draws
- * it. What both would otherwise write out separately is the timing.
- *
- * The site's disclosure was first and the desktop client's tab indicator was the second, which is
- * the pair that moved this out of the site and into the kit -- the height half is
- * `@canmi/kit/behavior/collapse`.
- */
+/** How a page moves, GSAP and nothing at all for a reader who asks for reduced motion. */
+import { gsap } from 'gsap';
+import { reducedMotion } from './preference.ts';
 
-/**
- * The move this scale is anchored to: a group of four articles folding, measured.
- *
- * Everything else is derived from it, so the one gesture that was already right stays exactly
- * where it was and the others move toward it.
- */
-const REFERENCE_PIXELS = 178;
-const REFERENCE_SECONDS = 0.222;
-
-/**
- * Floors and ceilings on the derived time, in seconds.
- *
- * A few pixels would otherwise finish inside one frame and read as a jump, and a very tall panel
- * would take long enough that the press stops feeling connected to it.
- */
-const MIN_SECONDS = 0.1;
-const MAX_SECONDS = 0.45;
-
-/** Under this a move is a flicker rather than a motion, so it plays at all only above it. */
-export const NEGLIGIBLE_PIXELS = 0.5;
-
-/**
- * CSS's own `ease`, which is the flattest curve that still starts promptly.
- *
- * Measured as peak movement in the worst 16ms frame over the reference fold: a linear ramp
- * gives 13.7px, the ease-out quintic this replaces gave 56.8px -- a third of the distance in
- * one frame, reported as graininess rather than a dropped frame. This curve peaks at 30.6px
- * and opens at 11.1, 46% flatter at the top and still visible on the first frame. A curve
- * starting at rest is flatter still, and was rejected: stillness reads as unheard.
- */
-const EASE = [0.25, 0.1, 0.25, 1] as const;
-
-/**
- * How long a surface takes to travel a distance.
- *
- * Not a constant speed: a fixed spring settles in about the same time regardless of distance
- * (0.19px/ms for a short move against 0.40 for a long one), while a constant speed instead
- * makes a small panel finish in a tenth of a second, a flash rather than a movement.
- *
- * So time grows with the square root of distance: four times as far takes twice as long, not
- * four times. Against it: 86px goes 108ms to 154ms, 600px goes 750ms to 408ms.
- */
-export function pressMotion(distancePixels: number): {
-	duration: number;
-	ease: readonly [number, number, number, number];
-} {
-	const scaled = REFERENCE_SECONDS * Math.sqrt(Math.abs(distancePixels) / REFERENCE_PIXELS);
-	return { duration: Math.min(MAX_SECONDS, Math.max(MIN_SECONDS, scaled)), ease: EASE };
+/** Whether this reader has asked for less motion, true on the server, which draws no motion. */
+export function stilled(): boolean {
+	return reducedMotion();
 }
 
-/**
- * The two curves an indicator travels on, and they describe different things.
- *
- * A bar crossing a strip has a center that moves and a width that adapts; driving both on one
- * curve conflates them into a rectangle redrawn at successive positions -- correct, and inert.
- * `CENTER` and `WIDTH` run separately over one duration instead, so the bar reads as moving and
- * resizing at once: `CENTER` leaves decisively, `WIDTH` flatter so it neither snaps ahead nor
- * lags at the wrong length.
- */
-const CENTER = [0.32, 0.72, 0.24, 1] as const;
-const WIDTH = [0.4, 0, 0.2, 1] as const;
-
-/** A bar traveling between two tabs, rather than a surface opening. */
-const TRAVEL_REFERENCE_PIXELS = 60;
-const TRAVEL_REFERENCE_SECONDS = 0.24;
-const TRAVEL_MIN_SECONDS = 0.18;
-const TRAVEL_MAX_SECONDS = 0.38;
-
-/**
- * How an indicator crosses to its new tab.
- *
- * Slower for its distance than a panel opening, and deliberately: a tab strip's hops are short
- * enough that the panel curve would be over before the movement could be read as one. Scaled by
- * the same square root for the same reason, with its own anchor because it is a different gesture.
- */
-export function travelMotion(distancePixels: number): {
-	duration: number;
-	center: readonly [number, number, number, number];
-	width: readonly [number, number, number, number];
-} {
-	const scaled =
-		TRAVEL_REFERENCE_SECONDS * Math.sqrt(Math.abs(distancePixels) / TRAVEL_REFERENCE_PIXELS);
-	return {
-		duration: Math.min(TRAVEL_MAX_SECONDS, Math.max(TRAVEL_MIN_SECONDS, scaled)),
-		center: CENTER,
-		width: WIDTH,
+/** A menu opening out of what was pressed, a step smaller at its corner `from`, over 120 ms. */
+export function unfold(from = 'top left') {
+	return (node: HTMLElement): void => {
+		if (stilled()) return;
+		gsap.fromTo(
+			node,
+			{ autoAlpha: 0, scale: 0.98, transformOrigin: from },
+			{ autoAlpha: 1, scale: 1, duration: 0.12, ease: 'power2.out', clearProps: 'transform' },
+		);
 	};
 }
 
 /**
- * A control resizing because its content changed.
- *
- * A spring here where a panel gets a tween, and the overshoot is deliberate: a swapped label
- * is a thing pushed or pulled, and a little give at the end reads as elastic. Stiffness 420
- * against damping 28 is a ratio near 0.74, so it overshoots and comes back.
- *
- * Rest thresholds are in pixels, since the animated value is a width: the library's own
- * default of 0.01 held a spring open over a hundredth of a pixel, slow enough to measure.
+ * The spring canmi.net's support row opens its pills on, stiffness 420, damping 28 and mass 0.85
+ * as Motion has it, solved as an ease over the time it takes to settle, so GSAP runs that curve.
  */
-export function contentMotion(): {
-	type: 'spring';
-	stiffness: number;
-	damping: number;
-	mass: number;
-	restDelta: number;
-	restSpeed: number;
-} {
-	return { type: 'spring', stiffness: 420, damping: 28, mass: 0.85, restDelta: 0.5, restSpeed: 10 };
+const STIFFNESS = 420;
+const DAMPING = 28;
+const MASS = 0.85;
+const NATURAL = Math.sqrt(STIFFNESS / MASS);
+const RATIO = DAMPING / (2 * Math.sqrt(STIFFNESS * MASS));
+const DAMPED = NATURAL * Math.sqrt(1 - RATIO * RATIO);
+/** Seconds until the spring stands within a thousandth of where it rests. */
+const SETTLES = Math.log(1000) / (RATIO * NATURAL);
+
+/** The spring's place at `t`, 0 to 1 of its settling time, overshooting a little as it lands. */
+export function springEase(t: number): number {
+	const s = t * SETTLES;
+	const decay = Math.exp(-RATIO * NATURAL * s);
+	return 1 - decay * (Math.cos(DAMPED * s) + ((RATIO * NATURAL) / DAMPED) * Math.sin(DAMPED * s));
 }
 
-export function prefersReducedMotion(): boolean {
-	return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/**
+ * Runs `step` with a progress from 0 to 1 along the spring and then `done`, at once for a reader
+ * who asked for less motion, and answers how to stop it, as a newer change takes over.
+ */
+export function spring(step: (progress: number) => void, done = () => {}): () => void {
+	if (stilled()) {
+		step(1);
+		done();
+		return () => {};
+	}
+	const state = { progress: 0 };
+	const tween = gsap.to(state, {
+		progress: 1,
+		duration: SETTLES,
+		ease: springEase,
+		onUpdate: () => step(state.progress),
+		onComplete: () => {
+			step(1);
+			done();
+		},
+	});
+	return () => tween.kill();
+}
+
+/** A label shown by fading in a beat after its room opens, or hidden by fading at once. */
+export function fade(node: HTMLElement, shown: boolean): void {
+	if (stilled()) {
+		gsap.set(node, { opacity: shown ? 1 : 0 });
+		return;
+	}
+	gsap.to(node, {
+		opacity: shown ? 1 : 0,
+		duration: shown ? 0.14 : 0.12,
+		delay: shown ? 0.08 : 0,
+		ease: 'power1.out',
+		overwrite: true,
+	});
+}
+
+/**
+ * Springs `mask` from the width it stands at to `to` pixels, the width of what it holds, then hands
+ * its width back to its style and runs `done`, answering how to stop. The support row's pills open
+ * their names this way, and a card's foot follows its line as it grows or shrinks.
+ */
+export function stretch(mask: HTMLElement, to: number, done = () => {}): () => void {
+	const from = mask.getBoundingClientRect().width;
+	// The spring may overshoot past a wider end, which shows only room, but never under a narrower
+	// one, which would cut off what the mask holds and give it back.
+	const least = Math.max(0, Math.min(from, to));
+	return spring(
+		(progress) => {
+			mask.style.width = `${Math.max(least, from + (to - from) * progress)}px`;
+		},
+		() => {
+			done();
+			mask.style.width = '';
+		},
+	);
+}
+
+/**
+ * Springs `node` from the height it stands at to its first child's whenever that changes, as a
+ * card's foot rises, cut to its room only while it moves so a focus ring stands whole at rest.
+ */
+export function follow(node: HTMLElement): () => void {
+	const inner = node.firstElementChild;
+	if (!(inner instanceof HTMLElement)) return () => {};
+	let shown = inner.offsetHeight;
+	let stop = () => {};
+	const observer = new ResizeObserver(() => {
+		const to = inner.offsetHeight;
+		if (to === shown) return;
+		// Laid out anew already, so it springs from the height it stands at mid-way or last showed.
+		const from = node.style.height === '' ? shown : parseFloat(node.style.height);
+		shown = to;
+		stop();
+		// Held at the old height before this frame paints, as the observer is told after layout.
+		node.style.height = `${from}px`;
+		node.style.overflow = 'hidden';
+		stop = spring(
+			(progress) => {
+				node.style.height = `${Math.max(0, from + (to - from) * progress)}px`;
+			},
+			() => {
+				node.style.height = '';
+				node.style.overflow = '';
+			},
+		);
+	});
+	observer.observe(inner);
+	return () => {
+		observer.disconnect();
+		stop();
+	};
+}
+
+/**
+ * A part turning to another state, as a card's foot to a refusal: its line handed over by `retell`
+ * and its colors by CSS on the same out-of-cubic curve, opening a little slower than it closes.
+ */
+export const TURN = {
+	open: 0.26,
+	close: 0.2,
+	ease: 'power3.out',
+	/** The curve GSAP calls `power3.out`, as CSS writes it, for the colors' transitions. */
+	css: 'cubic-bezier(0.215, 0.61, 0.355, 1)',
+} as const;
+
+/**
+ * Hands one line over to another in the same place over `seconds`, the width carrying it: `mask`
+ * goes from `from` to `to` pixels, and the words swap in a quick crossfade, at once where the line
+ * grows so the mask opens on the new words, and halfway where it shrinks, once the out curve has
+ * closed most of the old ones, so both read as a line growing or shrinking. Then the mask's width
+ * is its style's again and `done` runs. Answers how to stop.
+ */
+export function retell(
+	mask: HTMLElement,
+	going: HTMLElement | undefined,
+	coming: HTMLElement,
+	from: number,
+	to: number,
+	seconds: number,
+	done = () => {},
+): () => void {
+	const end = () => {
+		mask.style.width = '';
+		gsap.set(coming, { clearProps: 'opacity' });
+		done();
+	};
+	if (stilled()) {
+		end();
+		return () => {};
+	}
+	const swap = to >= from ? 0 : seconds * 0.45;
+	const timeline = gsap.timeline({ onComplete: end });
+	timeline.fromTo(mask, { width: from }, { width: to, duration: seconds, ease: TURN.ease }, 0);
+	if (going) timeline.fromTo(going, { opacity: 1 }, { opacity: 0, duration: 0.06 }, swap);
+	timeline.fromTo(coming, { opacity: 0 }, { opacity: 1, duration: 0.1 }, swap + 0.03);
+	return () => timeline.kill();
+}
+
+/**
+ * A Svelte transition for a field's offer, its words marked `data-glide` sliding between the
+ * middle and `to`, the left edge its text stands at once entered, and what is marked `data-fade`
+ * or holds no such words fading, over the turn's open time; at once where less motion is asked.
+ */
+export function glide(node: HTMLElement, { to, off = false }: { to: () => number; off?: boolean }) {
+	const words = node.querySelector<HTMLElement>('[data-glide]');
+	if (off || stilled() || !words) return { duration: 0 };
+	const away = to() - words.getBoundingClientRect().left;
+	const rest = [
+		...[...node.children].filter((child) => !child.contains(words)),
+		...node.querySelectorAll('[data-fade]'),
+	].filter((one): one is HTMLElement => one instanceof HTMLElement);
+	return {
+		duration: TURN.open * 1000,
+		easing: (t: number) => 1 - (1 - t) ** 3,
+		tick: (t: number, u: number) => {
+			words.style.transform = `translateX(${u * away}px)`;
+			for (const one of rest) one.style.opacity = `${t}`;
+		},
+	};
+}
+
+/** How long a sidebar's list takes to shift to another level. */
+export const SHIFT_SECONDS = 0.32;
+
+/** The share of a shift run when a page not rendered ahead begins to load, its list 94% across. */
+export const SHIFT_LOADING = 0.6;
+
+/**
+ * A sidebar's list moving to another level, as a Svelte transition GSAP draws: going deeper,
+ * `toward` 1, the new list comes in from the right as the old leaves left; back up, the reverse.
+ */
+export function shift(
+	node: HTMLElement,
+	{ toward, leaving }: { toward: 1 | -1; leaving: boolean },
+) {
+	if (stilled()) return { duration: 0 };
+	const seconds = SHIFT_SECONDS;
+	const ease = 'power3.out';
+	if (leaving) {
+		gsap.to(node, { xPercent: -toward * 100, autoAlpha: 0, duration: seconds, ease });
+	} else {
+		gsap.fromTo(
+			node,
+			{ xPercent: toward * 100, autoAlpha: 0 },
+			{
+				xPercent: 0,
+				autoAlpha: 1,
+				duration: seconds,
+				ease,
+				clearProps: 'transform,opacity,visibility',
+			},
+		);
+	}
+	return { duration: seconds * 1000 };
+}
+
+/**
+ * Carries `scroller` back to its top, at once where less motion is asked, and stands aside the
+ * moment the reader scrolls it themselves. A page already at its top is left as it is.
+ */
+export function rise(scroller: HTMLElement): void {
+	if (scroller.scrollTop === 0) return;
+	if (stilled()) {
+		scroller.scrollTop = 0;
+		return;
+	}
+	const state = { top: scroller.scrollTop };
+	const seconds = Math.min(0.6, 0.3 + state.top / 6000);
+	const giveWay = () => tween.kill();
+	const tween = gsap.to(state, {
+		top: 0,
+		duration: seconds,
+		ease: 'power3.out',
+		onUpdate: () => {
+			scroller.scrollTop = state.top;
+		},
+		onComplete: () => stop(),
+		onInterrupt: () => stop(),
+	});
+	const events = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+	const stop = () => {
+		for (const name of events) scroller.removeEventListener(name, giveWay);
+	};
+	for (const name of events) scroller.addEventListener(name, giveWay, { passive: true });
 }

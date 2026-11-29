@@ -3,8 +3,8 @@
  * same. The layout sets it from the server's reading; a switch or a save moves it.
  */
 import { preference } from '../../state/src/kept.svelte.ts';
-import { choiceOf, parseTheme, type Choice } from '@canmi/kit/theme/choice';
-import { applyTheme, paintNow } from '@canmi/kit/theme';
+import { choiceOf, parseTheme, type Choice } from './choice.ts';
+import { applyTheme, paintNow } from './index.ts';
 
 export const applied = $state<{ choice: Choice }>({ choice: 'system' });
 

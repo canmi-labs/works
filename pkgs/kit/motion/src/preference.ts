@@ -5,7 +5,7 @@
  * choice, and where the reader asks to follow the device the script reads the device again on each
  * visit. See the console's docs/preferences.md, "Motion is the reader's".
  */
-import { inlineScriptString } from '@canmi/kit/theme/inline-script';
+import { inlineScriptString } from '../../theme/src/inline-script.ts';
 import { preference } from '../../state/src/kept.svelte.ts';
 
 const REDUCED_QUERY = '(prefers-reduced-motion: reduce)';

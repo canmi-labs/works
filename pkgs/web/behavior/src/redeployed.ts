@@ -4,7 +4,7 @@
  * load".
  */
 import { navigating } from '$app/state';
-import type { Container } from '@canmi/kit/behavior/state';
+import { keptTab } from '@canmi/kit/state/kept';
 
 /** What each browser says when a module it imports is not there, Chrome, Safari and Firefox. */
 const MISSING = [
@@ -30,9 +30,10 @@ export function missingModule(error: unknown): boolean {
 	return MISSING.some((one) => message.includes(one));
 }
 
-/** Loads `url` whole unless `tab` says this tab just did for it, so it is told once. */
-function leaveFor(url: URL, tab: Container): boolean {
+/** Loads `url` whole unless the tab's record says this tab just did for it, so it is told once. */
+function leaveFor(url: URL): boolean {
 	const now = Date.now();
+	const tab = keptTab();
 	try {
 		const left = tab.recall(sessionStorage, KEY, { href: '', at: 0 });
 		if (left.href === url.href && now - left.at < AGAIN_MS) return false;
@@ -49,9 +50,9 @@ function leaveFor(url: URL, tab: Container): boolean {
  * A move under way meeting a missing module goes to its address whole, and a hover's read ahead
  * marks the next move to. True where the error is answered so, and not one to report.
  */
-export function redeployed(error: unknown, url: URL, tab: Container): boolean {
+export function redeployed(error: unknown, url: URL): boolean {
 	if (!missingModule(error)) return false;
-	if (navigating.to?.url.href === url.href) return leaveFor(url, tab);
+	if (navigating.to?.url.href === url.href) return leaveFor(url);
 	stale = true;
 	return true;
 }
@@ -60,9 +61,9 @@ export function redeployed(error: unknown, url: URL, tab: Container): boolean {
  * A start meeting a missing module, which reaches no `handleError` and rejects unhandled, loads
  * the page whole once. True where it is answered so.
  */
-export function startMissed(error: unknown, tab: Container): boolean {
+export function startMissed(error: unknown): boolean {
 	if (!missingModule(error)) return false;
-	leaving = leaveFor(new URL(location.href), tab);
+	leaving = leaveFor(new URL(location.href));
 	return leaving;
 }
 

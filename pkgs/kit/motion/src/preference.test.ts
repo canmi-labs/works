@@ -1,8 +1,6 @@
 // The motion cookie read, in the page and by the script run before the first frame.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-
-vi.mock('$app/state', () => ({ page: { data: {} } }));
-const { motion, motionScript } = await import('./motion.ts');
+import { motion, motionScript } from './preference.ts';
 
 /** A page whose cookie holds `cookie` and whose device asks for less motion where `reduces`. */
 function pageWith(cookie: string, reduces = false) {

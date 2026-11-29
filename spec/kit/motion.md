@@ -1,18 +1,17 @@
 # What moves, and what moves it
 
-**"Motion" means the `motion` package, the library that was Framer Motion** until it took the
-shorter name, and nothing else -- in a spec, in a comment and in conversation. A Svelte page uses
-its framework-free half, `animate` imported from `motion`; the React components it also ships are
-never used. A rule elsewhere that says "`motion` springs this" or "on `motion`'s spring" means that
-`animate`.
+**GSAP moves a page, and `@canmi/kit/motion` holds every movement made with it**: a menu unfolding,
+the support row's spring, a label fading, a line retold, a sidebar's list shifting a level, a page
+rising to its top. The console's architecture is the one followed; the `motion` package, which
+was Framer Motion, is not used.
 
-**Svelte's own motion is not used.** No `svelte/motion` -- its `Tween` and `Spring` -- no
-`svelte/transition` and no `svelte/animate`, and so no `transition:`, `in:`, `out:` or `animate:`
-directive in markup. Their timings would be a second set of numbers beside the one below, which is
-the thing every gesture here is built to avoid.
+**A reader who asks for less motion gets none.** Every movement first asks `stilled()`, read off
+the root's `data-motion` mark, and puts its end state at once where it is set. The mark is the
+reader's own choice, kept in the `motion` cookie by `@canmi/kit/motion/preference` and written
+before the first frame by its `motionScript`, the device's setting taken on a first visit; the
+server, which draws no motion, reads as stilled.
 
-**`@canmi/kit/motion` is the timing, not an engine.** It holds the numbers a movement is made with
--- `pressMotion` for a surface answering a press, `travelMotion` for an indicator crossing a strip,
-`contentMotion` for a control resizing with its content -- and imports nothing that animates. What
-takes those numbers and moves something is `motion`'s `animate`, as `@canmi/kit/behavior/collapse`
-does for every height that opens and closes.
+**Svelte's own motion is not used.** No `svelte/motion` -- its `Tween` and `Spring` -- none of
+the transitions `svelte/transition` ships, no `svelte/animate`, and no `animate:` directive. Their timings would be a second set of numbers
+beside GSAP's. A Svelte transition is used only as the hook GSAP draws in, as `shift` and `glide`
+are, its `duration` the one the movement runs for.

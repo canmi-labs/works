@@ -4,18 +4,21 @@
  * is written to the cookie at once, and a change to the cookie, another tab's or the server's, is
  * read back into memory. On the server the cookie the request carried is read in its place, so a
  * page is drawn there as the browser will hold it. What is this host's alone is kept the same way
- * in a record of `localStorage` instead, the app's own, given once by `keepLocalIn`.
+ * in a record of `localStorage` instead, the app's own. How the request is read, the host's record
+ * and the tab's are the app's to give, once, by `keepRequestIn`, `keepLocalIn` and `keepTabIn`.
  */
-import { page } from '$app/state';
-import { cookieRaw } from '@canmi/kit/behavior/cookie';
-import type { Container } from '@canmi/kit/behavior/state';
-import { readFields, writeFields } from '@canmi/kit/state/fields';
+import { cookieRaw } from '../../behavior/src/cookie.ts';
+import type { Container } from '../../behavior/src/state.ts';
+import { readFields, writeFields } from './fields.ts';
 
 /** A cookie a preference is kept in, the app's list naming each. */
 export type KeptCookie = string;
 
 /** The cookies the request carried, by name, as the root layout's server load hands them on. */
 export type KeptCookies = Partial<Record<KeptCookie, string>>;
+
+/** The cookie `name` as the request being drawn carried it, read on the server alone. */
+export type RequestReader = (name: KeptCookie) => string | undefined;
 
 /** How a preference's cookie lives, a year on the domain. */
 const LIVES = ';path=/;max-age=31536000;SameSite=Lax';
@@ -45,27 +48,54 @@ export interface Kept<T> {
 	set(value: T, domain: string | undefined): void;
 }
 
-/** The record every fact of this host is kept in, the app's, given once before any is asked for. */
-let reader: Container | undefined;
-
-/** Keeps every fact of this host in `record`, which the app calls once as its root layout loads. */
-export function keepLocalIn(record: Container): void {
-	reader = record;
+/** A seam read before the app gave it, a missed glue that would draw each default unseen. */
+export class SeamNotWired extends Error {
+	constructor(seam: string) {
+		super(`${seam} was not called before a preference was read`);
+		this.name = 'SeamNotWired';
+	}
 }
 
-/** The record facts are kept in, refused where the app has given none. */
+/** How the request is read, the record every fact of this host is kept in, and the tab's. */
+const seams: { request?: RequestReader; reader?: Container; tab?: Container } = {};
+
+/** Reads each cookie the request carried by `read`, which the app gives once as it starts. */
+export function keepRequestIn(read: RequestReader): void {
+	seams.request = read;
+}
+
+/** Keeps every fact of this host in `record`, which the app gives once as it starts. */
+export function keepLocalIn(record: Container): void {
+	seams.reader = record;
+}
+
+/** Keeps what is true of this sitting in `record`, which the app gives once as it starts. */
+export function keepTabIn(record: Container): void {
+	seams.tab = record;
+}
+
+/** The record facts of this host are kept in, refused where the app has given none. */
 function local(): Container {
-	if (!reader) throw new Error('keepLocalIn(record) was not called before a fact was kept');
-	return reader;
+	if (!seams.reader) throw new SeamNotWired('keepLocalIn(record)');
+	return seams.reader;
+}
+
+/** The record of this sitting, refused where the app has given none. */
+export function keptTab(): Container {
+	if (!seams.tab) throw new SeamNotWired('keepTabIn(record)');
+	return seams.tab;
 }
 
 /** Each preference's way of reading its cookie back into memory, for a change from elsewhere. */
 const readers = new Set<() => void>();
-/** Each fact of this host's way of reading the `reader` record back, for another tab's change. */
+/** Each fact of this host's way of reading its record back, for another tab's change. */
 const locals = new Set<() => void>();
 
-/** The cookie `name` as the request carried it, on the server alone. */
-const requested = (name: KeptCookie) => (page.data as { cookies?: KeptCookies }).cookies?.[name];
+/** The cookie `name` as the request carried it, on the server alone, refused where unread. */
+function requested(name: KeptCookie): string | undefined {
+	if (!seams.request) throw new SeamNotWired('keepRequestIn(read)');
+	return seams.request(name);
+}
 
 /** The cookie as this page holds it, read where the browser lets it be read. */
 function stored(name: KeptCookie): { raw: string | undefined } | undefined {
@@ -141,8 +171,9 @@ const made = new Map<string, LocalKept<unknown>>();
 
 /** The record as this page holds it, read where the browser lets it be read. */
 function recalled<T>(name: string, fallback: T): { value: T } | undefined {
+	const record = local();
 	try {
-		return { value: local().recall(localStorage, name, fallback) };
+		return { value: record.recall(localStorage, name, fallback) };
 	} catch {
 		return undefined;
 	}
@@ -173,8 +204,9 @@ export function localKept<T>(name: string, fallback: T): LocalKept<T> {
 		},
 		set(value) {
 			memory.value = value;
+			const record = local();
 			try {
-				local().remember(localStorage, name, value);
+				record.remember(localStorage, name, value);
 			} catch {
 				// Storage the reader has turned off keeps memory alone, for this page.
 			}
@@ -205,7 +237,7 @@ export function followKept(): () => void {
 		for (const reread of readers) reread();
 	};
 	const record = (event: StorageEvent) => {
-		if (event.key !== null && event.key !== reader?.key) return;
+		if (event.key !== null && event.key !== local().key) return;
 		for (const reread of locals) reread();
 	};
 	window.addEventListener('storage', record);

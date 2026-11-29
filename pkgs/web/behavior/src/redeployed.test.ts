@@ -6,16 +6,16 @@ const moving = { to: null as { url: URL } | null };
 vi.mock('$app/state', () => ({ navigating: moving }));
 
 const { record } = await import('@canmi/kit/behavior/state');
-/** The tab's sitting record a reload guard is kept in. */
-const tab = record('state', []);
 const TARGET = new URL('https://example.com/organizations');
 const GONE = new TypeError(
 	'Failed to fetch dynamically imported module: https://example.com/_app/immutable/nodes/10.js',
 );
 
-/** The module afresh, its `stale` mark unset, over a fresh tab. */
+/** The module afresh, its `stale` mark unset, over a fresh tab the app gave kept. */
 async function fresh() {
 	vi.resetModules();
+	const { keepTabIn } = await import('@canmi/kit/state/kept');
+	keepTabIn(record('state', []));
 	const held = new Map<string, string>();
 	vi.stubGlobal('sessionStorage', {
 		getItem: (key: string) => held.get(key) ?? null,
@@ -41,9 +41,9 @@ it('knows each browser’s words for a missing module, and nothing else', async 
 it('takes a move under way whole, once, and tells a second miss for it', async () => {
 	const { redeployed } = await fresh();
 	moving.to = { url: TARGET };
-	expect(redeployed(GONE, TARGET, tab)).toBe(true);
+	expect(redeployed(GONE, TARGET)).toBe(true);
 	expect(assign).toHaveBeenCalledWith(TARGET.href);
-	expect(redeployed(GONE, TARGET, tab)).toBe(false);
+	expect(redeployed(GONE, TARGET)).toBe(false);
 	expect(assign).toHaveBeenCalledTimes(1);
 });
 
@@ -52,7 +52,7 @@ it('marks a hover’s miss, so the next move on this host is taken whole', async
 	const cancel = vi.fn();
 	wholeIfStale(TARGET, cancel);
 	expect(cancel).not.toHaveBeenCalled();
-	expect(redeployed(GONE, TARGET, tab)).toBe(true);
+	expect(redeployed(GONE, TARGET)).toBe(true);
 	expect(assign).not.toHaveBeenCalled();
 	wholeIfStale(TARGET, cancel);
 	expect(cancel).toHaveBeenCalled();
@@ -61,24 +61,24 @@ it('marks a hover’s miss, so the next move on this host is taken whole', async
 
 it('leaves any other error to be reported', async () => {
 	const { redeployed } = await fresh();
-	expect(redeployed(new Error('boom'), TARGET, tab)).toBe(false);
+	expect(redeployed(new Error('boom'), TARGET)).toBe(false);
 	expect(assign).not.toHaveBeenCalled();
 });
 
 it('loads a start missing a module whole once, holding its report, then tells a second', async () => {
 	const { startMissed, leftFor } = await fresh();
 	expect(leftFor(GONE)).toBe(false);
-	expect(startMissed(GONE, tab)).toBe(true);
+	expect(startMissed(GONE)).toBe(true);
 	expect(assign).toHaveBeenCalledWith(TARGET.href);
 	expect(leftFor(GONE)).toBe(true);
 	expect(leftFor(new Error('boom'))).toBe(false);
-	expect(startMissed(GONE, tab)).toBe(false);
+	expect(startMissed(GONE)).toBe(false);
 	expect(assign).toHaveBeenCalledTimes(1);
 });
 
 it('leaves a start failing for any other reason to be reported', async () => {
 	const { startMissed, leftFor } = await fresh();
-	expect(startMissed(new Error('boom'), tab)).toBe(false);
+	expect(startMissed(new Error('boom'))).toBe(false);
 	expect(leftFor(GONE)).toBe(false);
 	expect(assign).not.toHaveBeenCalled();
 });

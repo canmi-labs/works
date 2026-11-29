@@ -1,14 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-
-/** What the root layout's server load read from the request's cookies, for a page drawn there. */
-const request = vi.hoisted(() => ({
-	data: {} as { cookies?: Record<string, string> },
-}));
-vi.mock('$app/state', () => ({ page: request }));
-const { record } = await import('@canmi/kit/behavior/state');
-/** The tab's sitting record the reload guard is kept in. */
-const tab = record('state', []);
-const {
+import { record } from '../../behavior/src/state.ts';
+import { keepRequestIn, keepTabIn } from './kept.svelte.ts';
+import {
 	ago,
 	browserZone,
 	displayZone,
@@ -18,7 +11,13 @@ const {
 	timezone,
 	zoneInForce,
 	zoneScript,
-} = await import('./zone.ts');
+} from './zone.ts';
+
+/** What the app's reader read from the request's cookies, for a page drawn on the server. */
+const request = { data: {} as { cookies?: Record<string, string> } };
+keepRequestIn((name) => request.data.cookies?.[name]);
+/** The tab's sitting record the reload guard is kept in. */
+keepTabIn(record('state', []));
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -68,7 +67,7 @@ describe('timezone', () => {
 describe('zoneScript', () => {
 	const run = (cookie: string, zone = 'America/New_York') => {
 		const store = { cookie };
-		new Function('document', 'Intl', zoneScript('example.com', undefined, tab))(store, {
+		new Function('document', 'Intl', zoneScript('example.com', undefined))(store, {
 			DateTimeFormat: () => ({ resolvedOptions: () => ({ timeZone: zone }) }),
 		});
 		return store.cookie;
@@ -125,7 +124,7 @@ describe('zoneScript on a page drawn in a zone', () => {
 		zone = 'America/New_York',
 	) => {
 		let reloads = 0;
-		const script = zoneScript('example.com', drawn, tab);
+		const script = zoneScript('example.com', drawn);
 		const session = storage ?? {
 			getItem: () => {
 				throw new Error('blocked');

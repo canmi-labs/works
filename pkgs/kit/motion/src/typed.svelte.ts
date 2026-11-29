@@ -4,7 +4,7 @@
  * start is put at once, as is everything where the reader asks for less motion. See the console's
  * docs/shell.md, "A tab says the page, then whose it is".
  */
-import { reducedMotion } from './motion.ts';
+import { reducedMotion } from './preference.ts';
 
 /** How long each letter takes, typed or taken back. */
 const STEP_MS = 30;

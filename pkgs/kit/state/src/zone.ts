@@ -3,10 +3,9 @@
  * the domain so every organization's host reads one, and how long ago a moment stood.
  * The console's docs/preferences.md, "Dates follow the reader, mail the account".
  */
-import { inlineScriptString } from '@canmi/kit/theme/inline-script';
-import { readFields, writeFields } from '@canmi/kit/state/fields';
-import { preference } from '../../state/src/kept.svelte.ts';
-import type { Container } from '@canmi/kit/behavior/state';
+import { inlineScriptString } from '../../theme/src/inline-script.ts';
+import { readFields, writeFields } from './fields.ts';
+import { keptTab, preference } from './kept.svelte.ts';
 
 const LIVES = ';path=/;max-age=31536000;SameSite=Lax';
 
@@ -83,13 +82,11 @@ export const RELOADED_KEY = 'zone.reloaded';
  * Writes the device's zone into `timezone` before the first frame, on `domain` every host shares,
  * in force while it follows and as `device` once one is chosen, as `timezone` reads it. A page the
  * server drew in `drawn`, another zone than the device's that the reader did not choose, loads
- * again before its first frame, once for each zone in a sitting and only where the cookie took.
+ * again before its first frame, once for each zone in a sitting and only where the cookie took,
+ * the guard kept in the tab's record.
  */
-export function zoneScript(
-	domain: string | undefined,
-	drawn: string | undefined,
-	tab: Pick<Container, 'key' | 'version'>,
-): string {
+export function zoneScript(domain: string | undefined, drawn: string | undefined): string {
+	const tab = keptTab();
 	const lives = LIVES + (domain ? `;domain=${domain}` : '');
 	const again = drawn
 		? `if(!x&&z!==${inlineScriptString(drawn)}&&d.cookie.indexOf("timezone="+w)>=0){` +
