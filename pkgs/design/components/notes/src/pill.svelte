@@ -1,7 +1,7 @@
 <script lang="ts">
 	/**
 	 * A word said about a thing beside its name, a role or that it is the default, in a pill, a mark
-	 * before the word where one is given. `tone` says a state, in green or yellow.
+	 * before the word where one is given. `tone` says a state in its status color.
 	 */
 	import * as stylex from '@stylexjs/stylex';
 	import type { Snippet } from 'svelte';
@@ -12,7 +12,11 @@
 		strong = false,
 		tone,
 		children,
-	}: { strong?: boolean; tone?: 'success' | 'warning'; children: Snippet } = $props();
+	}: {
+		strong?: boolean;
+		tone?: 'success' | 'warning' | 'info' | 'critical';
+		children: Snippet;
+	} = $props();
 
 	const styles = stylex.create({
 		pill: {
@@ -36,6 +40,18 @@
 			borderColor: 'transparent',
 			backgroundColor: 'color-mix(in oklab, var(--status-success) var(--mix-subtle), transparent)',
 			color: 'var(--status-success)',
+		},
+		/** Blue said as the green is, the contract's information. */
+		info: {
+			borderColor: 'transparent',
+			backgroundColor: 'color-mix(in oklab, var(--status-info) var(--mix-subtle), transparent)',
+			color: 'var(--status-info)',
+		},
+		/** Red said as the green is, for what has gone wrong. */
+		critical: {
+			borderColor: 'transparent',
+			backgroundColor: 'color-mix(in oklab, var(--status-critical) var(--mix-subtle), transparent)',
+			color: 'var(--status-critical)',
 		},
 		/** Yellow reads faint on a light ground, so there it is deepened toward the ink. */
 		warning: {

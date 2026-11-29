@@ -186,6 +186,39 @@ field filled wrongly is marked, and its problem said in the card's foot, once th
 with something in it, and from then on as it is typed, so a mend clears the mark at once. What the
 server refuses is said once Save was pressed. A card of one field keeps checking it as it is typed.
 
+## A list of data is a table
+
+**A list of like things read across and down is a table and not a card of rows**, by the author's
+word, `@canmi/design/components/table.svelte`: one row each, its columns under a head whose every
+column sorts by a press, descending, then ascending, then back to the order given, the column sorted
+by in the stronger ink with its chevron, the whole row washed under the pointer, on the card's own
+ground and rule at the page's full width. A row holding no value in the column stands last either
+way, and rows holding the same keep the order given either way. A card of rows stays for settings, a
+thing to switch or press in each.
+
+**The table is one grid of its columns' tracks, `minmax(least, max-content)`, and every row a
+subgrid of it**, so a column is as wide as its widest cell and the room left stands evenly between
+the columns. As the screen narrows, columns that read as a state are first merged and only then left
+out: a merged column, `Merged`, stands below the width it names `until`, drawing each of its columns
+as an icon side by side, and each stands apart as its own column from that width up; its head sorts
+by an order of its own. A column a narrower screen can do without names the width it is shown
+`from`, `md`, `lg`, `xl`, `2xl` or `3xl`, the last the table's own at 112rem. A column a reader
+changes from the table, as a switch, is never merged.
+
+**The order chosen is the reader's, kept as `sort.{kept}` in the `reader` record** through
+`@canmi/kit/state/kept`. Every row carries its rank under each column as `--o-{column}` and
+`--d-{column}`, so an app's head script may order a kept table's rows by that rank before the first
+frame, until the table marks itself `data-settled`, and mark its sorting head by `--sorted` and
+`--sorted-up` or `--sorted-down` on the head whose `data-sorts` names the column; without one the
+rows take the kept order once the page has loaded.
+
+## A pill says a word about a thing
+
+**`pill.svelte` says a word beside a thing's name**, a role, a default or a state, in a pill a caption
+high. Bare it stands in the muted ink on the default rule; `strong` is the contract's blue; a `tone`
+says a state in its status color, `success`, `info`, `warning` or `critical`, each on a thin wash of
+itself and no rule, warning's yellow deepened toward the ink in the light theme, where it reads faint.
+
 ## A notice says what has no card to say it
 
 A problem is said in its card's foot where a card holds the thing done, and where none does it is

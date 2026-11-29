@@ -212,6 +212,11 @@
 			"svelte": "./dist/components/settings/src/section.svelte",
 			"default": "./dist/components/settings/src/section.svelte"
 		},
+		"./components/table.svelte": {
+			"types": "./dist/components/table/src/table.svelte.d.ts",
+			"svelte": "./dist/components/table/src/table.svelte",
+			"default": "./dist/components/table/src/table.svelte"
+		},
 		"./components/theme-scope.svelte": {
 			"types": "./dist/components/theme-scope/src/theme-scope.svelte.d.ts",
 			"svelte": "./dist/components/theme-scope/src/theme-scope.svelte",

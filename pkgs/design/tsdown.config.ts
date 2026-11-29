@@ -87,6 +87,7 @@ export default defineConfig({
 		{ from: 'components/settings/src/page.svelte', to: 'dist/components/settings/src' },
 		{ from: 'components/settings/src/pair.svelte', to: 'dist/components/settings/src' },
 		{ from: 'components/settings/src/section.svelte', to: 'dist/components/settings/src' },
+		{ from: 'components/table/src/table.svelte', to: 'dist/components/table/src' },
 		{
 			from: 'components/theme-scope/src/theme-scope.svelte',
 			to: 'dist/components/theme-scope/src',

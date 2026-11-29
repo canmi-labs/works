@@ -1,0 +1,346 @@
+<script lang="ts" module>
+	import type { Snippet } from 'svelte';
+
+	/** The width a column is shown from, none for every width. */
+	export type From = 'md' | 'lg' | 'xl' | '2xl' | '3xl';
+
+	/** One column of a table, its head's words, what each row draws in it, and how it sorts. */
+	export interface Column<T> {
+		key: string;
+		label: string;
+		cell: Snippet<[T]>;
+		/** Its rows' order, ascending, which a press on its head sorts by. */
+		order: (one: T, other: T) => number;
+		/** Whether a row holds a value here, one holding none standing last either way. */
+		known?: (row: T) => boolean;
+		/** Its grid track, as `minmax(8rem, max-content)`, its widest cell setting its width. */
+		width: string;
+		/** Shown from this width up alone, as a narrower screen keeps what matters most. */
+		from?: From;
+		/** Its words at the cell's end, as a count or a short state reads best. */
+		end?: boolean;
+		/** What it draws standing merged with others, an icon saying its words to a rest. */
+		glyph?: Snippet<[T]>;
+	}
+
+	/**
+	 * Columns standing as one below `until`, their glyphs side by side, and each apart from it up,
+	 * so a narrower screen keeps them in less room before it leaves any out.
+	 */
+	export interface Merged<T> {
+		key: string;
+		label: string;
+		/** Its rows' order, ascending, as a column's. */
+		order: (one: T, other: T) => number;
+		known?: (row: T) => boolean;
+		width: string;
+		until: From;
+		merges: readonly Column<T>[];
+	}
+</script>
+
+<script lang="ts" generics="T">
+	/**
+	 * Like things read across and down, one row each, a press on a column's head sorting by it. One
+	 * grid of the columns' tracks with every row a subgrid, so a column is as wide as its widest cell
+	 * and the room left stands evenly between; a narrower screen leaves columns out by `from`. The
+	 * order chosen is kept in the `reader` record, and the head's script orders the rows by their
+	 * ranks until the table settles. spec/design/components.md, "A list of data is a table".
+	 */
+	import * as stylex from '@stylexjs/stylex';
+	import { onMount } from 'svelte';
+	import ChevronDownIcon from '@tabler/icons-svelte-runes/icons/chevron-down';
+	import ChevronUpIcon from '@tabler/icons-svelte-runes/icons/chevron-up';
+	import Icon from '../../icon/src/icon.svelte';
+	import { duration, fontSize, fontWeight } from '../../../scale/src/scale.stylex.js';
+	import { framed } from '../../../styles/src/framed.js';
+	import { REPEATED } from '../../../styles/src/selecting.js';
+	import { localKept } from '@canmi/kit/state/kept';
+
+	let {
+		kept,
+		label,
+		rows,
+		columns,
+		key,
+	}: {
+		/** The table's own name, its order kept under `sort.{kept}`, lowercase letters alone. */
+		kept: string;
+		/** What the table holds, for assistive technology. */
+		label: string;
+		rows: readonly T[];
+		columns: readonly (Column<T> | Merged<T>)[];
+		/** Each row's own key, as the list keeps it while rows move. */
+		key: (row: T) => string;
+	} = $props();
+
+	/** The widths a column may stand from, narrowest first, none standing at every one. */
+	const WIDTHS: readonly (From | undefined)[] = [undefined, 'md', 'lg', 'xl', '2xl', '3xl'];
+
+	/**
+	 * A head and its cells as drawn, a column or a merged one, standing from the width `start`
+	 * indexes up to the one `stop` does, a merged one holding its columns' glyphs and keys.
+	 */
+	interface Drawn {
+		key: string;
+		label: string;
+		order: (one: T, other: T) => number;
+		known?: (row: T) => boolean;
+		width: string;
+		end?: boolean;
+		start: number;
+		stop: number;
+		cell?: Snippet<[T]>;
+		glyphs?: readonly Snippet<[T]>[];
+		merges?: readonly string[];
+	}
+
+	const drawn: readonly Drawn[] = $derived(
+		columns.flatMap((column): Drawn[] => {
+			if (!('merges' in column)) {
+				return [{ ...column, start: WIDTHS.indexOf(column.from), stop: WIDTHS.length }];
+			}
+			const until = WIDTHS.indexOf(column.until);
+			return [
+				{
+					...column,
+					start: 0,
+					stop: until,
+					glyphs: column.merges.map((one) => one.glyph ?? one.cell),
+					merges: column.merges.map((one) => one.key),
+				},
+				...column.merges.map((one) => ({ ...one, start: until, stop: WIDTHS.length })),
+			];
+		}),
+	);
+
+	/** Where the order chosen is kept, as the head's script reads it, `{column}.{up|down}`. */
+	const order = $derived(localKept(`sort.${kept}`, ''));
+
+	// Drawn first in the order given, as the server drew it, then in the one kept once mounted.
+	let by: string | undefined = $state();
+	let down = $state(true);
+	let settled = $state(false);
+
+	onMount(() => {
+		const [column, way] = order.current.split('.');
+		if (drawn.some((one) => one.key === column) && (way === 'up' || way === 'down')) {
+			by = column;
+			down = way === 'down';
+		}
+		settled = true;
+	});
+
+	/**
+	 * A press steps its column through three: descending, then ascending, then the order given,
+	 * where no head says it sorts; a press on another column begins again at descending. The
+	 * choice is kept, none kept for the order given.
+	 */
+	function sortBy(column: Drawn) {
+		if (by !== column.key) [by, down] = [column.key, true];
+		else if (down) down = false;
+		else by = undefined;
+		order.set(by === undefined ? '' : `${by}.${down ? 'down' : 'up'}`);
+	}
+
+	/**
+	 * `rows` by `column`, descending where `down`, those holding no value last either way, and those
+	 * holding the same in the order given either way.
+	 */
+	function sortedBy(column: Drawn, descending: boolean): readonly T[] {
+		const held = column.known ?? (() => true);
+		const order = descending ? (one: T, other: T) => column.order(other, one) : column.order;
+		return [...rows.filter(held).toSorted(order), ...rows.filter((row) => !held(row))];
+	}
+
+	/** The rows in the order chosen, as given where none is. */
+	const shown = $derived.by(() => {
+		const column = drawn.find((one) => one.key === by);
+		return column ? sortedBy(column, down) : rows;
+	});
+
+	/**
+	 * Each row's rank under each column, ascending as `--o-` and descending as `--d-`, which the
+	 * head's script orders rows by.
+	 */
+	const ranks = $derived(
+		drawn.flatMap((column) =>
+			[false, true].map((descending) => {
+				const ranked = new Map(sortedBy(column, descending).map((row, index) => [key(row), index]));
+				return [`--${descending ? 'd' : 'o'}-${column.key}`, ranked] as const;
+			}),
+		),
+	);
+	const rankStyle = (row: T) =>
+		ranks.map(([name, ranked]) => `${name}:${ranked.get(key(row)) ?? 0}`).join(';');
+
+	/** The grid's tracks at each width, of the columns standing there. */
+	const tracks = $derived(
+		WIDTHS.map((_, at) =>
+			drawn
+				.filter((column) => column.start <= at && at < column.stop)
+				.map((column) => column.width)
+				.join(' '),
+		),
+	);
+
+	/** Whether the rows stand in `column`'s order, or a merged one's in one of its columns'. */
+	const sorting = (column: Drawn) =>
+		by !== undefined && (by === column.key || (column.merges?.includes(by) ?? false));
+
+	/** The frame a column's cell takes, its display left to a style where it stands at some. */
+	const placed = (column: Drawn) =>
+		`${column.start === 0 && column.stop === WIDTHS.length ? 'flex' : ''} ${column.end ? 'justify-end' : ''}`;
+
+	const styles = stylex.create({
+		frame: {
+			borderColor: 'var(--border-default)',
+			backgroundColor: 'var(--background-surface)',
+		},
+		/**
+		 * The table's tracks by the width shown, as its own variables give them, every row a subgrid
+		 * of them, so a column is as wide as its widest cell and the room left stands evenly between.
+		 */
+		grid: {
+			gridTemplateColumns: {
+				default: 'var(--tracks)',
+				'@media (min-width: 48rem)': 'var(--tracks-md)',
+				'@media (min-width: 64rem)': 'var(--tracks-lg)',
+				'@media (min-width: 80rem)': 'var(--tracks-xl)',
+				'@media (min-width: 96rem)': 'var(--tracks-2xl)',
+				'@media (min-width: 112rem)': 'var(--tracks-3xl)',
+			},
+		},
+		head: {
+			color: 'var(--foreground-muted)',
+			fontSize: fontSize.label,
+			fontWeight: fontWeight.medium,
+		},
+		/** The head the rows are sorted by, in the stronger ink. */
+		sorting: { color: 'var(--foreground-strong)' },
+		/** The same, by the order kept, as the head's script marks it until the table settles. */
+		kept: { color: 'var(--sorted) var(--foreground-strong)' },
+		/** A chevron drawn by the order kept until then, shown where its way is marked. */
+		keptWay: { display: 'var(--shown, none)' as 'none' },
+		sorter: {
+			color: { default: 'inherit', ':hover': 'var(--foreground-strong)' },
+			transitionProperty: 'color',
+			transitionDuration: duration.base,
+		},
+		/** The whole row washed under the pointer, ruled above, the head's own rule the first's. */
+		row: {
+			backgroundColor: { default: 'transparent', ':hover': 'var(--interaction-subtle)' },
+			borderTopColor: 'var(--border-subtle)',
+			transitionProperty: 'background-color',
+			transitionDuration: duration.base,
+		},
+		cell: { color: 'var(--foreground-muted)', fontSize: fontSize.body },
+		// Held, as the frame opens one breakpoint and a column is shown from any of four.
+		md: { display: { default: 'none', '@media (min-width: 48rem)': 'flex' } },
+		lg: { display: { default: 'none', '@media (min-width: 64rem)': 'flex' } },
+		xl: { display: { default: 'none', '@media (min-width: 80rem)': 'flex' } },
+		'2xl': { display: { default: 'none', '@media (min-width: 96rem)': 'flex' } },
+		'3xl': { display: { default: 'none', '@media (min-width: 112rem)': 'flex' } },
+		untilMd: { display: { default: 'flex', '@media (min-width: 48rem)': 'none' } },
+		untilLg: { display: { default: 'flex', '@media (min-width: 64rem)': 'none' } },
+		untilXl: { display: { default: 'flex', '@media (min-width: 80rem)': 'none' } },
+		until2xl: { display: { default: 'flex', '@media (min-width: 96rem)': 'none' } },
+		until3xl: { display: { default: 'flex', '@media (min-width: 112rem)': 'none' } },
+	});
+
+	/** The style a column stands by, from a width up, or below one where merged. */
+	const FROM = [undefined, styles.md, styles.lg, styles.xl, styles['2xl'], styles['3xl']];
+	const UNTIL = [
+		undefined,
+		styles.untilMd,
+		styles.untilLg,
+		styles.untilXl,
+		styles.until2xl,
+		styles.until3xl,
+	];
+	const standing = (column: Drawn) =>
+		column.stop < WIDTHS.length ? UNTIL[column.stop] : FROM[column.start];
+</script>
+
+<div data-card {...framed('overflow-x-auto rounded-card border', styles.frame)}>
+	<div
+		role="table"
+		aria-label={label}
+		data-table={kept}
+		data-settled={settled || undefined}
+		{...framed('grid w-full justify-between', styles.grid)}
+		style:--tracks={tracks[0]}
+		style:--tracks-md={tracks[1]}
+		style:--tracks-lg={tracks[2]}
+		style:--tracks-xl={tracks[3]}
+		style:--tracks-2xl={tracks[4]}
+		style:--tracks-3xl={tracks[5]}
+	>
+		<div role="rowgroup" class="col-span-full grid grid-cols-subgrid">
+			<div role="row" {...framed('col-span-full grid grid-cols-subgrid', styles.head)}>
+				{#each drawn as column (column.key)}
+					<div
+						role="columnheader"
+						aria-sort={sorting(column) ? (down ? 'descending' : 'ascending') : undefined}
+						data-sorts={[column.key, ...(column.merges ?? [])].join(' ')}
+						{...framed(
+							`h-10 min-w-0 items-center px-4 font-medium first:ps-5 last:pe-5 ${REPEATED} ${placed(column)}`,
+							!settled && styles.kept,
+							sorting(column) && styles.sorting,
+							standing(column),
+						)}
+					>
+						<button
+							type="button"
+							onclick={() => sortBy(column)}
+							{...framed('inline-flex min-w-0 cursor-pointer items-center gap-1', styles.sorter)}
+						>
+							<span class="truncate">{column.label}</span>
+							{#if sorting(column)}<Icon
+									icon={down ? ChevronDownIcon : ChevronUpIcon}
+									size={12}
+								/>{:else if !settled}
+								<!-- The order kept, drawn by the head's script before the table reads it. -->
+								<span {...stylex.attrs(styles.keptWay)} style="--shown: var(--sorted-down) flex"
+									><Icon icon={ChevronDownIcon} size={12} /></span
+								>
+								<span {...stylex.attrs(styles.keptWay)} style="--shown: var(--sorted-up) flex"
+									><Icon icon={ChevronUpIcon} size={12} /></span
+								>
+							{/if}
+						</button>
+					</div>
+				{/each}
+			</div>
+		</div>
+		<div role="rowgroup" class="col-span-full grid grid-cols-subgrid">
+			{#each shown as row (key(row))}
+				<div
+					role="row"
+					data-row
+					style={rankStyle(row)}
+					{...framed('relative col-span-full grid grid-cols-subgrid border-t', styles.row)}
+				>
+					{#each drawn as column (column.key)}
+						<div
+							role="cell"
+							{...framed(
+								`h-12 min-w-0 items-center overflow-hidden px-4 whitespace-nowrap first:ps-5 last:pe-5 ${placed(column)}`,
+								styles.cell,
+								standing(column),
+							)}
+						>
+							{#if column.glyphs}
+								<span class="flex items-center gap-2">
+									{#each column.glyphs as glyph, at (at)}{@render glyph(row)}{/each}
+								</span>
+							{:else}
+								{@render column.cell?.(row)}
+							{/if}
+						</div>
+					{/each}
+				</div>
+			{/each}
+		</div>
+	</div>
+</div>
