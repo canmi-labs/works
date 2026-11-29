@@ -8,29 +8,40 @@ import type { Envelope } from '@canmi/response';
 import type { Commands, Facets } from '../../api/src/contract.ts';
 import { release, type PlaceOf } from '../../api/src/hold.ts';
 import { reloadedAt } from '../../api/src/reload.ts';
-import { askerOf, keyOf, Refusal, type Refused } from './ask.ts';
-import { cacheOf, client } from './cache.ts';
+import { askerOf, keyOf, Refusal, SLOW_RENDER_MS, type Refused } from './ask.ts';
+import { CACHE_FORM, cacheOf, client } from './cache.ts';
 import { mendFuses, reportFusesTo } from './fuse.ts';
-import { hydratedNow as hydrated, isHydrated, isOpen, whenOpen } from './gate.svelte.ts';
-import { keyed, liverOf } from './live.ts';
+import {
+	hydratedNow as hydrated,
+	isHydrated,
+	isOpen,
+	restoredNow,
+	whenOpen,
+} from './gate.svelte.ts';
+import { keyed, LIVE_WAIT_MS, liverOf } from './live.ts';
 import { refused } from './refused.svelte.ts';
 import { refusalOf, senderOf, CANCELLED } from './send.ts';
-import { settlerOf } from './settled.svelte.ts';
+import { SETTLE_MS, settlerOf } from './settled.svelte.ts';
 
 export type { Asked, LoadEvent, Refused } from './ask.ts';
 export type { Live, LiveState } from './live.ts';
 export type { Sent } from './send.ts';
 export {
+	CACHE_FORM,
 	CANCELLED,
 	client,
 	isHydrated,
 	isOpen,
 	keyed,
 	keyOf,
+	LIVE_WAIT_MS,
 	mendFuses,
 	Refusal,
 	refusalOf,
 	refused,
+	restoredNow,
+	SETTLE_MS,
+	SLOW_RENDER_MS,
 };
 
 /** The codes an app's table holds for what the api answers itself. */
