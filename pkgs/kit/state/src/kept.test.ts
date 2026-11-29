@@ -7,6 +7,7 @@ import {
 	keepLocalIn,
 	keepRequestIn,
 	keepTabIn,
+	keptReader,
 	keptTab,
 	localKept,
 	preference,
@@ -140,6 +141,12 @@ describe('seams', () => {
 		expect(() => fresh.keptTab()).toThrow('keepTabIn(record)');
 		vi.stubGlobal('document', {});
 		expect(() => fresh.localKept('example.open', false)).toThrow('keepLocalIn(record)');
+	});
+
+	it('hands back the host record the app gave', () => {
+		const reader = record('state', []);
+		keepLocalIn(reader);
+		expect(keptReader()).toBe(reader);
 	});
 
 	it('hands back the tab record the app gave', () => {

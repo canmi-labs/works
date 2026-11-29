@@ -8,13 +8,20 @@ use std::collections::BTreeMap;
 use std::fmt;
 use std::sync::OnceLock;
 
-/// Success carries what the route answers; failure carries a code for a program and a message for
-/// a person.
+/// Success carries what the route answers; failure carries a code for a program, a message for a
+/// person, and what the refusal says more where it says more.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "status", rename_all = "lowercase")]
 pub enum Envelope<T> {
-	Success { data: T },
-	Error { code: String, message: String },
+	Success {
+		data: T,
+	},
+	Error {
+		code: String,
+		message: String,
+		#[serde(default, skip_serializing_if = "Option::is_none")]
+		data: Option<serde_json::Value>,
+	},
 }
 
 fn catalog() -> &'static BTreeMap<String, String> {
@@ -42,11 +49,12 @@ pub fn codes_named(source: &str) -> Vec<&str> {
 		.collect()
 }
 
-/// What a refusal said: the code for a program, and the message for a person.
+/// What a refusal said: the code for a program, the message for a person, and what it carried.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Failure {
 	pub code: String,
 	pub message: String,
+	pub data: Option<serde_json::Value>,
 }
 
 impl fmt::Display for Failure {
@@ -62,7 +70,7 @@ impl<T> Envelope<T> {
 	pub fn into_result(self) -> Result<T, Failure> {
 		match self {
 			Self::Success { data } => Ok(data),
-			Self::Error { code, message } => Err(Failure { code, message }),
+			Self::Error { code, message, data } => Err(Failure { code, message, data }),
 		}
 	}
 }
@@ -214,7 +222,12 @@ impl Envelope<()> {
 	}
 
 	pub fn error_with(code: &str, message: impl Into<String>) -> Self {
-		Self::Error { code: code.into(), message: message.into() }
+		Self::Error { code: code.into(), message: message.into(), data: None }
+	}
+
+	/// A failure with a message and what the refusal carries, its keys in snake_case as Rust's are.
+	pub fn error_carrying(code: &str, message: impl Into<String>, data: serde_json::Value) -> Self {
+		Self::Error { code: code.into(), message: message.into(), data: Some(data) }
 	}
 }
 
@@ -278,6 +291,22 @@ mod tests {
 			serde_json::to_value(Envelope::error("no_such_route")).unwrap(),
 			fixtures["failure"]
 		);
+		let carrying = Envelope::error_carrying(
+			"invalid_label",
+			"This label is taken",
+			json!({ "held_by": "acme" }),
+		);
+		assert_eq!(serde_json::to_value(carrying).unwrap(), fixtures["carrying"]);
+	}
+
+	#[test]
+	fn a_client_takes_what_a_refusal_carries() {
+		let body = serde_json::to_vec(&fixtures()["carrying"]).unwrap();
+		let refused = decode::<Value>(body).unwrap_err();
+		assert!(matches!(
+			&refused,
+			DecodeError::Refused(failure) if failure.data == Some(json!({ "held_by": "acme" }))
+		));
 	}
 
 	#[test]

@@ -1,4 +1,14 @@
 {
 	"success": { "status": "success", "data": { "count": 3 } },
-	"failure": { "status": "error", "code": "no_such_route", "message": "No route answers this path" }
+	"failure": {
+		"status": "error",
+		"code": "no_such_route",
+		"message": "No route answers this path"
+	},
+	"carrying": {
+		"status": "error",
+		"code": "invalid_label",
+		"message": "This label is taken",
+		"data": { "held_by": "acme" }
+	}
 }

@@ -75,10 +75,12 @@ export function keepTabIn(record: Container): void {
 }
 
 /** The record facts of this host are kept in, refused where the app has given none. */
-function local(): Container {
+export function keptReader(): Container {
 	if (!seams.reader) throw new SeamNotWired('keepLocalIn(record)');
 	return seams.reader;
 }
+
+const local = keptReader;
 
 /** The record of this sitting, refused where the app has given none. */
 export function keptTab(): Container {

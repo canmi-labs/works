@@ -1,0 +1,68 @@
+# An app's calls under /api/
+
+## An app's calls are made once from its registries
+
+**`createApi` of `@canmi/web/api` makes an app's calls once, from its registries**: the facets a page
+asks and a load hands on, and the commands it sends, each a Valibot contract, over the app's
+envelope, `@canmi/response`'s, [../response/envelope.md](../response/envelope.md), and its cache. The
+names, parameters and answers are typed by the registries, so a facet or a command that does not
+exist, a live facet a load would wait on, or a parameter of the wrong shape does not type-check.
+**What the server reads too stays a plain module**: the contracts and their addresses,
+`@canmi/web/api/contract`; what the server keeps of live answers, `/api/kept`; and the head's hold,
+`/api/hold`, so a router keys its readers by the same names and stays exhaustive. What only the app
+knows comes in as an option: where the cache is kept on disk, the words a lost read is answered in,
+how a recent proof is asked over the page, the wait the page shows while a command is under way,
+where a path was scrolled to, and where a blown fuse is said. The console's architecture is the one
+followed, by the author's word.
+
+## A call is a facet or a command under /api/
+
+**What a page asks for itself is a facet, asked by GET; a change a person makes is a command, sent
+by POST as JSON**, each asked at the page's own origin plus `/api/`: at its name in development,
+and in a build at the short hex of a BLAKE3 over its name, revision and both schemas, `addressOf`,
+so the address moves with the contract and not with a message. A contract may be answered to a
+person not signed in, `open`, ask a recent proof, `proved`, always or where a field holds one of
+the values listed, or be answered to an admin alone. Keys cross the wire in snake_case and are
+camelCase in code, turned once at each edge by the envelope, so the cache holds camelCase.
+
+## A value a command may refuse is asked first
+
+**Whatever a command may refuse a typed value for, a read-only facet answers first in the
+command's own words**, asked once typing has rested 400ms by `settled`, never on each key and never
+only at the save, the save still sent and refused where the answer came too late.
+
+## A facet's answer is cached as it declares
+
+**Every facet's answer is kept in the browser's one TanStack Query cache, and on disk under the
+app's key for three days, for the person signed in alone**: kept with their id, so one kept for
+another is dropped whole. Each facet declares its `source`, `database` where the app's own database
+answers it and `live` where it reaches past it, how long it stays `fresh`, and whether it `persist`s
+on disk. A load awaits a database facet through `asked` and hands a live one on through `live`,
+which the server never reads past the database: it draws the answer it kept for the person, or
+waits where it kept none, and the browser hydrates on what the server drew, draws the answer kept on
+disk where it is newer, then reads it again behind where it is due. On a navigation a live read with
+nothing cached is waited on up to `LIVE_WAIT_MS`. An answer is due once older than `fresh`, and on a
+reload every answer the reloaded page asks that was read before it is read again once behind what
+it shows. A read behind a load runs the load again only where the answer changed, and a run it
+brings on reads nothing behind, so no read can bring on another; what no test reaches is held by a
+fuse on each address, past `FUSE_ASKS` asks in `FUSE_WINDOW_MS` answered as lost until the page loads
+again and said once. A command declares what it `touches` and may declare what it `answers`; once
+done, `send` cuts short any read of what it touches, reads a live answer again in place, drops a
+database one, and runs again the loads drawn from them.
+
+## The server keeps the latest live answers
+
+**The server keeps each person's latest answer of every live facet that persists**, by facet and
+parameters as `paramsKey` writes them, so a reload is drawn whole on the server with no hold: served
+for `KEPT_ON_SERVER_MS`, one hour, none past `KEPT_BODY_MAX`. A render asks every live part of a
+load in one read at `KEPT_ADDRESS`, `keptAddress` writing the asks and `asksOf` reading them back.
+How the server stores them is the app's.
+
+## A reload is held until its answers show
+
+**A reload the server drew whole is marked `data-served` and never held**; a reload of a page that
+read a live facet before, with answers on disk, is held unseen by the head's `holdScript` until the
+page has hydrated, the disk is read back and the kept answers are drawn, its scroll place set in the
+same lift, and the script lifts the hold after `HOLD_CAP_MS` whatever happens. The paths whose loads
+read a live facet are kept as `live.paths` in the app's `reader` record, through
+`@canmi/kit/state/kept`.

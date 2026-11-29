@@ -33,6 +33,10 @@ describe('the envelope', () => {
 		expect(() => fixture.unwrap(FIXTURES.failure, 'fixture')).toThrow(
 			'fixture answered no_such_route: No route answers this path',
 		);
+		const label = envelope({ invalid_label: 'This label cannot be used' });
+		expect(label.errorBody('invalid_label', 'This label is taken', { heldBy: 'acme' })).toEqual(
+			FIXTURES.carrying,
+		);
 	});
 
 	it('takes a table of the three forms alone', () => {
