@@ -291,6 +291,10 @@
 		},
 		"./styles/corners.css": "./dist/styles/src/corners.css",
 		"./styles/drawn.css": "./dist/styles/src/drawn.css",
+		"./styles/early": {
+			"types": "./dist/styles/src/early.d.ts",
+			"default": "./dist/styles/src/early.js"
+		},
 		"./styles/framed": {
 			"types": "./dist/styles/src/framed.d.ts",
 			"default": "./dist/styles/src/framed.js"

@@ -3,7 +3,7 @@
 	 * One part of a settings page that saves nothing, drawn as ./card.svelte is, by ./look.ts. A
 	 * foldable one opens and closes by its title on the spring a card's foot rises on, its edge
 	 * cutting what it holds and nothing inside moving, bits-ui's Collapsible holding what it tells.
-	 * One `kept` stands as it was left from the first frame, by the app's head script.
+	 * One `kept` stands as it was left from the first frame, by ../../../styles/src/early.ts.
 	 */
 	import * as stylex from '@stylexjs/stylex';
 	import ChevronRightIcon from '@tabler/icons-svelte-runes/icons/chevron-right';

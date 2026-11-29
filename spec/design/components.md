@@ -207,10 +207,20 @@ changes from the table, as a switch, is never merged.
 
 **The order chosen is the reader's, kept as `sort.{kept}` in the `reader` record** through
 `@canmi/kit/state/kept`. Every row carries its rank under each column as `--o-{column}` and
-`--d-{column}`, so an app's head script may order a kept table's rows by that rank before the first
-frame, until the table marks itself `data-settled`, and mark its sorting head by `--sorted` and
-`--sorted-up` or `--sorted-down` on the head whose `data-sorts` names the column; without one the
-rows take the kept order once the page has loaded.
+`--d-{column}`, which design's head script orders a kept table's rows by before the first frame,
+"State before the first frame", below.
+
+## State before the first frame
+
+**What the `reader` record keeps of design's components is drawn from the first frame**: a
+section's or a fold's open or shut, and a table's order. `earlyScript(key)` of
+`@canmi/design/styles/early` is that script, `key` the `localStorage` name the app's `reader`
+record is kept under, and an app puts it in its head, as the console's own head script runs beside
+it. It writes CSS for each part until the part marks itself `data-settled`: `--kept`, or `--shut`
+and `--shut-turn`, on the `data-kept` a flag names, and for a kept order its rows' `order` by their
+ranks and `--sorted` with its way on the sorting head. A key's quotes and backslashes are dropped,
+and an order is read only as letters, so nothing kept closes a selector. An app without it draws
+each part at its default first, and in its kept state once the page has loaded.
 
 ## A pill says a word about a thing
 

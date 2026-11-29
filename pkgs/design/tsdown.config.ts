@@ -41,6 +41,7 @@ export default defineConfig({
 		'layouts/shell/src/morph.ts',
 		'layouts/shell/src/waiting.svelte.ts',
 		'scale/src/scale.stylex.ts',
+		'styles/src/early.ts',
 		'styles/src/framed.ts',
 		'styles/src/selecting.ts',
 		'styles/src/spacing.ts',
