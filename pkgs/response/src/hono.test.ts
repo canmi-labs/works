@@ -1,16 +1,24 @@
 import { Hono } from 'hono';
 import { describe, expect, it } from 'vitest';
 import { envelopeErrors } from './hono.ts';
+import { envelope } from './index.ts';
+
+/** An app's own table, holding the codes the refusals answer and one more. */
+const answers = envelope({
+	invalid_address: 'This is not an address this host serves',
+	no_such_route: 'No route for this path',
+	service_unavailable: 'The service could not answer this now',
+});
 
 /** An app with one route that answers and one that throws, its errors in `said`. */
-function app(options: Parameters<typeof envelopeErrors>[1] = {}) {
+function app(options: Parameters<typeof envelopeErrors>[2] = {}) {
 	const said: unknown[] = [];
 	const hono = new Hono();
 	hono.get('/ok', (c) => c.text('fine'));
 	hono.get('/throws', () => {
 		throw new Error('a facet failed');
 	});
-	envelopeErrors(hono, { log: (error) => said.push(error), ...options });
+	envelopeErrors(answers, hono, { log: (error) => said.push(error), ...options });
 	return { hono, said };
 }
 
@@ -24,7 +32,7 @@ describe('envelopeErrors', () => {
 		expect(await answer.json()).toEqual({
 			status: 'error',
 			code: 'service_unavailable',
-			message: expect.any(String),
+			message: 'The service could not answer this now',
 		});
 		expect(String(said[0])).toContain('a facet failed');
 	});
@@ -53,5 +61,16 @@ describe('envelopeErrors', () => {
 		const missing = await hono.request('/nowhere');
 		expect(missing.status).toBe(404);
 		expect(missing.headers.get('content-type')).not.toContain('application/json');
+	});
+
+	it('gives back the app it was handed', () => {
+		const hono = new Hono();
+		expect(envelopeErrors(answers, hono, { log: () => {} })).toBe(hono);
+	});
+
+	it('takes a table holding the codes it answers alone', () => {
+		const lacking = envelope({ invalid_label: 'This label cannot be used' });
+		// @ts-expect-error a table without no_such_route and service_unavailable
+		expect(envelopeErrors(lacking, new Hono(), { log: () => {} })).toBeDefined();
 	});
 });

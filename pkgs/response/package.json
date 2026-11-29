@@ -1,6 +1,6 @@
 {
 	"name": "@canmi/response",
-	"version": "2.2.2",
+	"version": "2.2.3",
 	"description": "One response envelope, for TypeScript.",
 	"keywords": [
 		"api",
@@ -29,6 +29,7 @@
 			"types": "./dist/src/hono.d.ts",
 			"default": "./dist/src/hono.js"
 		},
+		"./codes.json": "./codes.json",
 		"./package.json": "./package.json"
 	},
 	"scripts": {

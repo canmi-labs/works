@@ -10,35 +10,43 @@ npm install @canmi/response
 ```
 
 ```ts
-import { failure, success, unwrap } from '@canmi/response';
+import { envelope } from '@canmi/response';
 
-// On the server, a standard Response either way.
-success(['rust', 'svelte']);
-failure(404, 'no_such_route');
+// Your own codes, each one of three forms: invalid_*, no_such_* or *_unavailable.
+const answers = envelope({
+	no_such_route: 'No route for this path',
+	invalid_label: 'This label cannot be used',
+});
 
-// On the client, the data, or an error naming the code.
-const tags = unwrap<string[]>(await response.json(), 'tags');
+// On the server, a standard Response either way, its keys in snake_case.
+answers.success({ signedInAt: 1 });
+answers.failure(404, 'no_such_route');
+
+// On the client, the data in camelCase, or an error naming the code.
+const tags = answers.unwrap<string[]>(await response.json(), 'tags');
 ```
 
 Every answer is one of two shapes:
 
 ```json
-{ "status": "success", "data": ["rust", "svelte"] }
-{ "status": "error", "code": "no_such_route", "message": "No route answers this path" }
+{ "status": "success", "data": { "signed_in_at": 1 } }
+{ "status": "error", "code": "no_such_route", "message": "No route for this path" }
 ```
 
 ## Features
 
 - **One shape, two languages** — `ApiResponse<T>` here and `Envelope<T>` in the `response` crate
   serialize the same, and both are tested against one set of fixtures.
-- **Typed codes** — `Code` is the union of every code in the catalog, so a typo is a type error,
-  and each code carries a default message.
-- **Plain `Response`** — `success` and `failure` return a Web `Response`, for Workers, Hono,
-  SvelteKit or anything else that speaks fetch. A failure is `no-store` unless you say otherwise.
+- **Your own codes** — `envelope(codes)` takes your table, so a typo is a type error, each code
+  carries a default message, and a code outside the three forms does not type-check.
+- **snake_case on the wire** — keys are turned once at each edge, camelCase in code, with
+  `acronyms` for words such as `JSON` kept whole.
+- **Plain `Response`** — `success` and `failure` return a Web `Response`, uncached, for Workers,
+  Hono, SvelteKit or anything else that speaks fetch. A refusal may carry `data`.
 - **One way back** — `unwrap` returns the data, or throws with the code and the message.
-- **Hono** — `envelopeErrors(app)` from `@canmi/response/hono` answers a path no route takes and an
-  error thrown below a route in the envelope rather than Hono's plain text. `hono` is an optional
-  peer, needed only for this subpath.
+- **Hono** — `envelopeErrors(answers, app)` from `@canmi/response/hono` answers a path no route
+  takes and an error thrown below a route in the envelope rather than Hono's plain text. `hono` is
+  an optional peer, needed only for this subpath.
 
 ## License
 
