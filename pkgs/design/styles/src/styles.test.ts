@@ -16,6 +16,20 @@ function declared(css: string, selector: RegExp): string[] {
 	return [...body.matchAll(/^\t(--[a-z0-9-]+):/gm)].map(([, name]) => name as string);
 }
 
+/** Each style laid over another, which gives the contract the rest of its values. */
+const OVER_STYLES = ['concrete.css'];
+
+describe.each(OVER_STYLES)('%s', (file) => {
+	const css = readFileSync(join(STYLES, file), 'utf8');
+
+	it("puts every name it declares under the contract's groups", () => {
+		const groups = CONTRACT.map(({ group }) => `--${group}`);
+		for (const name of declared(css, /^:root,/m)) {
+			expect(groups.some((group) => name === group || name.startsWith(`${group}-`))).toBe(true);
+		}
+	});
+});
+
 describe.each(STYLE_SHEETS)('%s', (file) => {
 	const css = readFileSync(join(STYLES, file), 'utf8');
 

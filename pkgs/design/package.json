@@ -299,6 +299,7 @@
 			"types": "./dist/styles/src/framed.d.ts",
 			"default": "./dist/styles/src/framed.js"
 		},
+		"./styles/concrete.css": "./dist/styles/src/concrete.css",
 		"./styles/interaction.css": "./dist/styles/src/interaction.css",
 		"./styles/mono.css": "./dist/styles/src/mono.css",
 		"./styles/palette.css": "./dist/styles/src/palette.css",

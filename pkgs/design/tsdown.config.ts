@@ -104,6 +104,7 @@ export default defineConfig({
 		{ from: 'layouts/shell/src/nav-selection.svelte', to: 'dist/layouts/shell/src' },
 		{ from: 'layouts/shell/src/shell.svelte', to: 'dist/layouts/shell/src' },
 		{ from: 'layouts/shell/src/up-link.svelte', to: 'dist/layouts/shell/src' },
+		{ from: 'styles/src/concrete.css', to: 'dist/styles/src' },
 		{ from: 'styles/src/corners.css', to: 'dist/styles/src' },
 		{ from: 'styles/src/drawn.css', to: 'dist/styles/src' },
 		{ from: 'styles/src/interaction.css', to: 'dist/styles/src' },
