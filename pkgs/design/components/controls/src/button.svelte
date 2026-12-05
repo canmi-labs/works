@@ -78,10 +78,12 @@
 			borderColor: 'transparent',
 			color: 'var(--foreground-on-warning)',
 		},
+		// The wash laid over its own surface, so it reads alike on any ground, spec/design/styles.md.
 		secondary: {
-			backgroundColor: {
-				default: 'var(--background-surface)',
-				':hover': 'var(--interaction-subtle)',
+			backgroundColor: 'var(--background-surface)',
+			backgroundImage: {
+				default: 'none',
+				':hover': 'linear-gradient(var(--interaction-subtle), var(--interaction-subtle))',
 			},
 			borderColor: 'var(--border-default)',
 			color: 'var(--foreground-strong)',

@@ -120,7 +120,10 @@ drawn side by side, and never a page's or a component's -- RFC oonnv.
 **Two grounds, and every other ground an interaction rank laid over one of them.** A ground that is
 neither the page nor a card -- a hover, a selection, a control's fill, a skeleton -- is a rank: the
 text's own color laid thin, translucent, so it adapts to the ground under it. A component takes a
-rank, never an alpha of its own. The ranks in mono, as the alpha of the text's color laid on:
+rank, never an alpha of its own. **A control on a surface of its own lays the rank over that
+surface, not in its place**, so it washes alike on the page and on a card, by the author's word on
+2026-12-05: laid in its place on the page's ground, the dark's hover came out at the surface's own
+gray. The ranks in mono, as the alpha of the text's color laid on:
 
 | rank      | light        | dark         |
 | --------- | ------------ | ------------ |
