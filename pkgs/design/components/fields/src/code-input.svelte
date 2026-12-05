@@ -1,8 +1,9 @@
 <script lang="ts">
 	/**
-	 * A code of `length` digits in a ./card.svelte, offered empty as ../fields/field.svelte offers a
-	 * field, and once entered drawn as a cell a digit. bits-ui's PinInput keeps one real input under
-	 * the cells, so a whole code pasted or filled in by the browser lands at once, digits alone.
+	 * A code of `length` digits, or letters and digits, in a ./card.svelte, offered empty as
+	 * ../fields/field.svelte offers a field, and once entered drawn as a cell a character. bits-ui's
+	 * PinInput keeps one real input under the cells, so a whole code pasted or filled in by the
+	 * browser lands at once, its own characters alone.
 	 */
 	import * as stylex from '@stylexjs/stylex';
 	import { Label, PinInput } from 'bits-ui';
@@ -20,6 +21,7 @@
 		problem,
 		vacant,
 		large = false,
+		letters = false,
 	}: {
 		label: string;
 		/** Told to assistive technology alone, where its card names the one thing it holds. */
@@ -35,6 +37,8 @@
 		vacant?: Snippet;
 		/** Cells a step larger, where the code is all a page asks. */
 		large?: boolean;
+		/** Letters as well as digits, drawn in capitals whatever case they are typed in. */
+		letters?: boolean;
 	} = $props();
 
 	const id = $props.id();
@@ -42,8 +46,9 @@
 	/** Empty and not entered, where it offers itself instead of its cells. */
 	const empty = $derived(vacant !== undefined && !focused && value === '');
 
-	/** A pasted code with its spaces, dashes and words dropped, so its digits alone land. */
-	const digits = (text: string) => text.replace(/\D/g, '');
+	/** A pasted code with its spaces, dashes and words dropped, so its own characters alone land. */
+	const kept = (text: string) =>
+		letters ? text.replace(/[^A-Za-z0-9]/g, '').toUpperCase() : text.replace(/\D/g, '');
 
 	const blink = stylex.keyframes({ '0%, 100%': { opacity: 1 }, '50%': { opacity: 0 } });
 
@@ -63,6 +68,8 @@
 		},
 		/** A larger cell's digit, a step up as the cell is. */
 		largeCell: { fontSize: fontSize.title },
+		/** A letter typed small, drawn as the capital the code holds. */
+		capital: { textTransform: 'uppercase' },
 		/** Waiting behind the offer, unseen until the field is entered. */
 		hidden: { opacity: 0 },
 		refusing: {
@@ -97,9 +104,9 @@
 			bind:value
 			maxlength={length}
 			inputId="{id}-input"
-			pattern={'^\\d+$'}
-			pasteTransformer={digits}
-			inputmode="numeric"
+			pattern={letters ? '^[A-Za-z0-9]+$' : '^\\d+$'}
+			pasteTransformer={kept}
+			inputmode={letters ? 'text' : 'numeric'}
 			autocomplete="one-time-code"
 			aria-invalid={problem ? 'true' : undefined}
 			class="flex justify-between gap-1"
@@ -115,6 +122,7 @@
 							box.frame,
 							styles.cell,
 							large && styles.largeCell,
+							letters && styles.capital,
 							cell.isActive && box.live,
 							problem !== undefined && styles.refusing,
 							empty && styles.hidden,
