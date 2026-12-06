@@ -13,6 +13,7 @@
 	let {
 		tip,
 		detail,
+		instant = false,
 		children,
 		...rest
 	}: {
@@ -20,6 +21,11 @@
 		tip: string;
 		/** A line under it, where there is more to say. */
 		detail?: string;
+		/**
+		 * Standing among compact neighbours, it opens the moment a pointer reaches it and closes the
+		 * moment it leaves, so a pointer passing along shows one label and never two at once.
+		 */
+		instant?: boolean;
 		children: Snippet;
 	} & Omit<Tooltip.TriggerProps, 'children' | 'child'> = $props();
 
@@ -57,7 +63,11 @@
 	});
 </script>
 
-<Tooltip.Provider delayDuration={150}>
+<Tooltip.Provider
+	delayDuration={instant ? 0 : 150}
+	skipDelayDuration={instant ? 0 : 300}
+	disableHoverableContent={instant}
+>
 	<Tooltip.Root>
 		<Tooltip.Trigger type="button" {...rest}>{@render children()}</Tooltip.Trigger>
 		<Tooltip.Portal>

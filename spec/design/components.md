@@ -78,7 +78,9 @@ exact halves, each half the reach of the one beside it**, by the author's word o
 row stands with no gap, and each holds half of it as its own padding around what it draws, so a
 pointer passing along never falls between two and a hover or a tooltip carries on unbroken. What is
 drawn keeps its own size and the gap it was meant to show; a key's focus rings what is drawn, not the
-reach around it.
+reach around it. Their hover is sharp: a tooltip among them is `instant`, opening the moment a
+pointer reaches it and closing the moment it leaves, with no delay, no grace toward its label and no
+fade, so two never stand at once.
 
 ## An error page
 
