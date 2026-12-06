@@ -20,8 +20,8 @@
 	}: Button.RootProps & {
 		/**
 		 * `danger` for an action that cannot be undone, laid solid in critical, `warning` for one asked
-		 * about before it is done, laid solid in warning, and `success` for the one that affirms, laid
-		 * solid in success; `quiet` for one a row keeps in reserve, its words alone until pointed at.
+		 * about before it is done, laid solid in warning, and `success` for the one that affirms, the
+		 * surface's own ringed in success; `quiet` for one a row keeps in reserve, its words alone.
 		 */
 		variant?: 'primary' | 'secondary' | 'danger' | 'warning' | 'success' | 'quiet';
 		/**
@@ -70,13 +70,15 @@
 			borderColor: 'transparent',
 			color: 'var(--foreground-on-status)',
 		},
+		// The secondary's surface and wash, its rule alone in success, as a refused field is ringed.
 		success: {
-			backgroundColor: {
-				default: 'var(--status-success)',
-				':hover': 'color-mix(in oklab, var(--status-success), transparent var(--mix-muted))',
+			backgroundColor: 'var(--background-surface)',
+			backgroundImage: {
+				default: 'none',
+				':hover': 'linear-gradient(var(--interaction-subtle), var(--interaction-subtle))',
 			},
-			borderColor: 'transparent',
-			color: 'var(--foreground-on-status)',
+			borderColor: 'var(--status-success)',
+			color: 'var(--foreground-strong)',
 		},
 		warning: {
 			backgroundColor: {
