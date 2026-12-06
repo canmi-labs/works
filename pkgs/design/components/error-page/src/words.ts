@@ -3,6 +3,6 @@ export const WORDS = {
 	failed: 'Something went wrong',
 	missing: 'This page could not be found',
 	gone: 'This link has expired',
-	mistake: 'If you think this is a mistake, write to',
+	mistake: 'Need help?',
 	report: ['File a', 'report', 'or email'],
 } as const;
