@@ -71,6 +71,15 @@ its point drawn in the same two colors over the label's rule, and never in the w
 into a ground. It names what it holds, in as few words as say it, and never by the browser's own
 `title`. `info.svelte` is a tooltip on an info mark, for a note beside a label.
 
+## Compact things that answer a pointer share their gaps
+
+**Where small things that answer a pointer stand side by side, the gap between two is split into
+exact halves, each half the reach of the one beside it**, by the author's word on 2026-12-06: the
+row stands with no gap, and each holds half of it as its own padding around what it draws, so a
+pointer passing along never falls between two and a hover or a tooltip carries on unbroken. What is
+drawn keeps its own size and the gap it was meant to show; a key's focus rings what is drawn, not the
+reach around it.
+
 ## An error page
 
 **A page that fails is drawn as the site draws one**: the status, a hairline, and a sentence for a
