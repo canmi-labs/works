@@ -47,3 +47,11 @@ and never as a requirement, so with nothing recorded the guess stands: it can sh
 often and never leave a keyboard with none. The rule is web's `spec/styling/focus.md`,
 "`:focus-visible` is the browser's guess, and the site keeps its own answer"; the tracker moved here
 from the site on 2026-10-08, when the console took the same ring.
+
+## Whether the pointer can hover
+
+`hoverable` from `@canmi/kit/behavior/hover` answers whether the pointer can rest over a thing, by
+`(hover: hover) and (pointer: fine)`, followed as a tablet gains and loses a trackpad, false on the
+server. A page asks it where a touch must be told by another way what a pointer would see on
+hovering, as a control that cannot be pressed yet, by the author's word on 2026-12-06. Taken from
+the site's locale switcher, which asked it first.

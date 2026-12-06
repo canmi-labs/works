@@ -66,6 +66,10 @@
 			"types": "./dist/behavior/src/cursor.svelte.d.ts",
 			"default": "./dist/behavior/src/cursor.svelte.js"
 		},
+		"./behavior/hover": {
+			"types": "./dist/behavior/src/hover.svelte.d.ts",
+			"default": "./dist/behavior/src/hover.svelte.js"
+		},
 		"./behavior/edge": {
 			"types": "./dist/behavior/src/edge.d.ts",
 			"default": "./dist/behavior/src/edge.js"

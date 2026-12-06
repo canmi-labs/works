@@ -2,7 +2,7 @@
 	/**
 	 * An action, filled in the strongest ink when it is the page's primary one and on the surface
 	 * otherwise. bits-ui draws it, a link when it has an `href`. Whatever its tone, one that cannot
-	 * be pressed is drawn one way, a neutral wash with faint words, and answers no pointer.
+	 * be pressed is drawn one way, receding into the page with faint words, and answers no pointer.
 	 */
 	import * as stylex from '@stylexjs/stylex';
 	import { Button } from 'bits-ui';
@@ -16,6 +16,7 @@
 		nested = false,
 		wide = false,
 		armed,
+		unready = false,
 		...rest
 	}: Button.RootProps & {
 		/**
@@ -38,6 +39,11 @@
 		wide?: boolean;
 		/** Asking a second press, its words alone turned to the tone, by ./confirm-words.svelte. */
 		armed?: 'warning' | 'critical';
+		/**
+		 * Drawn as one that cannot be pressed though it still takes a press, so the page can say why
+		 * to a touch that never sees the pointer refused, as an empty field ringed.
+		 */
+		unready?: boolean;
 	} = $props();
 
 	const styles = stylex.create({
@@ -107,10 +113,14 @@
 			},
 		},
 		criticalWords: { color: 'var(--status-critical)' },
-		/** Not to be pressed, the same for every tone, and still under a pointer. */
+		/**
+		 * Not to be pressed, the same for every tone and still under a pointer, receding into the
+		 * page, its ground the page's own and its rule the faintest.
+		 */
 		still: {
-			backgroundColor: 'var(--interaction-strong)',
-			borderColor: 'var(--border-default)',
+			backgroundColor: 'transparent',
+			backgroundImage: 'none',
+			borderColor: 'var(--border-subtle)',
 			color: 'var(--foreground-subtle)',
 			cursor: 'not-allowed',
 		},
@@ -150,6 +160,7 @@
 		wide && styles.wide,
 		armed === 'warning' && styles.warningWords,
 		armed === 'critical' && styles.criticalWords,
-		rest.disabled && styles.still,
+		(rest.disabled || unready) && styles.still,
 	)}
+	aria-disabled={unready ? 'true' : rest['aria-disabled']}
 />

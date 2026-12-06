@@ -145,8 +145,10 @@ by its stronger ink alone, and an app takes the line off every `a` in its own sh
 ## A button says its tone and whether it may be pressed, apart
 
 A button's tone, primary, danger, warning or success, the last only ringed in its color, says what the action is; whether it may be pressed is
-said apart, the same for every tone: one that cannot be is a neutral wash with faint words, a
-`not-allowed` cursor and no change under a pointer, never faded and never tinted,
+said apart, the same for every tone: one that cannot be recedes into the page, no ground of its own,
+the faintest rule and faint words, a `not-allowed` cursor and no change under a pointer, never faded
+and never tinted, by the author's word on 2026-12-06; `unready` draws it so while it still takes a
+press, for a page that answers the press on a touch, where no pointer shows it refused,
 `@canmi/design/components/button.svelte`. A card refusing what it holds says so by its words in
 critical and its rule round in critical, its foot on its own ground, and its button simply waits.
 

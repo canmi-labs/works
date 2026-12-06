@@ -18,6 +18,7 @@ export default defineConfig({
 		'behavior/src/arrival.ts',
 		'behavior/src/brevity.svelte.ts',
 		'behavior/src/cursor.svelte.ts',
+		'behavior/src/hover.svelte.ts',
 		'behavior/src/edge.ts',
 		'behavior/src/jump.ts',
 		'behavior/src/progress.ts',
