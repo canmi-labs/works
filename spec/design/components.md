@@ -144,7 +144,7 @@ by its stronger ink alone, and an app takes the line off every `a` in its own sh
 
 ## A button says its tone and whether it may be pressed, apart
 
-A button's tone, primary, danger or warning, says what the action is; whether it may be pressed is
+A button's tone, primary, danger, warning or success, says what the action is; whether it may be pressed is
 said apart, the same for every tone: one that cannot be is a neutral wash with faint words, a
 `not-allowed` cursor and no change under a pointer, never faded and never tinted,
 `@canmi/design/components/button.svelte`. A card refusing what it holds says so by its words in

@@ -19,11 +19,11 @@
 		...rest
 	}: Button.RootProps & {
 		/**
-		 * `danger` for an action that cannot be undone, laid solid in critical, and `warning` for one
-		 * asked about before it is done, laid solid in warning; `quiet` for one a row keeps in reserve,
-		 * its words alone until a pointer is on it.
+		 * `danger` for an action that cannot be undone, laid solid in critical, `warning` for one asked
+		 * about before it is done, laid solid in warning, and `success` for the one that affirms, laid
+		 * solid in success; `quiet` for one a row keeps in reserve, its words alone until pointed at.
 		 */
-		variant?: 'primary' | 'secondary' | 'danger' | 'warning' | 'quiet';
+		variant?: 'primary' | 'secondary' | 'danger' | 'warning' | 'success' | 'quiet';
 		/**
 		 * `small` for a card's lesser action, `compact` for the one action a list's row shows bare, its
 		 * words' own height, spec/design/components.md.
@@ -66,6 +66,14 @@
 			backgroundColor: {
 				default: 'var(--status-critical)',
 				':hover': 'color-mix(in oklab, var(--status-critical), transparent var(--mix-muted))',
+			},
+			borderColor: 'transparent',
+			color: 'var(--foreground-on-status)',
+		},
+		success: {
+			backgroundColor: {
+				default: 'var(--status-success)',
+				':hover': 'color-mix(in oklab, var(--status-success), transparent var(--mix-muted))',
 			},
 			borderColor: 'transparent',
 			color: 'var(--foreground-on-status)',
