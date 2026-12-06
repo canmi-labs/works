@@ -63,12 +63,12 @@
 			fontWeight: fontWeight.medium,
 			color: 'var(--foreground-strong)',
 		},
-		/** Centered on the number's box, breaking where it does not fit as its lines read best. */
+		/** Centered on the number's box, breaking where it does not fit into lines of one length. */
 		message: {
 			minWidth: 0,
 			fontSize: fontSize.body,
 			lineHeight: lineHeight.relaxed,
-			textWrap: 'pretty',
+			textWrap: 'balance',
 			color: 'var(--foreground-default)',
 		},
 		offer: {
