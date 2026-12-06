@@ -78,10 +78,10 @@ person on one line in the middle -- `This page could not be found` for a 404, `S
 wrong` for the rest -- and the way out at the foot;
 `@canmi/design/components/error-page/status.svelte`. Where the sentence does not fit it breaks
 at its own side of the hairline alone, by `text-wrap: pretty`, the status standing as it is. On a
-phone held upright, `@media (max-width: 48rem) and (orientation: portrait)`, the way out stands a
-step under the sentence instead of at the foot. A browser that broke, with no status, gets
-`client.svelte`: `This page crashed in the browser. Describing what you were doing helps`, and the
-way out under it. Which of the two a page is, and the protocol's names, are `@canmi/web/error`'s --
+phone held upright, `@media (max-width: 48rem) and (orientation: portrait)`, the way out stands in
+the middle of the room under the sentence instead of at the foot. A browser that broke, with no
+status, gets `client.svelte`: `This page crashed in the browser. Describing what you were doing
+helps`, and the way out under it. Which of the two a page is, and the protocol's names, are `@canmi/web/error`'s --
 [../web/error.md](../web/error.md).
 
 **The way out is `offer.svelte`, and the app gives it what it names**: the address to write to, and

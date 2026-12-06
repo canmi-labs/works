@@ -30,12 +30,20 @@
 	const OWN: Readonly<Record<number, string>> = { 404: WORDS.missing, 410: WORDS.gone };
 	const said = $derived(message ?? OWN[status] ?? WORDS.failed);
 
-	/** A phone held upright, where the way out stands under the sentence rather than at the foot. */
+	/** A phone held upright, where the way out stands under the sentence rather than at its foot. */
 	const UPRIGHT = '@media (max-width: 48rem) and (orientation: portrait)';
 
 	const styles = stylex.create({
-		/** On an upright phone the box the way out hangs under. */
-		said: { position: { default: 'static', [UPRIGHT]: 'relative' } },
+		// The sentence in the middle, and on an upright phone the way out in the middle of the room
+		// under it, the rows above and below alike.
+		page: {
+			display: { default: 'flex', [UPRIGHT]: 'grid' },
+			gridTemplateRows: { default: 'none', [UPRIGHT]: '1fr auto 1fr' },
+			alignItems: 'center',
+			justifyContent: 'center',
+			justifyItems: 'center',
+		},
+		said: { gridRow: { default: 'auto', [UPRIGHT]: 2 } },
 		status: {
 			flexShrink: 0,
 			fontSize: '1.5rem', // unnamed: the page's one large thing, written once
@@ -57,17 +65,11 @@
 			textWrap: 'pretty',
 			color: 'var(--foreground-default)',
 		},
-		// At the page's foot, or on an upright phone a step under the sentence, its width the page's.
 		offer: {
-			position: 'absolute',
-			top: { default: 'auto', [UPRIGHT]: '100%' },
-			bottom: { default: '1rem', [UPRIGHT]: 'auto' },
-			left: { default: 0, [UPRIGHT]: '50%' },
-			right: { default: 0, [UPRIGHT]: 'auto' },
-			width: { default: 'auto', [UPRIGHT]: 'max-content' },
-			maxWidth: { default: 'none', [UPRIGHT]: 'calc(100vw - 2rem)' },
-			marginTop: { default: 0, [UPRIGHT]: '1.5rem' },
-			transform: { default: 'none', [UPRIGHT]: 'translateX(-50%)' },
+			position: { default: 'absolute', [UPRIGHT]: 'static' },
+			insetInline: 0,
+			bottom: '1rem',
+			gridRow: { default: 'auto', [UPRIGHT]: 3 },
 			textAlign: 'center',
 			textWrap: 'pretty',
 			fontSize: fontSize.label,
@@ -77,13 +79,13 @@
 </script>
 
 <!-- Filling what src/lib/design/page.svelte leaves inside its inset, in the frame or not. -->
-<div class="relative flex grow items-center justify-center">
+<div {...framed('relative grow', styles.page)}>
 	<div {...framed('flex items-center', styles.said)}>
 		<h1 {...framed('pr-6', styles.status)}>
 			<!-- The space as data: Svelte trims it as markup, and a reader heard one word. -->
 			{status}<span class="sr-only">{` ${name}`}</span>
 		</h1>
 		<p {...framed('pl-6', styles.message)}>{said}</p>
-		<p {...stylex.attrs(styles.offer)}>{@render offer()}</p>
 	</div>
+	<p {...stylex.attrs(styles.offer)}>{@render offer()}</p>
 </div>
