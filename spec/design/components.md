@@ -150,6 +150,13 @@ said apart, the same for every tone: one that cannot be is a neutral wash with f
 `@canmi/design/components/button.svelte`. A card refusing what it holds says so by its words in
 critical and its rule round in critical, its foot on its own ground, and its button simply waits.
 
+## A checkbox fills in the focus blue unless a tone says otherwise
+
+A ticked box fills in `--interaction-focus`, as a switch turned on does; `tone` fills it in one of
+the four status colors instead, and `color` takes any color of the app's own, used only where no
+token fits, by the author's word on 2026-12-06, `@canmi/design/components/checkbox.svelte`. `box`
+puts it before its words or after them.
+
 ## A lone action stands bare, and a menu only where a neighbour holds more
 
 A row's actions go in a menu behind its three dots, `more-menu.svelte`, only where the rows around it

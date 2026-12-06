@@ -24,6 +24,11 @@
 			"svelte": "./dist/components/controls/src/button.svelte",
 			"default": "./dist/components/controls/src/button.svelte"
 		},
+		"./components/checkbox.svelte": {
+			"types": "./dist/components/controls/src/checkbox.svelte.d.ts",
+			"svelte": "./dist/components/controls/src/checkbox.svelte",
+			"default": "./dist/components/controls/src/checkbox.svelte"
+		},
 		"./components/confirm-words.svelte": {
 			"types": "./dist/components/controls/src/confirm-words.svelte.d.ts",
 			"svelte": "./dist/components/controls/src/confirm-words.svelte",

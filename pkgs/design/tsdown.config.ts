@@ -56,6 +56,7 @@ export default defineConfig({
 	hooks: { 'build:done': declareComponents },
 	copy: [
 		{ from: 'components/controls/src/button.svelte', to: 'dist/components/controls/src' },
+		{ from: 'components/controls/src/checkbox.svelte', to: 'dist/components/controls/src' },
 		{ from: 'components/controls/src/confirm-words.svelte', to: 'dist/components/controls/src' },
 		{ from: 'components/controls/src/quiet-link.svelte', to: 'dist/components/controls/src' },
 		{ from: 'components/controls/src/segmented.svelte', to: 'dist/components/controls/src' },
