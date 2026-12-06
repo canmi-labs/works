@@ -7,6 +7,7 @@
 	 */
 	import * as stylex from '@stylexjs/stylex';
 	import type { Snippet } from 'svelte';
+	import type { Attachment } from 'svelte/attachments';
 	import { fontSize, fontWeight, lineHeight } from '../../../scale/src/scale.stylex.js';
 	import { framed } from '../../../styles/src/framed.js';
 	import { WORDS } from './words.js';
@@ -29,6 +30,28 @@
 	/** A status with a sentence of its own says it, and any other the failure's. */
 	const OWN: Readonly<Record<number, string>> = { 404: WORDS.missing, 410: WORDS.gone };
 	const said = $derived(message ?? OWN[status] ?? WORDS.failed);
+
+	/**
+	 * The sentence's box drawn in to its widest line once it breaks, as a box keeps the width it
+	 * broke at, so the number and the sentence stay centered as one.
+	 */
+	const hug: Attachment<HTMLElement> = (node) => {
+		const fit = () => {
+			node.style.width = '';
+			const range = document.createRange();
+			range.selectNodeContents(node);
+			const lines = [...range.getClientRects()].filter(({ width }) => width > 0);
+			if (new Set(lines.map(({ top }) => Math.round(top))).size < 2) return;
+			const widest =
+				Math.max(...lines.map(({ right }) => right)) - Math.min(...lines.map(({ left }) => left));
+			const inset = parseFloat(getComputedStyle(node).paddingLeft);
+			node.style.width = `${Math.ceil(widest + inset) + 1}px`;
+		};
+		fit();
+		void document.fonts?.ready.then(fit);
+		addEventListener('resize', fit);
+		return () => removeEventListener('resize', fit);
+	};
 
 	const styles = stylex.create({
 		/** The number, and the rule between it and the sentence. */
@@ -62,7 +85,7 @@
 			<!-- The space as data: Svelte trims it as markup, and a reader heard one word. -->
 			{status}<span class="sr-only">{` ${name}`}</span>
 		</h1>
-		<p {...framed('pl-6', styles.message)}>{said}</p>
+		<p {@attach hug} {...framed('pl-6', styles.message)}>{said}</p>
 	</div>
 	<p {...framed('absolute right-0 bottom-4 left-0 text-center', styles.offer)}>
 		{@render offer()}
