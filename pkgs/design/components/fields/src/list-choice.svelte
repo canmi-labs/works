@@ -10,7 +10,7 @@
 	import { RadioGroup } from 'bits-ui';
 	import type { StyleXStyles } from '@stylexjs/stylex';
 	import type { Snippet } from 'svelte';
-	import { duration, fontSize, ring } from '../../../scale/src/scale.stylex.js';
+	import { duration, fontSize, pointer, ring } from '../../../scale/src/scale.stylex.js';
 	import { framed } from '../../../styles/src/framed.js';
 
 	let {
@@ -46,7 +46,8 @@
 			backgroundColor: 'transparent',
 			color: {
 				default: 'var(--foreground-muted)',
-				':hover': 'var(--foreground-strong)',
+				':hover': { default: null, [pointer.fine]: 'var(--foreground-strong)' },
+				':active': 'var(--foreground-strong)',
 				':is([data-state=checked])': 'var(--foreground-strong)',
 			},
 			outline: {
@@ -82,7 +83,7 @@
 		detail: { color: 'var(--foreground-subtle)', fontSize: fontSize.label },
 		/** A choice not open yet, its words faint and the pointer told it cannot be pressed. */
 		closed: {
-			color: { default: 'var(--foreground-subtle)', ':hover': 'var(--foreground-subtle)' },
+			color: 'var(--foreground-subtle)',
 			cursor: 'not-allowed',
 		},
 	});

@@ -7,7 +7,7 @@
 	import * as stylex from '@stylexjs/stylex';
 	import ChevronLeftIcon from '@tabler/icons-svelte-runes/icons/chevron-left';
 	import Icon from '../../../components/icon/src/icon.svelte';
-	import { duration, fontSize, fontWeight } from '../../../scale/src/scale.stylex.js';
+	import { duration, fontSize, fontWeight, pointer } from '../../../scale/src/scale.stylex.js';
 	import { framed } from '../../../styles/src/framed.js';
 	import { selectable } from '../../../styles/src/selecting.js';
 
@@ -15,7 +15,11 @@
 
 	const styles = stylex.create({
 		link: {
-			color: { default: 'var(--foreground-subtle)', ':hover': 'var(--foreground-strong)' },
+			color: {
+				default: 'var(--foreground-subtle)',
+				':hover': { default: null, [pointer.fine]: 'var(--foreground-strong)' },
+				':active': 'var(--foreground-strong)',
+			},
 			fontSize: fontSize.label,
 			fontWeight: fontWeight.medium,
 			transitionProperty: 'color',

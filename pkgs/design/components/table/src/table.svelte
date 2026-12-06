@@ -52,7 +52,7 @@
 	import ChevronDownIcon from '@tabler/icons-svelte-runes/icons/chevron-down';
 	import ChevronUpIcon from '@tabler/icons-svelte-runes/icons/chevron-up';
 	import Icon from '../../icon/src/icon.svelte';
-	import { duration, fontSize, fontWeight } from '../../../scale/src/scale.stylex.js';
+	import { duration, fontSize, fontWeight, pointer } from '../../../scale/src/scale.stylex.js';
 	import { framed } from '../../../styles/src/framed.js';
 	import { REPEATED } from '../../../styles/src/selecting.js';
 	import { localKept } from '@canmi/kit/state/kept';
@@ -223,13 +223,21 @@
 		/** A chevron drawn by the order kept until then, shown where its way is marked. */
 		keptWay: { display: 'var(--shown, none)' as 'none' },
 		sorter: {
-			color: { default: 'inherit', ':hover': 'var(--foreground-strong)' },
+			color: {
+				default: 'inherit',
+				':hover': { default: null, [pointer.fine]: 'var(--foreground-strong)' },
+				':active': 'var(--foreground-strong)',
+			},
 			transitionProperty: 'color',
 			transitionDuration: duration.base,
 		},
 		/** The whole row washed under the pointer, ruled above, the head's own rule the first's. */
 		row: {
-			backgroundColor: { default: 'transparent', ':hover': 'var(--interaction-subtle)' },
+			backgroundColor: {
+				default: 'transparent',
+				':hover': { default: null, [pointer.fine]: 'var(--interaction-subtle)' },
+				':active': 'var(--interaction-subtle)',
+			},
 			borderTopColor: 'var(--border-subtle)',
 			transitionProperty: 'background-color',
 			transitionDuration: duration.base,

@@ -208,8 +208,16 @@
 }
 
 @layer components {
-	.spring-underline:is(:hover, :focus-visible) {
+	/* Drawn under a mouse, a key's focus and a press alone, as a touch screen keeps hover on what
+	   was last pressed; the condition is `pointer.fine` of ../../scale/src/scale.stylex.ts. */
+	.spring-underline:is(:focus-visible, :active) {
 		--underline-progress: 100%;
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.spring-underline:hover {
+			--underline-progress: 100%;
+		}
 	}
 
 	/* The reader's own choice, marked on the root, rather than the device's guess. */

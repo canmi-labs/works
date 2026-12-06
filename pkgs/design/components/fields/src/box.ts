@@ -5,6 +5,7 @@
  * and its structure is the frame written where each is used.
  */
 import * as stylex from '@stylexjs/stylex';
+import { pointer } from '../../../scale/src/scale.stylex.js';
 import { borderWidth, duration, fontSize, ring } from '../../../scale/src/scale.stylex.ts';
 
 export const box = stylex.create({
@@ -14,7 +15,7 @@ export const box = stylex.create({
 		borderColor: 'var(--border-default)',
 		backgroundColor: {
 			default: 'var(--background-base)',
-			':hover': 'var(--interaction-strong)',
+			':hover': { default: null, [pointer.fine]: 'var(--interaction-strong)' },
 		},
 		color: 'var(--foreground-muted)',
 		// A press into it lights its rule alone; a key brought into it adds the ring around the box.
@@ -28,7 +29,7 @@ export const box = stylex.create({
 	/** Taking typing, its rule lit and its ground still under a pointer. */
 	live: {
 		borderColor: 'var(--border-strong)',
-		backgroundColor: { default: 'var(--background-base)', ':hover': 'var(--background-base)' },
+		backgroundColor: 'var(--background-base)',
 	},
 	/** What stands under a field, its words where the field's own begin. */
 	inset: { paddingInlineStart: `calc(0.75rem + ${borderWidth.hairline})` },

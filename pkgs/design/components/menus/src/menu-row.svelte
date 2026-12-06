@@ -4,6 +4,7 @@
 	 * row's words start at one edge. A rule over it parts it from the rows above and takes no room.
 	 */
 	import * as stylex from '@stylexjs/stylex';
+	import { pointer } from '../../../scale/src/scale.stylex.js';
 	import { DropdownMenu } from 'bits-ui';
 	import type { Snippet } from 'svelte';
 	import Icon from '../../icon/src/icon.svelte';
@@ -93,12 +94,14 @@
 			outline: 'none',
 			color: {
 				default: 'var(--foreground-muted)',
-				':hover': 'var(--foreground-strong)',
+				':hover': { default: null, [pointer.fine]: 'var(--foreground-strong)' },
+				':active': 'var(--foreground-strong)',
 				':focus-visible': 'var(--foreground-strong)',
 			},
 			backgroundColor: {
 				default: 'transparent',
-				':hover': 'var(--interaction-default)',
+				':hover': { default: null, [pointer.fine]: 'var(--interaction-default)' },
+				':active': 'var(--interaction-default)',
 				':focus-visible': 'var(--interaction-default)',
 			},
 		},

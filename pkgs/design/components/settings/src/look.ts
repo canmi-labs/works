@@ -3,7 +3,13 @@
  * lead, so the two read as one kind of thing whether or not they save.
  */
 import * as stylex from '@stylexjs/stylex';
-import { duration, fontSize, fontWeight, lineHeight } from '../../../scale/src/scale.stylex.ts';
+import {
+	duration,
+	fontSize,
+	fontWeight,
+	lineHeight,
+	pointer,
+} from '../../../scale/src/scale.stylex.ts';
 
 export const look = stylex.create({
 	ground: {
@@ -29,8 +35,16 @@ export const look = stylex.create({
  */
 export const quiet = stylex.create({
 	button: {
-		backgroundColor: { default: 'transparent', ':hover': 'var(--interaction-subtle)' },
-		color: { default: 'var(--foreground-muted)', ':hover': 'var(--foreground-strong)' },
+		backgroundColor: {
+			default: 'transparent',
+			':hover': { default: null, [pointer.fine]: 'var(--interaction-subtle)' },
+			':active': 'var(--interaction-subtle)',
+		},
+		color: {
+			default: 'var(--foreground-muted)',
+			':hover': { default: null, [pointer.fine]: 'var(--foreground-strong)' },
+			':active': 'var(--foreground-strong)',
+		},
 		transitionProperty: 'background-color, color',
 		transitionDuration: duration.base,
 	},

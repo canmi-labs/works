@@ -12,7 +12,7 @@
 	import Icon from '../../icon/src/icon.svelte';
 	import type { IconComponent } from '../../icon/src/optics.js';
 	import { framed } from '../../../styles/src/framed.js';
-	import { borderWidth, fontSize, fontWeight } from '../../../scale/src/scale.stylex.js';
+	import { borderWidth, fontSize, fontWeight, pointer } from '../../../scale/src/scale.stylex.js';
 	import { raised } from './raised.js';
 
 	let {
@@ -64,7 +64,13 @@
 			fontSize: fontSize.label,
 			fontWeight: fontWeight.medium,
 		},
-		hovered: { backgroundColor: { default: 'transparent', ':hover': 'var(--interaction-subtle)' } },
+		hovered: {
+			backgroundColor: {
+				default: 'transparent',
+				':hover': { default: null, [pointer.fine]: 'var(--interaction-subtle)' },
+				':active': 'var(--interaction-subtle)',
+			},
+		},
 		icon: { color: 'var(--foreground-muted)' },
 		on: { color: 'var(--foreground-strong)' },
 		accent: { color: 'var(--status-warning)' },

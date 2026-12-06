@@ -1,6 +1,7 @@
 <script lang="ts">
 	/** A thing's further actions behind a button of three dots, its menu by bits-ui. */
 	import * as stylex from '@stylexjs/stylex';
+	import { pointer } from '../../../scale/src/scale.stylex.js';
 	import DotsIcon from '@tabler/icons-svelte-runes/icons/dots';
 	import { DropdownMenu } from 'bits-ui';
 	import type { Snippet } from 'svelte';
@@ -21,10 +22,15 @@
 		trigger: {
 			backgroundColor: {
 				default: 'transparent',
-				':hover': 'var(--interaction-default)',
+				':hover': { default: null, [pointer.fine]: 'var(--interaction-default)' },
+				':active': 'var(--interaction-default)',
 				':is([data-state=open])': 'var(--interaction-default)',
 			},
-			color: { default: 'var(--foreground-muted)', ':hover': 'var(--foreground-strong)' },
+			color: {
+				default: 'var(--foreground-muted)',
+				':hover': { default: null, [pointer.fine]: 'var(--foreground-strong)' },
+				':active': 'var(--foreground-strong)',
+			},
 		},
 	});
 </script>

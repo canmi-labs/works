@@ -8,7 +8,7 @@
 	import { Button } from 'bits-ui';
 	import { framed } from '../../../styles/src/framed.js';
 	import { REPEATED } from '../../../styles/src/selecting.js';
-	import { duration, fontSize, fontWeight } from '../../../scale/src/scale.stylex.js';
+	import { duration, fontSize, fontWeight, pointer } from '../../../scale/src/scale.stylex.js';
 
 	let {
 		variant = 'secondary',
@@ -63,7 +63,12 @@
 			backgroundColor: {
 				default: 'var(--foreground-strong)',
 				// The ink thinned under the pointer, a muted share of what is behind it let through.
-				':hover': 'color-mix(in oklab, var(--foreground-strong), transparent var(--mix-muted))',
+				':hover': {
+					default: null,
+					[pointer.fine]:
+						'color-mix(in oklab, var(--foreground-strong), transparent var(--mix-muted))',
+				},
+				':active': 'color-mix(in oklab, var(--foreground-strong), transparent var(--mix-muted))',
 			},
 			borderColor: 'transparent',
 			color: 'var(--background-base)',
@@ -71,7 +76,12 @@
 		danger: {
 			backgroundColor: {
 				default: 'var(--status-critical)',
-				':hover': 'color-mix(in oklab, var(--status-critical), transparent var(--mix-muted))',
+				':hover': {
+					default: null,
+					[pointer.fine]:
+						'color-mix(in oklab, var(--status-critical), transparent var(--mix-muted))',
+				},
+				':active': 'color-mix(in oklab, var(--status-critical), transparent var(--mix-muted))',
 			},
 			borderColor: 'transparent',
 			color: 'var(--foreground-on-status)',
@@ -81,7 +91,11 @@
 			backgroundColor: 'var(--background-surface)',
 			backgroundImage: {
 				default: 'none',
-				':hover': 'linear-gradient(var(--interaction-subtle), var(--interaction-subtle))',
+				':hover': {
+					default: null,
+					[pointer.fine]: 'linear-gradient(var(--interaction-subtle), var(--interaction-subtle))',
+				},
+				':active': 'linear-gradient(var(--interaction-subtle), var(--interaction-subtle))',
 			},
 			borderColor: 'var(--status-success)',
 			color: 'var(--foreground-strong)',
@@ -89,7 +103,12 @@
 		warning: {
 			backgroundColor: {
 				default: 'var(--status-warning)',
-				':hover': 'color-mix(in oklab, var(--status-warning), transparent var(--mix-muted))',
+				':hover': {
+					default: null,
+					[pointer.fine]:
+						'color-mix(in oklab, var(--status-warning), transparent var(--mix-muted))',
+				},
+				':active': 'color-mix(in oklab, var(--status-warning), transparent var(--mix-muted))',
 			},
 			borderColor: 'transparent',
 			color: 'var(--foreground-on-warning)',
@@ -99,7 +118,11 @@
 			backgroundColor: 'var(--background-surface)',
 			backgroundImage: {
 				default: 'none',
-				':hover': 'linear-gradient(var(--interaction-subtle), var(--interaction-subtle))',
+				':hover': {
+					default: null,
+					[pointer.fine]: 'linear-gradient(var(--interaction-subtle), var(--interaction-subtle))',
+				},
+				':active': 'linear-gradient(var(--interaction-subtle), var(--interaction-subtle))',
 			},
 			borderColor: 'var(--border-default)',
 			color: 'var(--foreground-strong)',
@@ -128,12 +151,14 @@
 		quiet: {
 			backgroundColor: {
 				default: 'transparent',
-				':hover:not(:disabled)': 'var(--interaction-subtle)',
+				':hover:not(:disabled)': { default: null, [pointer.fine]: 'var(--interaction-subtle)' },
+				':active:not(:disabled)': 'var(--interaction-subtle)',
 			},
 			borderColor: 'transparent',
 			color: {
 				default: 'var(--foreground-muted)',
-				':hover:not(:disabled)': 'var(--foreground-strong)',
+				':hover:not(:disabled)': { default: null, [pointer.fine]: 'var(--foreground-strong)' },
+				':active:not(:disabled)': 'var(--foreground-strong)',
 			},
 		},
 	});

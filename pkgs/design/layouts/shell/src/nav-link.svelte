@@ -8,7 +8,13 @@
 	import * as stylex from '@stylexjs/stylex';
 	import type { Snippet } from 'svelte';
 	import type { HTMLAnchorAttributes } from 'svelte/elements';
-	import { duration, fontSize, fontWeight, ring } from '../../../scale/src/scale.stylex.js';
+	import {
+		duration,
+		fontSize,
+		fontWeight,
+		pointer,
+		ring,
+	} from '../../../scale/src/scale.stylex.js';
 	import { framed } from '../../../styles/src/framed.js';
 	import { selectable } from '../../../styles/src/selecting.js';
 	import ChevronRightIcon from '@tabler/icons-svelte-runes/icons/chevron-right';
@@ -43,12 +49,20 @@
 		 * its top and bottom, so two lit side by side stand 4px apart with the list as dense as before.
 		 */
 		link: {
-			'--wash': { default: 'transparent', ':hover': 'var(--interaction-subtle)' },
+			'--wash': {
+				default: 'transparent',
+				':hover': { default: null, [pointer.fine]: 'var(--interaction-subtle)' },
+				':active': 'var(--interaction-subtle)',
+			},
 			// A vendor's colored mark stands in gray as the words do muted, in color once pointed at,
 			// each mark gained to one gray by the app's mark reading `--mark-gray`.
-			'--muted': { default: '1', ':hover': '0' },
+			'--muted': { default: '1', ':hover': { default: null, [pointer.fine]: '0' }, ':active': '0' },
 			'--mark-gray': { default: '0.45', ':is([data-theme=dark] *)': '0.6' },
-			color: { default: 'var(--foreground-muted)', ':hover': 'var(--foreground-strong)' },
+			color: {
+				default: 'var(--foreground-muted)',
+				':hover': { default: null, [pointer.fine]: 'var(--foreground-strong)' },
+				':active': 'var(--foreground-strong)',
+			},
 			fontSize: fontSize.body,
 			fontWeight: fontWeight.medium,
 			transitionProperty: 'color',
@@ -80,9 +94,9 @@
 		/** The chevron of a way a level below, as quiet as the way back up. */
 		deeper: { color: 'var(--foreground-subtle)' },
 		current: {
-			'--wash': { default: 'var(--interaction-muted)', ':hover': 'var(--interaction-muted)' },
-			'--muted': { default: '0', ':hover': '0' },
-			color: { default: 'var(--foreground-strong)', ':hover': 'var(--foreground-strong)' },
+			'--wash': 'var(--interaction-muted)',
+			'--muted': '0',
+			color: 'var(--foreground-strong)',
 		},
 		/**
 		 * The selection drawn by the list beneath once it stands, `data-glides` on the list, so the row
@@ -93,8 +107,8 @@
 				default: 'var(--interaction-muted)',
 				':is([data-glides] *)': 'transparent',
 			},
-			'--muted': { default: '0', ':hover': '0' },
-			color: { default: 'var(--foreground-strong)', ':hover': 'var(--foreground-strong)' },
+			'--muted': '0',
+			color: 'var(--foreground-strong)',
 		},
 	});
 </script>

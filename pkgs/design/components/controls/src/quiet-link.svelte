@@ -7,7 +7,7 @@
 	import { Button } from 'bits-ui';
 	import type { Snippet } from 'svelte';
 	import { framed } from '../../../styles/src/framed.js';
-	import { fontSize, fontWeight } from '../../../scale/src/scale.stylex.js';
+	import { fontSize, fontWeight, pointer } from '../../../scale/src/scale.stylex.js';
 
 	let {
 		href,
@@ -36,8 +36,16 @@
 		link: {
 			paddingBlock: '0.25rem',
 			paddingInline: '0.5rem',
-			backgroundColor: { default: 'transparent', ':hover': 'var(--interaction-default)' },
-			color: { default: 'var(--foreground-muted)', ':hover': 'var(--foreground-strong)' },
+			backgroundColor: {
+				default: 'transparent',
+				':hover': { default: null, [pointer.fine]: 'var(--interaction-default)' },
+				':active': 'var(--interaction-default)',
+			},
+			color: {
+				default: 'var(--foreground-muted)',
+				':hover': { default: null, [pointer.fine]: 'var(--foreground-strong)' },
+				':active': 'var(--foreground-strong)',
+			},
 			fontSize: fontSize.label,
 			fontVariantNumeric: 'tabular-nums',
 		},

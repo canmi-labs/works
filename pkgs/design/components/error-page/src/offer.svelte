@@ -5,7 +5,7 @@
 	 * gives both; see lib's spec/design/components.md, "An error page".
 	 */
 	import * as stylex from '@stylexjs/stylex';
-	import { duration } from '../../../scale/src/scale.stylex.js';
+	import { duration, pointer } from '../../../scale/src/scale.stylex.js';
 	import { framed } from '../../../styles/src/framed.js';
 	import { WORDS } from './words.js';
 	import { selectable } from '../../../styles/src/selecting.js';
@@ -27,7 +27,8 @@
 		control: {
 			color: {
 				default: 'var(--foreground-default)',
-				':hover': 'var(--foreground-strong)',
+				':hover': { default: null, [pointer.fine]: 'var(--foreground-strong)' },
+				':active': 'var(--foreground-strong)',
 			},
 			transitionProperty: 'color',
 			transitionDuration: duration.base,

@@ -96,6 +96,11 @@ value as written. A measure joins when a component on the system first reads it,
   their nesting are "A corner is Apple's app icon curve, a step by what it rounds", below.
 - **Weights are `regular`, `medium`, `semibold`; a border's width is `hairline`; a line's height
   `relaxed`; a ring's widths `rest`, `bold` and `offset`; a transition's length is `duration.base`.**
+- **A wash under the pointer is drawn on a mouse alone, `pointer.fine`, and a press shows it**:
+  `@media (hover: hover) and (pointer: fine)`, as a touch screen keeps `:hover` on whatever was last
+  pressed. Every `:hover` is written `{ default: null, [pointer.fine]: value }` beside an `:active`
+  of the same value, so a finger sees it while pressing and nothing once it lifts, a field's rule
+  alone taking no press; `styles/src/pointing.test.ts` refuses a bare one.
 
 A style may derive its values from parameters no component reads: mono's ranks and borders are one
 tint of the foreground, `--interaction-tint`, and `--interaction-strength` is the default rank's

@@ -71,3 +71,11 @@ export const duration = stylex.defineConsts({
 	/** A color or a ground changing under the pointer. */
 	base: '200ms',
 });
+
+/**
+ * Whether the device points finely and hovers, as a mouse does. A wash under the pointer is drawn
+ * there alone, as a touch screen keeps `:hover` on what was last pressed; a press shows it briefly.
+ */
+export const pointer = stylex.defineConsts({
+	fine: '@media (hover: hover) and (pointer: fine)',
+});

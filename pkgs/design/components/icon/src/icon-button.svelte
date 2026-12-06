@@ -6,7 +6,7 @@
 	 * See lib's spec/design/components.md, "An icon button".
 	 */
 	import * as stylex from '@stylexjs/stylex';
-	import { borderWidth, duration } from '../../../scale/src/scale.stylex.js';
+	import { borderWidth, duration, pointer } from '../../../scale/src/scale.stylex.js';
 	import { framed } from '../../../styles/src/framed.js';
 	import type { Snippet } from 'svelte';
 	import type { HTMLButtonAttributes } from 'svelte/elements';
@@ -48,9 +48,14 @@
 		ghost: {
 			backgroundColor: {
 				default: 'transparent',
-				':hover': 'var(--interaction-default)',
+				':hover': { default: null, [pointer.fine]: 'var(--interaction-default)' },
+				':active': 'var(--interaction-default)',
 			},
-			color: { default: 'var(--foreground-muted)', ':hover': 'var(--foreground-strong)' },
+			color: {
+				default: 'var(--foreground-muted)',
+				':hover': { default: null, [pointer.fine]: 'var(--foreground-strong)' },
+				':active': 'var(--foreground-strong)',
+			},
 		},
 		// Set into what it stands on, on the page's base, and ruled by a shadow rather than a border,
 		// so the rule takes no room and the button is exactly its size; the hover lays the strong rank
@@ -58,10 +63,15 @@
 		framed: {
 			backgroundColor: {
 				default: 'var(--background-base)',
-				':hover': 'var(--interaction-strong)',
+				':hover': { default: null, [pointer.fine]: 'var(--interaction-strong)' },
+				':active': 'var(--interaction-strong)',
 			},
 			boxShadow: `0 0 0 ${borderWidth.hairline} var(--border-default)`,
-			color: { default: 'var(--foreground-muted)', ':hover': 'var(--foreground-strong)' },
+			color: {
+				default: 'var(--foreground-muted)',
+				':hover': { default: null, [pointer.fine]: 'var(--foreground-strong)' },
+				':active': 'var(--foreground-strong)',
+			},
 		},
 	});
 	const kind = $derived(

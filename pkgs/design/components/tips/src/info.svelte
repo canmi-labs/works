@@ -4,6 +4,7 @@
 	 * ./tooltip.svelte. Its words state a fact, never a question.
 	 */
 	import * as stylex from '@stylexjs/stylex';
+	import { pointer } from '../../../scale/src/scale.stylex.js';
 	import InfoCircleIcon from '@tabler/icons-svelte-runes/icons/info-circle';
 	import Icon from '../../icon/src/icon.svelte';
 	import { framed } from '../../../styles/src/framed.js';
@@ -21,7 +22,11 @@
 
 	const styles = stylex.create({
 		info: {
-			color: { default: 'var(--foreground-subtle)', ':hover': 'var(--foreground-muted)' },
+			color: {
+				default: 'var(--foreground-subtle)',
+				':hover': { default: null, [pointer.fine]: 'var(--foreground-muted)' },
+				':active': 'var(--foreground-muted)',
+			},
 			cursor: 'help',
 		},
 	});
