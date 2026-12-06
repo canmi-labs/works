@@ -29,7 +29,7 @@ export default defineConfig({
 		'behavior/src/state.ts',
 		'behavior/src/cookie.ts',
 		'behavior/src/copier.svelte.ts',
-		'behavior/src/device.ts',
+		'behavior/src/device/device.ts',
 		'state/src/fields.ts',
 		'state/src/place.ts',
 		'state/src/sidebar.ts',

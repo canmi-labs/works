@@ -111,8 +111,8 @@
 			"default": "./dist/behavior/src/copier.svelte.js"
 		},
 		"./behavior/device": {
-			"types": "./dist/behavior/src/device.d.ts",
-			"default": "./dist/behavior/src/device.js"
+			"types": "./dist/behavior/src/device/device.d.ts",
+			"default": "./dist/behavior/src/device/device.js"
 		},
 		"./state/fields": {
 			"types": "./dist/state/src/fields.d.ts",

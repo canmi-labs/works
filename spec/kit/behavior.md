@@ -55,3 +55,11 @@ from the site on 2026-10-08, when the console took the same ring.
 server. A page asks it where a touch must be told by another way what a pointer would see on
 hovering, as a control that cannot be pressed yet, by the author's word on 2026-12-06. Taken from
 the site's locale switcher, which asked it first.
+
+## A request's device and place in a few words
+
+`@canmi/kit/behavior/device` names a user agent's browser, Chrome, Safari, Firefox or Edge, and its
+system, macOS, Windows, Linux, ChromeOS, Android, iOS or HarmonyOS, by the author's word on
+2026-12-06. `deviceOf` says "Chrome on macOS", either part alone or nothing, for a notice and the
+Sessions page; `requestOf` says "Chrome on macOS in Raleigh, United States", an unknown part named
+`Unknown`, a city its country shares written once, for where a sign-up began. Taken from the sso.
