@@ -8,8 +8,8 @@ envelope, `@canmi/response`'s, [../response/envelope.md](../response/envelope.md
 names, parameters and answers are typed by the registries, so a facet or a command that does not
 exist, a live facet a load would wait on, or a parameter of the wrong shape does not type-check.
 **What the server reads too stays a plain module**: the contracts and their addresses,
-`@canmi/web/api/contract`; what the server keeps of live answers, `/api/kept`; and the head's hold,
-`/api/hold`, so a router keys its readers by the same names and stays exhaustive. **A plain module
+`@canmi/web/api/contract`; the router answering them, `/api/server`; what the server keeps of live
+answers, `/api/kept`; and the head's hold, `/api/hold`, so a router keys its readers by the same names and stays exhaustive. **A plain module
 needs none of SvelteKit's modules**, as a Worker's second build bundles it outside SvelteKit: it reads
 development through `esm-env`, and `plain.test.ts` loads each with nothing standing in for `$app`.
 An app's test that sets development by `vi.mock('esm-env')` names `esm-env` among its own development
@@ -28,6 +28,24 @@ so the address moves with the contract and not with a message. A contract may be
 person not signed in, `open`, ask a recent proof, `proved`, always or where a field holds one of
 the values listed, or be answered to an admin alone. Keys cross the wire in snake_case and are
 camelCase in code, turned once at each edge by the envelope, so the cache holds camelCase.
+
+## The server answers each call by its address
+
+**`route(app, routes)` of `@canmi/web/api/server` answers an app's calls on its Hono app**, as the
+console first answered them, moved here on 2026-12-07 by the author's word so every app answers
+alike: every facet by GET and every command by POST at `/api/` plus its address, a call it holds no
+address for refused `no_such_route`. A command is taken only from a page on the origin it is sent
+to, `invalid_origin`, and a contract that is not `open` only from someone signed in,
+`invalid_session`. What a call takes, a facet's query or a command's JSON body, is read through the
+envelope's `camelKeys` and the contract's schema, refused `invalid_parameters` or `invalid_body`, a
+body refused in its schema's own words. The app's reader answers in the envelope; a `Refused` it
+throws by `refuse(status, code, words?, data?)` is answered as that code, and a cookie it sets by
+the call's `setCookie` leaves with the answer.
+
+- **What only the app knows comes in as its own**: who asked, by `contextOf` and `signedIn`; a
+  refusal of its own before reading, `admit`, as the console's admin and recent proof; and what
+  follows a reading, `following`, as the console's kept answers. Every app's envelope holds the five
+  codes the router answers, `RouterCode`.
 
 ## A value a command may refuse is asked first
 

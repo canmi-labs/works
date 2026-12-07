@@ -104,6 +104,10 @@
 			"types": "./dist/api/src/hold.d.ts",
 			"default": "./dist/api/src/hold.js"
 		},
+		"./api/server": {
+			"types": "./dist/api/src/server.d.ts",
+			"default": "./dist/api/src/server.js"
+		},
 		"./timing": {
 			"types": "./dist/timing/src/index.d.ts",
 			"default": "./dist/timing/src/index.js"

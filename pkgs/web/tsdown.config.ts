@@ -25,6 +25,7 @@ export default defineConfig({
 		'api/src/hex.ts',
 		'api/src/kept.ts',
 		'api/src/hold.ts',
+		'api/src/server.ts',
 		'api/src/reload.ts',
 		'client/src/index.ts',
 		'client/src/ask.ts',
