@@ -177,8 +177,55 @@ one of them alone, as StyleX's layers stand above Tailwind's and the frame would
 **An app builds the frame itself**: its own sheet imports Tailwind's theme,
 `@canmi/design/styles/tailwind.css`, Tailwind's utilities and `@canmi/design/styles/corners.css`,
 and names its own markup and design's `dist/` as Tailwind's sources, so the classes design's
-components write are generated. An app's tools may hold its markup to the frame, as the console's
-check does; design ships the steps they read.
+components write are generated.
+
+**An app's `verify` holds its markup to the frame by a check**, by the author's word on 2026-12-07,
+the console's the first and every app's the same: it refuses a class the frame does not open, a
+value written in brackets, a class that colors or sizes type, a spacing off the steps, a family set
+by both, and a static structure StyleX holds that the frame could write, naming the class for it.
+A structure stays in StyleX where its value is one of states, its style is worked out from
+arguments, taken under a condition or by an index, or switched with another on one element, where
+the frame cannot write its value or the rest of its family, or where a comment `// held,` gives the
+reason on the style or the line; design ships the steps the check reads.
+
+- **A distance taken from another thing's size is named, never rounded onto a step**, a custom
+  property on the app's sheet, as a title clearing the theme's switch beside it by the switch's
+  side; a plain spacing is a step.
+- **A rule reaching into a design component stands in the app's own sheet**, scoped by the mark its
+  page sets and outside StyleX's layers so it stands over the component's own, never in a page's
+  `<style>`, so no page ships a sheet of its own; the root layout's `<style>` alone stays, for the
+  body and what has no class.
+
+## An app's CSS ships as three sheets, apart by how often each changes
+
+By the author's word on 2026-12-07, every app's build writes its CSS as three files, each named by
+the hex of its content, so a deploy that leaves one alone leaves it cached: its `app.css`,
+Tailwind's reset with design's tokens and rules, changing with the design and linked first as it
+declares the layers' order; its frame's sheet, Tailwind's theme and every class in use, changing
+when a class first comes into use; and `@canmi/design/styles/drawn.css`, which StyleX's build fills,
+changing with any look. The split is three chunks of the bundler's `codeSplitting`, StyleX's
+`cssInjectionTarget` the drawn one, and every hash the bundler writes is hex, `hashCharacters:
+'hex'`.
+
+## Every file an app names itself is named by its type, its source and its hash
+
+**Every such file stands at `_app/immutable/{type}/{name.}{hash}.{ext}`**, by the author's word,
+the console's the first: `{type}` is `styles`, `fonts` or `images`, `{hash}` the first eight hex
+digits of its BLAKE3, and `{name}` its source where a type holds more than one, as
+`images/vendor.{hash}.webp`, left out where one source fills the type, as every sheet and every
+face. SvelteKit's own `assets` is left empty, and a build leaving a file there is refused; its
+`entry`, `nodes` and `chunks` stay SvelteKit's.
+
+- **An SVG is never a file of its own**: a mark is text by `?raw`, written into the page from the
+  JS that imports it, each vendor's marks a chunk of their own, so a change to the code drawing them
+  leaves them cached; a raster or a face asked by `?url` is named by the build before a page asks
+  for it, so the server's page and the browser's name it alike. A tab's icon is a data address in
+  its link alone, as a tab's icon can be named no other way; a page showing the same drawing writes
+  it as markup.
+- **A mark drawn into a page prefixes every id in it**, and every reference to one, by that copy's
+  own `$props.id()`, so two of one mark on a page, or one hidden, never borrow each other's
+  definitions. A mark coloring itself by a stylesheet of its own has it folded into its paths and
+  the stylesheet left out, as a page holds every inline stylesheet as one.
 
 ## A color is mixed only at a strength the scale names
 
