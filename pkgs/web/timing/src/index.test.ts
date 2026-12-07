@@ -33,6 +33,13 @@ describe('timed', () => {
 		expect(stepsOf({})).toEqual([]);
 	});
 
+	it('keeps every copy of one event to one list, by the locals they share', async () => {
+		const locals = {};
+		await timed({ locals }, 'session', async () => undefined);
+		await timed({ locals, traced: true }, 'issuer', async () => undefined);
+		expect(stepsOf({ locals }).map(([name]) => name)).toEqual(['session', 'issuer']);
+	});
+
 	it('keeps a step that failed and lets its failure through', async () => {
 		const event = {};
 		const failing = timed(event, 'epoch', async () => {

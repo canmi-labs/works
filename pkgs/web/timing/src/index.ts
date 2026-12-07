@@ -7,11 +7,17 @@ import type { Handle } from '@sveltejs/kit/hooks';
 /** One step, its name, the milliseconds it waited, and what it was where that is said. */
 export type Step = readonly [name: string, ms: number, description?: string];
 
-/** Each request's steps, by the event its handles and loads share, gone with it. */
+/** Each request's steps, by what its handles and loads share, gone with it. */
 const spent = new WeakMap<object, Step[]>();
 
+/**
+ * What a request's steps are kept on, its `locals`, which every copy of its event shares, as
+ * SvelteKit hands each sequenced handle a copy of its own, and the event itself where it has none.
+ */
+const keyOf = (event: object): object => (event as { locals?: object }).locals ?? event;
+
 /** The steps answering `event` has waited on so far. */
-export const stepsOf = (event: object): readonly Step[] => spent.get(event) ?? [];
+export const stepsOf = (event: object): readonly Step[] => spent.get(keyOf(event)) ?? [];
 
 /**
  * Waits on `act` as the step `name` of answering `event`. A Worker's clock moves only across I/O,
@@ -30,9 +36,10 @@ export async function timed<T>(
 		if (typeof description === 'function') said = description(done);
 		return done;
 	} finally {
-		const steps = spent.get(event) ?? [];
+		const key = keyOf(event);
+		const steps = spent.get(key) ?? [];
 		steps.push([name, performance.now() - started, said]);
-		spent.set(event, steps);
+		spent.set(key, steps);
 	}
 }
 
