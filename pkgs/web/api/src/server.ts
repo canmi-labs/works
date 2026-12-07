@@ -59,6 +59,14 @@ export type Reader<C extends Contract, X> = (
 ) => Promise<AnswerOf<C>>;
 export type Readers<T extends Record<string, Contract>, X> = { [N in keyof T]: Reader<T[N], X> };
 
+/**
+ * A reader of each name as the router takes them, whatever context each reads, so an app may type
+ * its own more closely, as one open contract read with less than the rest.
+ */
+export type Answerers<T> = {
+	[N in keyof T]: (context: never, parameters: never) => Promise<unknown>;
+};
+
 /** What follows a reading, once it answered and where it was refused, as a server's cache. */
 export interface Following {
 	answered(data: unknown): Promise<void>;
@@ -87,7 +95,7 @@ export interface Routes<
 	facets: F;
 	commands: C;
 	envelope: Envelope<K | RouterCode>;
-	readers: { facets: Readers<F, X>; commands: Readers<C, X> };
+	readers: { facets: Answerers<F>; commands: Answerers<C> };
 	/** The app's context of one call, who asked and what else its readers need. */
 	contextOf(c: HonoContext<E>, called: Called): X | Promise<X>;
 	/** Whether the call is from someone signed in, as all but an open contract ask. */

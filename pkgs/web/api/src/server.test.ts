@@ -7,6 +7,11 @@ import { describe, expect, it, vi } from 'vitest';
 const env = vi.hoisted(() => ({ DEV: true }));
 vi.mock('esm-env', () => env);
 const { refuse, route } = await import('./server.ts');
+type Called = import('./server.ts').Called;
+type Readers<T extends Record<string, import('./contract.ts').Contract>> =
+	import('./server.ts').Readers<T, Asked>;
+/** Who asked, as the test's app reads them. */
+type Asked = { person: string | undefined; called: Called };
 
 const answers = envelope({
 	no_such_route: 'No such route.',
@@ -34,6 +39,19 @@ const COMMANDS = {
 	},
 };
 
+const FACET_READERS: Readers<typeof FACETS> = {
+	'label.check': async (_context, { typedName }) => ({ taken: typedName === 'taken' }),
+	profile: async ({ person }) => ({ name: person ?? '' }),
+};
+
+const COMMAND_READERS: Readers<typeof COMMANDS> = {
+	'profile.rename': async ({ called }, { newName }) => {
+		if (newName === 'nobody') refuse(404, 'no_such_name');
+		called.setCookie(`renamed=${newName}; Path=/`);
+		return { name: newName };
+	},
+};
+
 /** An app answering as `person`, none where signed out. */
 function appFor(person: string | undefined) {
 	const app = new Hono();
@@ -41,21 +59,9 @@ function appFor(person: string | undefined) {
 		facets: FACETS,
 		commands: COMMANDS,
 		envelope: answers,
-		contextOf: (_c, called) => ({ person, called }),
+		contextOf: (_c, called): Asked => ({ person, called }),
 		signedIn: (context) => context.person !== undefined,
-		readers: {
-			facets: {
-				'label.check': async (_context, { typedName }) => ({ taken: typedName === 'taken' }),
-				profile: async ({ person }) => ({ name: person ?? '' }),
-			},
-			commands: {
-				'profile.rename': async ({ called }, { newName }) => {
-					if (newName === 'nobody') refuse(404, 'no_such_name');
-					called.setCookie(`renamed=${newName}; Path=/`);
-					return { name: newName };
-				},
-			},
-		},
+		readers: { facets: FACET_READERS, commands: COMMAND_READERS },
 	});
 	return app;
 }
