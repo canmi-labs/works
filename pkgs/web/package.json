@@ -1,7 +1,7 @@
 {
 	"name": "@canmi/web",
 	"version": "0.0.0",
-	"description": "SvelteKit compat, referer, errors and Sentry.",
+	"description": "SvelteKit compat, referer, errors, timing and Sentry.",
 	"keywords": [
 		"browserslist",
 		"canmi",
@@ -103,6 +103,10 @@
 		"./api/hold": {
 			"types": "./dist/api/src/hold.d.ts",
 			"default": "./dist/api/src/hold.js"
+		},
+		"./timing": {
+			"types": "./dist/timing/src/index.d.ts",
+			"default": "./dist/timing/src/index.js"
 		},
 		"./package.json": "./package.json"
 	},
