@@ -34,7 +34,10 @@ specimens, which write each value where the server renders it -- never for an ap
 
 **Concrete is the second style, `@canmi/design/styles/concrete.css`**, gray on white, mono's names at
 the values of the site's palette, laid over mono, which it imports itself, its four status colors
-mono's own, copied by the author's word on 2026-12-06. **Which an app wears is by
+mono's own, copied by the author's word on 2026-12-06. Its light's strong interaction is 0.055
+rather than the site's 0.07, by the author's word on 2026-12-09, as the site's stood a field
+nearly twice as far off a surface as its default rank, where the dark's stands it in step with the
+rest. **Which an app wears is by
 whom it is for**, by the author's word on 2026-12-03: concrete for an app many people use who are no
 specialists, its account pages and sign-in among them; mono's pure black and white only for a tool
 that is deeply technical, as the console.

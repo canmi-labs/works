@@ -23,7 +23,9 @@
 	--interaction-subtle: oklch(var(--interaction-tint) 0 0 / 0.024);
 	--interaction-muted: oklch(var(--interaction-tint) 0 0 / 0.03);
 	--interaction-default: oklch(var(--interaction-tint) 0 0 / var(--interaction-strength));
-	--interaction-strong: oklch(var(--interaction-tint) 0 0 / 0.07);
+	/* The light's strong eased off the site's 0.07, by the author's word on 2026-12-09, a field
+	   standing as far off its siblings as the dark's does, spec/design/styles.md. */
+	--interaction-strong: oklch(var(--interaction-tint) 0 0 / 0.055);
 	--interaction-focus: oklch(0.623 0.214 259.815);
 
 	/* The four status colors are mono's own, copied by the author's word on 2026-12-06. */
