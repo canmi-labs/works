@@ -37,6 +37,7 @@ export default defineConfig({
 		'state/src/kept.svelte.ts',
 		'state/src/scrolls.ts',
 		'state/src/zone.ts',
+		'state/src/zones.ts',
 		'units/src/index.ts',
 	],
 	unbundle: true,

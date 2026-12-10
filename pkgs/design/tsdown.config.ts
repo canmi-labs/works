@@ -71,6 +71,7 @@ export default defineConfig({
 		{ from: 'components/fields/src/field.svelte', to: 'dist/components/fields/src' },
 		{ from: 'components/fields/src/key-hint.svelte', to: 'dist/components/fields/src' },
 		{ from: 'components/fields/src/list-choice.svelte', to: 'dist/components/fields/src' },
+		{ from: 'components/fields/src/zone-choice.svelte', to: 'dist/components/fields/src' },
 		{ from: 'components/fields/src/search-box.svelte', to: 'dist/components/fields/src' },
 		{ from: 'components/fields/src/text-input.svelte', to: 'dist/components/fields/src' },
 		{ from: 'components/icon/src/icon-button.svelte', to: 'dist/components/icon/src' },
