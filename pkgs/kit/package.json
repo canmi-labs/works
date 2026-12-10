@@ -151,6 +151,10 @@
 			"types": "./dist/state/src/zones.d.ts",
 			"default": "./dist/state/src/zones.js"
 		},
+		"./state/head": {
+			"types": "./dist/state/src/head.d.ts",
+			"default": "./dist/state/src/head.js"
+		},
 		"./motion/preference": {
 			"types": "./dist/motion/src/preference.d.ts",
 			"default": "./dist/motion/src/preference.js"

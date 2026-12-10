@@ -27,6 +27,13 @@ reader's zone and no time flashes from UTC to theirs, `zoneInForce` is the zone 
 formatted in, the chosen one else the device's, and `saveZone` keeps a choice or lets it follow the
 device again. What a picker offers, the zones grouped and found by typing, is `state/zones`.
 
+**The head runs one script, made of parts an app lists, `@canmi/kit/state/head`**, moved from the
+console on 2026-12-10: `headOf(parts, ...args)` runs each part on its own, so one that fails stops
+none after it, and each part names what the first frame would draw wrong were it run any later.
+`headProblems` is what an app's test holds it to, given its `app.html` and pages as text: one script
+in `app.html`, none in a page's head, each part named once and saying what it prevents, and the
+whole parsing under the app's budget.
+
 **Keys are flat and dotted.** `support.preferred`, not a `support` object with a `preferred` inside
 it. Nesting buys grouping the dot already expresses, and costs every reader and writer a walk down a
 path that may not exist yet.

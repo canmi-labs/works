@@ -38,6 +38,7 @@ export default defineConfig({
 		'state/src/scrolls.ts',
 		'state/src/zone.ts',
 		'state/src/zones.ts',
+		'state/src/head.ts',
 		'units/src/index.ts',
 	],
 	unbundle: true,
