@@ -88,9 +88,8 @@ fade, so two never stand at once.
 typing, each zone beside its time of day on a 24 hour clock, UTC and the device's own suggested
 first and the rest under their regions, the groups and the search `@canmi/kit/state/zones`. It
 takes the zones offered and binds the one picked; whether dates follow the device is the app's
-switch beside it. Moved from the console on 2026-12-10. An app of another design language, as the
-passport, draws its own field in its own parts and shares `state/zones` alone, by the author's word
-on 2026-12-10.
+switch beside it. Moved from the console on 2026-12-10. An app of another design language draws its own field
+in its own parts and shares `state/zones` alone, by the author's word on 2026-12-10.
 
 ## An error page
 
