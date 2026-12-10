@@ -112,6 +112,14 @@
 			"types": "./dist/timing/src/index.d.ts",
 			"default": "./dist/timing/src/index.js"
 		},
+		"./reads": {
+			"types": "./dist/data/src/reads.d.ts",
+			"default": "./dist/data/src/reads.js"
+		},
+		"./schema": {
+			"types": "./dist/data/src/schema.d.ts",
+			"default": "./dist/data/src/schema.js"
+		},
 		"./package.json": "./package.json"
 	},
 	"scripts": {

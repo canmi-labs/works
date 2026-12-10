@@ -39,6 +39,8 @@ export default defineConfig({
 		'behavior/src/parameter.ts',
 		'behavior/src/redeployed.ts',
 		'timing/src/index.ts',
+		'data/src/reads.ts',
+		'data/src/schema.ts',
 	],
 	unbundle: true,
 	// The package's own directory, so `dist/` mirrors it whatever the entries have in common.
