@@ -82,6 +82,14 @@ reach around it. Their hover is sharp: a tooltip among them is `instant`, openin
 pointer reaches it and closing the moment it leaves, with no delay, no grace toward its label and no
 fade, so two never stand at once.
 
+## A timezone choice
+
+**`@canmi/design/components/zone-choice.svelte` is the one way a reader picks a timezone**, found by
+typing, each zone beside its time of day on a 24 hour clock, UTC and the device's own suggested
+first and the rest under their regions, the groups and the search `@canmi/kit/state/zones`. It
+takes the zones offered and binds the one picked; whether dates follow the device is the app's
+switch beside it. Moved from the console on 2026-12-10, so the console and the passport draw one.
+
 ## An error page
 
 **A page that fails is drawn as the site draws one**: the status, a hairline, and a sentence for a

@@ -115,6 +115,11 @@
 			"svelte": "./dist/components/fields/src/list-choice.svelte",
 			"default": "./dist/components/fields/src/list-choice.svelte"
 		},
+		"./components/zone-choice.svelte": {
+			"types": "./dist/components/fields/src/zone-choice.svelte.d.ts",
+			"svelte": "./dist/components/fields/src/zone-choice.svelte",
+			"default": "./dist/components/fields/src/zone-choice.svelte"
+		},
 		"./components/search-box.svelte": {
 			"types": "./dist/components/fields/src/search-box.svelte.d.ts",
 			"svelte": "./dist/components/fields/src/search-box.svelte",

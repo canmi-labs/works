@@ -21,6 +21,12 @@ given throws `SeamNotWired`**, since a missed wire would otherwise draw every pr
 default and show as a flash rather than an error. A SvelteKit app wires all three with
 `@canmi/web/seams`, [../web/seams.md](../web/seams.md).
 
+**The zone dates are drawn in is `@canmi/kit/state/zone`**: the head's `zoneScript` writes the
+device's zone into the `timezone` cookie before the first frame, so the server draws a page in the
+reader's zone and no time flashes from UTC to theirs, `zoneInForce` is the zone every date is
+formatted in, the chosen one else the device's, and `saveZone` keeps a choice or lets it follow the
+device again. What a picker offers, the zones grouped and found by typing, is `state/zones`.
+
 **Keys are flat and dotted.** `support.preferred`, not a `support` object with a `preferred` inside
 it. Nesting buys grouping the dot already expresses, and costs every reader and writer a walk down a
 path that may not exist yet.
