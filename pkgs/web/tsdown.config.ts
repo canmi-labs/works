@@ -36,11 +36,13 @@ export default defineConfig({
 		'client/src/send.ts',
 		'client/src/refused.svelte.ts',
 		'client/src/settled.svelte.ts',
+		'client/src/loops.ts',
 		'behavior/src/parameter.ts',
 		'behavior/src/redeployed.ts',
 		'timing/src/index.ts',
 		'data/src/reads.ts',
 		'data/src/schema.ts',
+		'data/src/pages.ts',
 	],
 	unbundle: true,
 	// The package's own directory, so `dist/` mirrors it whatever the entries have in common.

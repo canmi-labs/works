@@ -92,6 +92,10 @@
 			"types": "./dist/client/src/index.d.ts",
 			"default": "./dist/client/src/index.js"
 		},
+		"./api/loops": {
+			"types": "./dist/client/src/loops.d.ts",
+			"default": "./dist/client/src/loops.js"
+		},
 		"./api/contract": {
 			"types": "./dist/api/src/contract.d.ts",
 			"default": "./dist/api/src/contract.js"
@@ -119,6 +123,10 @@
 		"./schema": {
 			"types": "./dist/data/src/schema.d.ts",
 			"default": "./dist/data/src/schema.js"
+		},
+		"./pages": {
+			"types": "./dist/data/src/pages.d.ts",
+			"default": "./dist/data/src/pages.js"
 		},
 		"./package.json": "./package.json"
 	},

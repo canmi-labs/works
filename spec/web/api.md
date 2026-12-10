@@ -72,6 +72,16 @@ again and said once. A command declares what it `touches` and may declare what i
 done, `send` cuts short any read of what it touches, reads a live answer again in place, drops a
 database one, and runs again the loads drawn from them.
 
+## No read brings on another, held by every app's test
+
+**`@canmi/web/api/loops` is what an app's test runs its loads in**, moved from the console on
+2026-12-10 by the author's word: `changingFetch` answers every ask of `/api/` with what no read
+before it answered, `kitStandIn` stands in for SvelteKit, its `invalidate` running a load again on
+each key it depends on and its runs counted to `STEP_CAP`, and `cacheStates` sets the cache empty,
+young, stale or just reloaded before a move. An app's test asks every database facet in each state
+and runs every load on disk cold and stale, and expects each read once and each load run again once
+at most, so a new facet or page is held with nothing added; its `vi.mock`s stay its own.
+
 ## The server keeps the latest live answers
 
 **The server keeps each person's latest answer of every live facet that persists**, by facet and
