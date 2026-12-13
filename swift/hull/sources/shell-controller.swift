@@ -1,0 +1,193 @@
+import SwiftUI
+import UIKit
+import WebKit
+
+/// A full screen WebView with the glass chrome floating above it, the one view an app shows.
+public final class ShellController: UIViewController, WKNavigationDelegate, WKUIDelegate {
+	private let configuration: Configuration
+	private let chrome = Chrome()
+	private let connection = Connection()
+	private lazy var bridge = Bridge(chrome: chrome, configuration: configuration)
+	private lazy var webView = makeWebView()
+	private lazy var tabs = UIHostingController(rootView: ChromeView(chrome: chrome))
+	private lazy var offline = UIHostingController(rootView: OfflineView(connection: connection))
+	private var fallback: UIHostingController<FallbackView>?
+	private var sent: Bridge.Insets?
+	/// Whether a page has been drawn, after which a failed load leaves it standing as Safari does.
+	private var shown = false
+
+	public init(configuration: Configuration) {
+		let environment = ProcessInfo.processInfo.environment
+		if let value = environment["HULL_URL"], let url = URL(string: value) {
+			self.configuration = configuration.starting(at: url)
+		} else {
+			self.configuration = configuration
+		}
+		super.init(nibName: nil, bundle: nil)
+	}
+
+	required init?(coder: NSCoder) {
+		fatalError("ShellController is made in code")
+	}
+
+	public override func viewDidLoad() {
+		super.viewDidLoad()
+		view.backgroundColor = .systemBackground
+
+		webView.translatesAutoresizingMaskIntoConstraints = false
+		view.addSubview(webView)
+		NSLayoutConstraint.activate([
+			webView.topAnchor.constraint(equalTo: view.topAnchor),
+			webView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+			webView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+			webView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+		])
+
+		float(tabs)
+		tabs.view.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor).isActive =
+			true
+		float(offline)
+		offline.view.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor).isActive = true
+
+		let edge = UIScrollEdgeElementContainerInteraction()
+		edge.scrollView = webView.scrollView
+		edge.edge = .bottom
+		tabs.view.addInteraction(edge)
+
+		bridge.webView = webView
+		chrome.send = { [weak bridge] event in bridge?.emit(event) }
+		connection.changed = { [weak self] online in
+			if online { self?.recover() }
+		}
+		load()
+	}
+
+	public override func viewDidLayoutSubviews() {
+		super.viewDidLayoutSubviews()
+		pushInsets()
+	}
+
+	public func webView(
+		_ webView: WKWebView, decidePolicyFor action: WKNavigationAction
+	) async -> WKNavigationActionPolicy {
+		guard let url = action.request.url, let scheme = url.scheme else { return .allow }
+		if ["about", "blob", "data"].contains(scheme) { return .allow }
+		// A tapped link leaving the app's hosts goes to the browser, and a redirect stays.
+		let web = ["http", "https"].contains(scheme)
+		if !web || (action.navigationType == .linkActivated && !configuration.keeps(url)) {
+			await UIApplication.shared.open(url)
+			return .cancel
+		}
+		return .allow
+	}
+
+	public func webView(
+		_ webView: WKWebView, createWebViewWith _: WKWebViewConfiguration,
+		for action: WKNavigationAction, windowFeatures: WKWindowFeatures
+	) -> WKWebView? {
+		guard let url = action.request.url else { return nil }
+		if configuration.keeps(url) {
+			webView.load(action.request)
+		} else {
+			UIApplication.shared.open(url)
+		}
+		return nil
+	}
+
+	public func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+		shown = true
+		fallback?.view.removeFromSuperview()
+		fallback?.removeFromParent()
+		fallback = nil
+	}
+
+	public func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+		sent = nil
+		pushInsets()
+	}
+
+	public func webView(
+		_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!,
+		withError error: any Error
+	) {
+		failed(error)
+	}
+
+	public func webView(
+		_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: any Error
+	) {
+		failed(error)
+	}
+
+	/// iOS ends a page's process in the background under memory pressure, leaving it blank.
+	public func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+		shown = false
+		if webView.url == nil { load() } else { webView.reload() }
+	}
+
+	private func load() {
+		webView.load(URLRequest(url: configuration.start))
+	}
+
+	/// Loads again once the network returns, where nothing could be drawn without it.
+	private func recover() {
+		if fallback != nil { load() }
+	}
+
+	private func failed(_ error: any Error) {
+		let error = error as NSError
+		let cancelled = error.domain == NSURLErrorDomain && error.code == NSURLErrorCancelled
+		// WebKit's code for a load the navigation policy took over, as a link sent to the browser.
+		let interrupted = error.domain == "WebKitErrorDomain" && error.code == 102
+		guard !cancelled, !interrupted, !shown, fallback == nil else { return }
+		let host = UIHostingController(
+			rootView: FallbackView(host: configuration.start.host() ?? "the app") { [weak self] in
+				self?.load()
+			})
+		addChild(host)
+		host.view.frame = view.bounds
+		host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+		view.insertSubview(host.view, aboveSubview: webView)
+		host.didMove(toParent: self)
+		fallback = host
+	}
+
+	private func float(_ host: UIHostingController<some View>) {
+		host.sizingOptions = .intrinsicContentSize
+		host.view.backgroundColor = .clear
+		host.view.translatesAutoresizingMaskIntoConstraints = false
+		addChild(host)
+		view.addSubview(host.view)
+		host.didMove(toParent: self)
+		host.view.centerXAnchor.constraint(equalTo: view.centerXAnchor).isActive = true
+	}
+
+	/// Tells the page how much of it the chrome covers, so its content pads clear of the glass.
+	private func pushInsets() {
+		let frame = tabs.view.frame
+		let bottom = frame.height > 0 ? view.bounds.maxY - frame.minY : view.safeAreaInsets.bottom
+		let insets = Bridge.Insets(top: view.safeAreaInsets.top, bottom: bottom)
+		guard insets != sent else { return }
+		sent = insets
+		bridge.emit(insets)
+	}
+
+	private func makeWebView() -> WKWebView {
+		let setup = WKWebViewConfiguration()
+		setup.applicationNameForUserAgent = [setup.applicationNameForUserAgent, configuration.agent]
+			.compactMap { $0 }.joined(separator: " ")
+		setup.userContentController.addScriptMessageHandler(
+			bridge, contentWorld: .page, name: Bridge.name)
+		let webView = WKWebView(frame: .zero, configuration: setup)
+		#if DEBUG
+			webView.isInspectable = true
+		#endif
+		webView.isOpaque = false
+		webView.backgroundColor = .systemBackground
+		webView.allowsBackForwardNavigationGestures = true
+		webView.scrollView.contentInsetAdjustmentBehavior = .never
+		webView.navigationDelegate = self
+		webView.uiDelegate = self
+		return webView
+	}
+}

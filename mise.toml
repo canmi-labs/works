@@ -3,7 +3,12 @@
 [tasks.check]
 description = "Type-check every crate and its targets, and every package's TypeScript"
 depends = ["build"]
-run = ["cargo check --all-targets", "pnpm exec tsc -p tsconfig.json"]
+run = [
+	"cargo check --all-targets",
+	"pnpm exec tsc -p tsconfig.json",
+	# UIKit is only on Apple's systems, so a Linux runner passes over the Swift packages.
+	"if command -v xcodebuild >/dev/null; then xcodebuild -quiet -scheme works -destination 'generic/platform=iOS Simulator' -derivedDataPath target/swift build; fi",
+]
 
 # Both feature extremes are linted because every optional feature has a `not(feature)` twin
 # that only compiles when the feature is off; `--all-features` alone never sees those.

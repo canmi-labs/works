@@ -1,7 +1,8 @@
 # The repository
 
 One repository for every package the author publishes that depends on nothing else of theirs:
-npm packages under `pkgs/`, crates under `crates/`, one directory each. A package with a half in
+npm packages under `pkgs/`, crates under `crates/`, Swift packages under `swift/`, one directory
+each. A package with a half in
 each registry is two directories of one name -- except `@canmi/me`, whose crate is `canmi`: npm
 refused the bare name as too near two others, so the npm half took the scope. It is split by registry rather than by purpose
 because what it is read for is what it publishes.
@@ -13,11 +14,20 @@ drawn. How each package is versioned and published is below.
 ## A package's rules are here, and a site's are its own
 
 Each package that has rules of its own keeps them under a directory of its name: [me/](me/), [design/](design/), [kit/](kit/), [web/](web/),
-[response/](response/) and [axum-governor/](axum-governor/). A section that rules on how a package
+[response/](response/), [hull/](hull/) and [axum-governor/](axum-governor/). A section that rules on how a package
 behaves is here, whoever uses it. One that rules on how a site uses a package -- which palette it
 draws, which canaries it has met, what its pages remember -- stays with that site, and a comment
 here names its repository rather than linking it, as `web's spec/styling/focus.md`: a relative link
 across a repository resolves only while both are cloned side by side.
+
+## A Swift package is taken by git, from the root's manifest
+
+SwiftPM resolves a package only from a `Package.swift` at a repository's root, so the root holds one
+manifest naming every Swift package under `swift/`, each a product with its sources' path. There is
+no registry: a consumer names this repository and a commit, as our npm packages are taken where an
+app iterates fast, the workspace's `docs/toolchain/dependencies.md`. Nothing is tagged or published
+for it. `check` builds the packages for the iOS Simulator where `xcodebuild` exists, the scheme
+being the manifest's, `works`, and passes over them on the Linux runner, which has no UIKit.
 
 ## verify is the one gate
 

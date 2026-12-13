@@ -18,6 +18,10 @@ Published to npm and crates.io, mostly for my own projects.
 | [`@canmi/response`](pkgs/response/) | One response envelope, for TypeScript        |
 | [`@canmi/me`](pkgs/me/)             | My addresses, identity and languages         |
 
+| Swift package         |                                                  |
+| --------------------- | ------------------------------------------------ |
+| [`Hull`](swift/hull/) | An iOS shell drawing glass chrome over a WebView |
+
 ## License
 
 MIT License © 2026 [Canmi](https://canmi.net)

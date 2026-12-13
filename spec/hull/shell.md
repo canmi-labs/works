@@ -1,0 +1,43 @@
+# The shell
+
+Hull is an iOS shell around a web app: one full screen WebView, and above it native chrome drawn in
+Liquid Glass, which a page asks for over a bridge. An app gives a `Configuration` and shows a
+`ShellController`; everything else is the page's.
+
+## The page is loaded from the network, and stands while the network is gone
+
+**The shell opens the app's own site, never a copy bundled into the app**, so a deploy reaches the
+app at its next load with nothing installed. WebKit's own cache keeps what a page fetched, as
+Safari's does. Once a page is drawn it stays drawn when the network goes, as a page in Safari does,
+and only what it asks for next fails; the shell says so in a glass pill at the top, `Offline`,
+from the system's network path rather than the page's `navigator.onLine`.
+
+**Where nothing could be drawn, the shell draws a page of its own** saying the host cannot be
+reached, with `Try again`, and loads again by itself once the network returns. A load the
+navigation policy took over, or one the page cancelled, is no failure.
+
+**A page whose process iOS ended is loaded again**: iOS ends a backgrounded WebView's process under
+memory pressure, leaving it blank, as Safari reloads a tab left long enough.
+
+## A tapped link leaves for the browser, and a redirect stays
+
+**A link the person taps to a host outside `Configuration.hosts`, each with its subdomains, opens in
+the system browser**, and so does any scheme but the web's, as `mailto:`. **Anything the site
+navigates to by itself stays in the shell**, a redirect above all, so a sign-in that passes through
+a provider's pages returns to the app. A link asking for a new window opens in place where its host
+is kept, and in the browser where it is not. A swipe from the edge goes back, as in Safari.
+
+## The bridge listens to the app's own pages alone
+
+The page posts to `window.webkit.messageHandlers.hull` a JSON string tagged by `type`, `chrome` with
+the whole chrome or `haptic` with a style, and the shell answers through `window.hull.receive`, with
+`tab`, `action` and `insets`. **A message is taken only from the main frame of a host the
+configuration keeps**, so a page a redirect wandered to drives nothing. The chrome the page sends
+replaces what was there, and `insets` says how much of the page the chrome covers, so its content
+pads clear of the glass.
+
+**A server tells the shell from a browser by its user agent**, which ends with
+`Configuration.agent`, so the first paint can already leave out what the native chrome replaces.
+
+**`HULL_URL` in the environment replaces the start page**, its host kept as well, so a development
+build opens a dev server on `localhost`; the simulator passes it as `SIMCTL_CHILD_HULL_URL`.

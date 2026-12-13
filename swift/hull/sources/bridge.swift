@@ -1,0 +1,95 @@
+import SwiftUI
+import WebKit
+
+/// The channel between the page and the shell, messageHandlers.hull on the page.
+@MainActor
+final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
+	static let name = "hull"
+
+	struct Insets: Equatable {
+		let top: Double
+		let bottom: Double
+	}
+
+	/// What the page sends, a JSON string tagged by its type.
+	private enum Message: Decodable {
+		case chrome(Chrome.State)
+		case haptic(String)
+
+		enum CodingKeys: String, CodingKey {
+			case type, chrome, style
+		}
+
+		init(from decoder: any Decoder) throws {
+			let container = try decoder.container(keyedBy: CodingKeys.self)
+			switch try container.decode(String.self, forKey: .type) {
+			case "chrome": self = .chrome(try container.decode(Chrome.State.self, forKey: .chrome))
+			case "haptic": self = .haptic(try container.decode(String.self, forKey: .style))
+			case let other:
+				throw DecodingError.dataCorruptedError(
+					forKey: .type, in: container, debugDescription: "unknown message type \(other)")
+			}
+		}
+	}
+
+	private let chrome: Chrome
+	private let configuration: Configuration
+	weak var webView: WKWebView?
+
+	init(chrome: Chrome, configuration: Configuration) {
+		self.chrome = chrome
+		self.configuration = configuration
+	}
+
+	func userContentController(
+		_ userContentController: WKUserContentController,
+		didReceive message: WKScriptMessage
+	) async -> (Any?, String?) {
+		// Only the app's own pages drive the shell, never a page a redirect wandered to.
+		guard message.frameInfo.isMainFrame,
+			configuration.keeps(host: message.frameInfo.securityOrigin.host)
+		else {
+			return (nil, "the page is not one the shell keeps")
+		}
+		guard let body = message.body as? String, let data = body.data(using: .utf8) else {
+			return (nil, "a message is a JSON string")
+		}
+		do {
+			switch try JSONDecoder().decode(Message.self, from: data) {
+			case .chrome(let state):
+				withAnimation(.bouncy) { chrome.apply(state) }
+			case .haptic(let style):
+				haptic(style)
+			}
+			return (nil, nil)
+		} catch {
+			return (nil, String(describing: error))
+		}
+	}
+
+	func emit(_ event: Chrome.Event) {
+		switch event {
+		case .tab(let id): send(["type": "tab", "id": id])
+		case .action(let id): send(["type": "action", "id": id])
+		}
+	}
+
+	func emit(_ insets: Insets) {
+		send(["type": "insets", "top": insets.top, "bottom": insets.bottom])
+	}
+
+	private func send(_ event: [String: Any]) {
+		webView?.callAsyncJavaScript(
+			"window.hull?.receive(event)", arguments: ["event": event], in: nil, in: .page,
+			completionHandler: nil)
+	}
+
+	private func haptic(_ style: String) {
+		switch style {
+		case "selection": UISelectionFeedbackGenerator().selectionChanged()
+		case "light": UIImpactFeedbackGenerator(style: .light).impactOccurred()
+		case "heavy": UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+		default: UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+		}
+	}
+}
