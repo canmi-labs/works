@@ -46,22 +46,23 @@ placeholder's rect plus the page's scroll. A `button` has a `title`, an `icon` o
 `style`, `prominent` for the system's tinted glass, `glass` for its plain or `clear` for its clear,
 an icon alone making it round, and a `column` the widest content among buttons stacked together,
 from whose one edge each lays its own, so their icons stand in a line; a `panel` is a pane of glass
-with the corner `radius` gives; a `text` is the `title`'s words in the system's font at its `size`,
-`weight` and `align`, in the `color` it is given for each appearance, the page's own token, the
-stretches `links` names in its `linkColor`, each the system's text or link color where none is
-given, so words stand on glass where the page's own would lie beneath it. **An `inert` control is
-shown as it is and takes no touch**, a place held for what is not wired yet. **An icon is the page's
-own drawing**, a PNG data URL at three times its points that the shell tints as text unless `tinted`
-is false, as a brand's mark keeps its colors, its `bleed` the drawing reaching past its box on each
-side while only the box is laid out, never a symbol of the system's, so an app draws the icons its
-pages draw. The controls stack in the order the page sends them, so a button stands on the panel it
-lies in, and those whose `appear` is `rise` rise from the screen's foot as they come and sink back
-as they go, the ones coming or going together by one distance, so a panel and its buttons move as
-one piece. The shell keeps a view by its id rather than making it again, places it in the WebView's
-scroll view, so it scrolls with the page without the page following it, reads a button's `label`
-aloud where it has no title, and answers a tap with `press` and the id. **A navigation the shell
-commits takes every control away**, the new page sending its own; a route the page changes itself
-keeps them.
+with the corner `radius` gives, its `glass` the system's `regular` or its `clear`; a `tint`, a color
+for each appearance, is a `prominent` button's ground and a panel's color; a `text` is the `title`'s
+words in the system's font at its `size`, `weight` and `align`, in the `color` it is given for each
+appearance, the page's own token, the stretches `links` names in its `linkColor`, each the system's
+text or link color where none is given, so words stand on glass where the page's own would lie
+beneath it. **An `inert` control is shown as it is and takes no touch**, a place held for what is
+not wired yet. **An icon is the page's own drawing**, a PNG data URL at three times its points that
+the shell tints as text unless `tinted` is false, as a brand's mark keeps its colors, its `bleed`
+the drawing reaching past its box on each side while only the box is laid out, never a symbol of the
+system's, so an app draws the icons its pages draw. The controls stack in the order the page sends
+them, so a button stands on the panel it lies in, and those whose `appear` is `rise` rise from the
+screen's foot as they come and sink back as they go, the ones coming or going together by one
+distance, so a panel and its buttons move as one piece. The shell keeps a view by its id rather than
+making it again, places it in the WebView's scroll view, so it scrolls with the page without the
+page following it, reads a button's `label` aloud where it has no title, and answers a tap with
+`press` and the id. **A navigation the shell commits takes every control away**, the new page
+sending its own; a route the page changes itself keeps them.
 
 **A page the page asks to `open` is shown over it in Safari's own sheet**, the app's own hosts
 as well as any other, so the page stays where it was beneath it; a scheme but the web's opens in

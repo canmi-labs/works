@@ -37,6 +37,12 @@ final class Controls {
 		}
 	}
 
+	/// The system's two glasses, the regular one blurring what lies beneath and the clear one.
+	enum Glass: String, Decodable {
+		case regular
+		case clear
+	}
+
 	/// A color for each appearance, as `#rrggbb`, which the system picks between as it changes.
 	struct Colors: Decodable, Equatable {
 		let light: String
@@ -98,6 +104,10 @@ final class Controls {
 		/// The width of the widest content among buttons stacked as one column, in points, by which
 		/// each lays its content from the same edge, so their icons stand in one line.
 		let column: Double?
+		/// The glass's own color for each appearance, a tinted button's ground or a panel's tint.
+		let tint: Colors?
+		/// A panel's glass, the system's regular or its clear, which shows what lies beneath it more.
+		let glass: Glass
 		/// How far the icon's drawing reaches past its box on each side, in points, laid out by its box
 		/// alone, as a mark's part standing out of it does.
 		let bleed: Double
@@ -119,7 +129,8 @@ final class Controls {
 		let appear: Appear
 
 		enum CodingKeys: String, CodingKey {
-			case id, kind, frame, title, label, icon, tinted, bleed, column, style, radius, size, weight,
+			case id, kind, frame, title, label, icon, tinted, bleed, column, tint, glass, style, radius,
+				size, weight,
 				align,
 				color
 			case links, linkColor, inert, appear
@@ -136,6 +147,8 @@ final class Controls {
 			tinted = try container.decodeIfPresent(Bool.self, forKey: .tinted) ?? true
 			bleed = try container.decodeIfPresent(Double.self, forKey: .bleed) ?? 0
 			column = try container.decodeIfPresent(Double.self, forKey: .column)
+			tint = try container.decodeIfPresent(Colors.self, forKey: .tint)
+			glass = try container.decodeIfPresent(Glass.self, forKey: .glass) ?? .regular
 			style = try container.decodeIfPresent(Style.self, forKey: .style) ?? .glass
 			radius = try container.decodeIfPresent(Double.self, forKey: .radius) ?? 0
 			size = try container.decodeIfPresent(Double.self, forKey: .size) ?? 17
@@ -208,6 +221,9 @@ final class Controls {
 		view.frame = control.frame.rect
 		if let panel = view as? UIVisualEffectView {
 			panel.layer.cornerRadius = control.radius
+			let effect = UIGlassEffect(style: control.glass == .clear ? .clear : .regular)
+			effect.tintColor = control.tint?.color
+			panel.effect = effect
 		}
 		if let words = view as? UILabel {
 			let text = control.title ?? ""
@@ -256,6 +272,7 @@ final class Controls {
 				button.contentHorizontalAlignment = .center
 			}
 			button.configuration = look
+			button.tintColor = control.tint?.color
 			button.accessibilityLabel = control.title ?? control.label
 		}
 	}
