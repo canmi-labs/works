@@ -14,17 +14,20 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 	/// What the page sends, a JSON string tagged by its type.
 	private enum Message: Decodable {
 		case chrome(Chrome.State)
+		case controls([Controls.Control])
 		case haptic(String)
 		case outdated
 
 		enum CodingKeys: String, CodingKey {
-			case type, chrome, style
+			case type, chrome, controls, style
 		}
 
 		init(from decoder: any Decoder) throws {
 			let container = try decoder.container(keyedBy: CodingKeys.self)
 			switch try container.decode(String.self, forKey: .type) {
 			case "chrome": self = .chrome(try container.decode(Chrome.State.self, forKey: .chrome))
+			case "controls":
+				self = .controls(try container.decode([Controls.Control].self, forKey: .controls))
 			case "haptic": self = .haptic(try container.decode(String.self, forKey: .style))
 			case "outdated": self = .outdated
 			case let other:
@@ -35,11 +38,13 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 	}
 
 	private let chrome: Chrome
+	private let controls: Controls
 	private let configuration: Configuration
 	weak var webView: WKWebView?
 
-	init(chrome: Chrome, configuration: Configuration) {
+	init(chrome: Chrome, controls: Controls, configuration: Configuration) {
 		self.chrome = chrome
+		self.controls = controls
 		self.configuration = configuration
 	}
 
@@ -60,6 +65,8 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 			switch try JSONDecoder().decode(Message.self, from: data) {
 			case .chrome(let state):
 				withAnimation(.bouncy) { chrome.apply(state) }
+			case .controls(let set):
+				controls.apply(set)
 			case .haptic(let style):
 				haptic(style)
 			case .outdated:
@@ -76,6 +83,11 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 		case .tab(let id): send(["type": "tab", "id": id])
 		case .action(let id): send(["type": "action", "id": id])
 		}
+	}
+
+	/// A control the person pressed, by the id the page gave it.
+	func press(_ id: String) {
+		send(["type": "press", "id": id])
 	}
 
 	func emit(_ insets: Insets) {

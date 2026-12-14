@@ -6,8 +6,9 @@ import WebKit
 public final class ShellController: UIViewController, WKNavigationDelegate, WKUIDelegate {
 	private let configuration: Configuration
 	private let chrome = Chrome()
+	private let controls = Controls()
 	private let connection = Connection()
-	private lazy var bridge = Bridge(chrome: chrome, configuration: configuration)
+	private lazy var bridge = Bridge(chrome: chrome, controls: controls, configuration: configuration)
 	private lazy var webView = makeWebView()
 	private lazy var tabs = UIHostingController(rootView: ChromeView(chrome: chrome))
 	private lazy var status = UIHostingController(
@@ -57,6 +58,8 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 
 		bridge.webView = webView
 		chrome.send = { [weak bridge] event in bridge?.emit(event) }
+		controls.host = webView.scrollView
+		controls.send = { [weak bridge] id in bridge?.press(id) }
 		connection.changed = { [weak self] online in
 			if online { self?.recover() }
 		}
@@ -97,6 +100,8 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 
 	public func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
 		shown = true
+		// The page navigated from leaves its controls behind, and the new one sends its own.
+		controls.clear()
 		fallback?.view.removeFromSuperview()
 		fallback?.removeFromParent()
 		fallback = nil
@@ -123,6 +128,7 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 	/// iOS ends a page's process in the background under memory pressure, leaving it blank.
 	public func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
 		shown = false
+		controls.clear()
 		if webView.url == nil { load() } else { webView.reload() }
 	}
 
