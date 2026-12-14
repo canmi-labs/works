@@ -44,7 +44,9 @@ the page the chrome covers, so its content pads clear of the glass.
 as it stands, each with an `id`, a `kind` and a `frame` in the page's own coordinates, the
 placeholder's rect plus the page's scroll. A `button` has a `title`, an `icon` or both, and a
 `style`, `prominent` for the system's tinted glass, `glass` for its plain or `clear` for its clear,
-an icon alone making it round; a `panel` is a pane of glass with the corner `radius` gives.
+an icon alone making it round; a `panel` is a pane of glass with the corner `radius` gives;
+a `text` is the `title`'s words in the system's font at its `size`, `weight` and `align`, in the
+text's color, so words stand on glass where the page's own would lie beneath it.
 **An icon is the page's own drawing**, a PNG data URL at three times its points that the shell
 tints as text unless `tinted` is false, as a brand's mark keeps its colors, never a symbol of the
 system's, so an app draws the icons its pages draw. The

@@ -13,10 +13,43 @@ final class Controls {
 		var rect: CGRect { CGRect(x: x, y: y, width: width, height: height) }
 	}
 
-	/// What a control is, a button the person presses or a pane of glass behind others.
+	/// What a control is, a button the person presses, a pane of glass behind others or words.
 	enum Kind: String, Decodable {
 		case button
 		case panel
+		case text
+	}
+
+	/// How heavy words are drawn, the system font's weights by name.
+	enum Weight: String, Decodable {
+		case regular
+		case medium
+		case semibold
+		case bold
+
+		var font: UIFont.Weight {
+			switch self {
+			case .regular: .regular
+			case .medium: .medium
+			case .semibold: .semibold
+			case .bold: .bold
+			}
+		}
+	}
+
+	/// Where words stand along their line.
+	enum Align: String, Decodable {
+		case leading
+		case center
+		case trailing
+
+		var text: NSTextAlignment {
+			switch self {
+			case .leading: .natural
+			case .center: .center
+			case .trailing: .right
+			}
+		}
 	}
 
 	/// How a button's glass looks, the system's tinted, its plain or its clear.
@@ -46,10 +79,14 @@ final class Controls {
 		let style: Style
 		/// A panel's corner, in points.
 		let radius: Double
+		/// Words' size in points, their weight and where they stand along their line.
+		let size: Double
+		let weight: Weight
+		let align: Align
 		let appear: Appear
 
 		enum CodingKeys: String, CodingKey {
-			case id, kind, frame, title, label, icon, tinted, style, radius, appear
+			case id, kind, frame, title, label, icon, tinted, style, radius, size, weight, align, appear
 		}
 
 		init(from decoder: any Decoder) throws {
@@ -63,6 +100,9 @@ final class Controls {
 			tinted = try container.decodeIfPresent(Bool.self, forKey: .tinted) ?? true
 			style = try container.decodeIfPresent(Style.self, forKey: .style) ?? .glass
 			radius = try container.decodeIfPresent(Double.self, forKey: .radius) ?? 0
+			size = try container.decodeIfPresent(Double.self, forKey: .size) ?? 17
+			weight = try container.decodeIfPresent(Weight.self, forKey: .weight) ?? .regular
+			align = try container.decodeIfPresent(Align.self, forKey: .align) ?? .leading
 			appear = try container.decodeIfPresent(Appear.self, forKey: .appear) ?? .instant
 		}
 	}
@@ -114,6 +154,11 @@ final class Controls {
 			panel.clipsToBounds = true
 			panel.layer.cornerCurve = .continuous
 			return panel
+		case .text:
+			let words = UILabel()
+			words.textColor = .label
+			words.adjustsFontForContentSizeCategory = false
+			return words
 		}
 	}
 
@@ -121,6 +166,11 @@ final class Controls {
 		view.frame = control.frame.rect
 		if let panel = view as? UIVisualEffectView {
 			panel.layer.cornerRadius = control.radius
+		}
+		if let words = view as? UILabel {
+			words.text = control.title
+			words.font = .systemFont(ofSize: control.size, weight: control.weight.font)
+			words.textAlignment = control.align.text
 		}
 		if let button = view as? UIButton {
 			var look: UIButton.Configuration =
