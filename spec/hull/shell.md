@@ -49,7 +49,8 @@ an icon alone making it round; a `panel` is a pane of glass with the corner `rad
 tints as text unless `tinted` is false, as a brand's mark keeps its colors, never a symbol of the
 system's, so an app draws the icons its pages draw. The
 controls stack in the order the page sends them, so a button stands on the panel it lies in, and
-one whose `appear` is `rise` rises from the screen's foot as it comes and sinks back as it goes.
+those whose `appear` is `rise` rise from the screen's foot as they come and sink back as they go,
+the ones coming or going together by one distance, so a panel and its buttons move as one piece.
 The shell keeps a view by its id rather than making it again, places it in the WebView's scroll
 view, so it scrolls with the page without the page following it, reads a button's `label` aloud
 where it has no title, and answers a tap with `press` and the id. **A navigation the shell commits

@@ -74,24 +74,28 @@ final class Controls {
 	private var icons: [String: UIImage] = [:]
 
 	/// The whole set as the page sends it, a view kept by its id rather than made again, stacked in
-	/// the order the page gives them.
+	/// the order the page gives them, those coming or going together moving as one.
 	func apply(_ controls: [Control]) {
 		let kept = Set(controls.map(\.id))
+		var leaving: [(control: Control, view: UIView)] = []
 		for (id, entry) in shown where !kept.contains(id) {
 			shown[id] = nil
-			leave(entry.view, as: entry.control)
+			leaving.append(entry)
 		}
+		leave(leaving)
+		var entering: [(control: Control, view: UIView)] = []
 		for control in controls {
 			let existing = shown[control.id]
 			let view = existing?.view ?? make(control)
 			if existing?.control != control { draw(view, as: control) }
 			if view.superview == nil {
 				host?.addSubview(view)
-				enter(view, as: control)
+				entering.append((control, view))
 			}
 			host?.bringSubviewToFront(view)
 			shown[control.id] = (control, view)
 		}
+		enter(entering)
 	}
 
 	/// Takes every control away at once, as a page the shell navigates from leaves its own behind.
@@ -151,29 +155,34 @@ final class Controls {
 		return drawn.withRenderingMode(tinted ? .alwaysTemplate : .alwaysOriginal)
 	}
 
-	/// How far below its place a rising control starts, out past the screen's foot.
-	private func depth(of view: UIView) -> CGFloat {
-		guard let host else { return view.frame.height }
-		let foot = host.bounds.maxY
-		return max(foot - view.frame.minY, view.frame.height)
+	/// How far a group rising together moves, from the screen's foot to its highest view's place,
+	/// the same for every view in it, so the group rises as one piece.
+	private func depth(of views: [UIView]) -> CGFloat {
+		let top = views.map(\.frame.minY).min() ?? 0
+		let tallest = views.map(\.frame.height).max() ?? 0
+		guard let host else { return tallest }
+		return max(host.bounds.maxY - top, tallest)
 	}
 
-	private func enter(_ view: UIView, as control: Control) {
-		guard control.appear == .rise else { return }
-		view.transform = CGAffineTransform(translationX: 0, y: depth(of: view))
-		UIView.animate(springDuration: 0.5, bounce: 0.15) { view.transform = .identity }
-	}
-
-	private func leave(_ view: UIView, as control: Control) {
-		guard control.appear == .rise else {
-			view.removeFromSuperview()
-			return
+	private func enter(_ entries: [(control: Control, view: UIView)]) {
+		let rising = entries.filter { $0.control.appear == .rise }.map(\.view)
+		guard !rising.isEmpty else { return }
+		let moved = CGAffineTransform(translationX: 0, y: depth(of: rising))
+		for view in rising { view.transform = moved }
+		UIView.animate(springDuration: 0.5, bounce: 0.15) {
+			for view in rising { view.transform = .identity }
 		}
-		let depth = depth(of: view)
+	}
+
+	private func leave(_ entries: [(control: Control, view: UIView)]) {
+		for entry in entries where entry.control.appear != .rise { entry.view.removeFromSuperview() }
+		let sinking = entries.filter { $0.control.appear == .rise }.map(\.view)
+		guard !sinking.isEmpty else { return }
+		let moved = CGAffineTransform(translationX: 0, y: depth(of: sinking))
 		UIView.animate(springDuration: 0.4, bounce: 0) {
-			view.transform = CGAffineTransform(translationX: 0, y: depth)
+			for view in sinking { view.transform = moved }
 		} completion: { _ in
-			view.removeFromSuperview()
+			for view in sinking { view.removeFromSuperview() }
 		}
 	}
 }
