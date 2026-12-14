@@ -41,13 +41,15 @@ final class Controls {
 		let label: String?
 		/// A PNG drawn by the page at three times its points, as a data URL, tinted as text is.
 		let icon: String?
+		/// Whether the icon takes the text's color, or keeps its own as a brand's mark does.
+		let tinted: Bool
 		let style: Style
 		/// A panel's corner, in points.
 		let radius: Double
 		let appear: Appear
 
 		enum CodingKeys: String, CodingKey {
-			case id, kind, frame, title, label, icon, style, radius, appear
+			case id, kind, frame, title, label, icon, tinted, style, radius, appear
 		}
 
 		init(from decoder: any Decoder) throws {
@@ -58,6 +60,7 @@ final class Controls {
 			title = try container.decodeIfPresent(String.self, forKey: .title)
 			label = try container.decodeIfPresent(String.self, forKey: .label)
 			icon = try container.decodeIfPresent(String.self, forKey: .icon)
+			tinted = try container.decodeIfPresent(Bool.self, forKey: .tinted) ?? true
 			style = try container.decodeIfPresent(Style.self, forKey: .style) ?? .glass
 			radius = try container.decodeIfPresent(Double.self, forKey: .radius) ?? 0
 			appear = try container.decodeIfPresent(Appear.self, forKey: .appear) ?? .instant
@@ -128,7 +131,7 @@ final class Controls {
 				text.uiKit.font = .systemFont(ofSize: 17, weight: .semibold)
 				look.attributedTitle = text
 			}
-			look.image = control.icon.flatMap(image)
+			look.image = control.icon.flatMap { image($0, tinted: control.tinted) }
 			look.imagePadding = 8
 			button.configuration = look
 			button.accessibilityLabel = control.title ?? control.label
@@ -136,15 +139,16 @@ final class Controls {
 	}
 
 	/// The page's drawing of an icon, read once and kept by its data URL.
-	private func image(_ url: String) -> UIImage? {
-		if let known = icons[url] { return known }
+	private func image(_ url: String, tinted: Bool) -> UIImage? {
+		if let known = icons[url] {
+			return known.withRenderingMode(tinted ? .alwaysTemplate : .alwaysOriginal)
+		}
 		guard let comma = url.firstIndex(of: ","),
 			let data = Data(base64Encoded: String(url[url.index(after: comma)...])),
 			let drawn = UIImage(data: data, scale: 3)
 		else { return nil }
-		let icon = drawn.withRenderingMode(.alwaysTemplate)
-		icons[url] = icon
-		return icon
+		icons[url] = drawn
+		return drawn.withRenderingMode(tinted ? .alwaysTemplate : .alwaysOriginal)
 	}
 
 	/// How far below its place a rising control starts, out past the screen's foot.

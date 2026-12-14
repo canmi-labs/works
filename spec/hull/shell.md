@@ -46,7 +46,8 @@ placeholder's rect plus the page's scroll. A `button` has a `title`, an `icon` o
 `style`, `prominent` for the system's tinted glass, `glass` for its plain or `clear` for its clear,
 an icon alone making it round; a `panel` is a pane of glass with the corner `radius` gives.
 **An icon is the page's own drawing**, a PNG data URL at three times its points that the shell
-tints as text, never a symbol of the system's, so an app draws the icons its pages draw. The
+tints as text unless `tinted` is false, as a brand's mark keeps its colors, never a symbol of the
+system's, so an app draws the icons its pages draw. The
 controls stack in the order the page sends them, so a button stands on the panel it lies in, and
 one whose `appear` is `rise` rises from the screen's foot as it comes and sinks back as it goes.
 The shell keeps a view by its id rather than making it again, places it in the WebView's scroll
