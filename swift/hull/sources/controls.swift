@@ -95,6 +95,9 @@ final class Controls {
 		let icon: String?
 		/// Whether the icon takes the text's color, or keeps its own as a brand's mark does.
 		let tinted: Bool
+		/// The width of the widest content among buttons stacked as one column, in points, by which
+		/// each lays its content from the same edge, so their icons stand in one line.
+		let column: Double?
 		/// How far the icon's drawing reaches past its box on each side, in points, laid out by its box
 		/// alone, as a mark's part standing out of it does.
 		let bleed: Double
@@ -116,7 +119,8 @@ final class Controls {
 		let appear: Appear
 
 		enum CodingKeys: String, CodingKey {
-			case id, kind, frame, title, label, icon, tinted, bleed, style, radius, size, weight, align,
+			case id, kind, frame, title, label, icon, tinted, bleed, column, style, radius, size, weight,
+				align,
 				color
 			case links, linkColor, inert, appear
 		}
@@ -131,6 +135,7 @@ final class Controls {
 			icon = try container.decodeIfPresent(String.self, forKey: .icon)
 			tinted = try container.decodeIfPresent(Bool.self, forKey: .tinted) ?? true
 			bleed = try container.decodeIfPresent(Double.self, forKey: .bleed) ?? 0
+			column = try container.decodeIfPresent(Double.self, forKey: .column)
 			style = try container.decodeIfPresent(Style.self, forKey: .style) ?? .glass
 			radius = try container.decodeIfPresent(Double.self, forKey: .radius) ?? 0
 			size = try container.decodeIfPresent(Double.self, forKey: .size) ?? 17
@@ -242,6 +247,14 @@ final class Controls {
 					UIEdgeInsets(top: edge, left: edge, bottom: edge, right: edge))
 			}
 			look.imagePadding = 8
+			if let column = control.column {
+				// From one edge for the whole column, the widest content still standing in the middle.
+				let edge = max((control.frame.width - column) / 2, 0)
+				look.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: edge, bottom: 0, trailing: 0)
+				button.contentHorizontalAlignment = .leading
+			} else {
+				button.contentHorizontalAlignment = .center
+			}
 			button.configuration = look
 			button.accessibilityLabel = control.title ?? control.label
 		}
