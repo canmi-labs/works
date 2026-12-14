@@ -1,3 +1,4 @@
+import AuthenticationServices
 import SafariServices
 import SwiftUI
 import UIKit
@@ -18,6 +19,8 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 	private var sent: Bridge.Insets?
 	/// Whether a page has been drawn, after which a failed load leaves it standing as Safari does.
 	private var shown = false
+	/// The sign-in standing in the system's sheet, if one is.
+	private var signing: ASWebAuthenticationSession?
 
 	public init(configuration: Configuration) {
 		let environment = ProcessInfo.processInfo.environment
@@ -62,6 +65,10 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 		controls.host = webView.scrollView
 		controls.send = { [weak bridge] id, link in bridge?.press(id, link: link) }
 		bridge.open = { [weak self] url in self?.show(url) }
+		bridge.authenticate = { [weak self] url, scheme in
+			guard let self else { throw CancellationError() }
+			return try await self.authenticate(at: url, scheme: scheme)
+		}
 		connection.changed = { [weak self] online in
 			if online { self?.recover() }
 		}
@@ -143,6 +150,27 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 		present(SFSafariViewController(url: url), animated: true)
 	}
 
+	/// A sign-in in the system's own sheet, sharing Safari's cookies so a provider signed in there
+	/// is passed at once, ending where it leads to `scheme`, the address it led to its answer.
+	private func authenticate(at url: URL, scheme: String) async throws -> URL {
+		try await withCheckedThrowingContinuation { continuation in
+			let session = ASWebAuthenticationSession(url: url, callback: .customScheme(scheme)) {
+				answer, error in
+				self.signing = nil
+				if let answer {
+					continuation.resume(returning: answer)
+				} else {
+					continuation.resume(throwing: error ?? CancellationError())
+				}
+			}
+			session.presentationContextProvider = self
+			session.prefersEphemeralWebBrowserSession = false
+			// Held while it stands, as the system lets a session nothing holds go.
+			signing = session
+			if !session.start() { continuation.resume(throwing: CancellationError()) }
+		}
+	}
+
 	private func load() {
 		webView.load(URLRequest(url: configuration.start))
 	}
@@ -218,5 +246,14 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 		webView.navigationDelegate = self
 		webView.uiDelegate = self
 		return webView
+	}
+}
+
+extension ShellController: ASWebAuthenticationPresentationContextProviding {
+	/// The window the sign-in's sheet rises over, the shell's own.
+	public nonisolated func presentationAnchor(for session: ASWebAuthenticationSession)
+		-> ASPresentationAnchor
+	{
+		MainActor.assumeIsolated { view.window ?? ASPresentationAnchor() }
 	}
 }

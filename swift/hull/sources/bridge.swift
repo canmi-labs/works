@@ -16,11 +16,12 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 		case chrome(Chrome.State)
 		case controls([Controls.Control])
 		case open(URL)
+		case authenticate(URL, scheme: String)
 		case haptic(String)
 		case outdated
 
 		enum CodingKeys: String, CodingKey {
-			case type, chrome, controls, url, style
+			case type, chrome, controls, url, scheme, style
 		}
 
 		init(from decoder: any Decoder) throws {
@@ -30,6 +31,10 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 			case "controls":
 				self = .controls(try container.decode([Controls.Control].self, forKey: .controls))
 			case "open": self = .open(try container.decode(URL.self, forKey: .url))
+			case "authenticate":
+				self = .authenticate(
+					try container.decode(URL.self, forKey: .url),
+					scheme: try container.decode(String.self, forKey: .scheme))
 			case "haptic": self = .haptic(try container.decode(String.self, forKey: .style))
 			case "outdated": self = .outdated
 			case let other:
@@ -45,6 +50,8 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 	weak var webView: WKWebView?
 	/// Shows a page the page asked for over it, the shell's own sheet.
 	var open: (URL) -> Void = { _ in }
+	/// Signs in through the system's sheet at a URL, answering with the address it came back to.
+	var authenticate: (URL, String) async throws -> URL = { _, _ in throw CancellationError() }
 
 	init(chrome: Chrome, controls: Controls, configuration: Configuration) {
 		self.chrome = chrome
@@ -73,6 +80,13 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 				controls.apply(set)
 			case .open(let url):
 				open(url)
+			case .authenticate(let url, let scheme):
+				// The answer is the address the sign-in came back to, the page reading what it carries.
+				do {
+					return (try await authenticate(url, scheme).absoluteString, nil)
+				} catch {
+					return (nil, "canceled")
+				}
 			case .haptic(let style):
 				haptic(style)
 			case .outdated:
