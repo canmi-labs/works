@@ -84,5 +84,14 @@ bundle, which the shell serves at `hull://app/` and opens there, every address n
 answered by its `index.html`, as a single-page app's host falls back; its calls to a server are the
 page's own to address, as its origin is the shell's scheme.
 
+**The page has the screen's safe area from its first paint**: the shell loads the first page once
+its view stands in its window and sets `--hull-safe-top`, `--hull-safe-right`, `--hull-safe-bottom`
+and `--hull-safe-left` on the page's root before the page's own scripts run, again as the safe area
+changes, as WebKit gives `env(safe-area-inset-*)` only after a first paint, so a page built into
+the app would otherwise move once it shows; a page reads `var(--hull-safe-top,
+env(safe-area-inset-top))`, a browser's own inset where there is no shell. **The page sends its
+first controls only after it has painted**, two frames on, so no native button stands on the
+screen before the page it lies on.
+
 **`HULL_URL` in the environment replaces the start page**, its host kept as well, so a development
 build opens a dev server on `localhost`; the simulator passes it as `SIMCTL_CHILD_HULL_URL`.

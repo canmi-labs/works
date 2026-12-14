@@ -19,6 +19,8 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 	private var sent: Bridge.Insets?
 	/// Whether a page has been drawn, after which a failed load leaves it standing as Safari does.
 	private var shown = false
+	/// Whether the first page has been asked for, once the view first stands in its window.
+	private var began = false
 	/// The sign-in standing in the system's sheet, if one is.
 	private var signing: ASWebAuthenticationSession?
 
@@ -72,7 +74,44 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 		connection.changed = { [weak self] online in
 			if online { self?.recover() }
 		}
+	}
+
+	/// Loads once the view stands in its window, so the page's first paint already has its safe
+	/// area, as pages built into the app paint before a window would give it.
+	public override func viewIsAppearing(_ animated: Bool) {
+		super.viewIsAppearing(animated)
+		guard !began else { return }
+		began = true
+		keepSafeArea()
 		load()
+	}
+
+	public override func viewSafeAreaInsetsDidChange() {
+		super.viewSafeAreaInsetsDidChange()
+		guard began else { return }
+		keepSafeArea()
+		webView.evaluateJavaScript(Self.safeArea(view.safeAreaInsets))
+	}
+
+	/// The screen's safe area as `--hull-safe-top` and its sides on the page's root, set before the
+	/// page's own scripts, as WebKit gives `env(safe-area-inset-*)` only after a first paint.
+	private static func safeArea(_ insets: UIEdgeInsets) -> String {
+		let sides = [
+			"top": insets.top, "right": insets.right, "bottom": insets.bottom, "left": insets.left,
+		]
+		return sides.map { side, length in
+			"document.documentElement.style.setProperty('--hull-safe-\(side)', '\(length)px');"
+		}.joined()
+	}
+
+	/// Sets the safe area on every page as it begins, the one this shell's own script holds.
+	private func keepSafeArea() {
+		let contents = webView.configuration.userContentController
+		contents.removeAllUserScripts()
+		contents.addUserScript(
+			WKUserScript(
+				source: Self.safeArea(view.safeAreaInsets), injectionTime: .atDocumentStart,
+				forMainFrameOnly: true))
 	}
 
 	public override func viewDidLayoutSubviews() {
