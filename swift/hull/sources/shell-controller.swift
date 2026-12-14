@@ -142,8 +142,8 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 		let interrupted = error.domain == "WebKitErrorDomain" && error.code == 102
 		guard !cancelled, !interrupted, !shown, fallback == nil else { return }
 		let host = UIHostingController(
-			rootView: FallbackView(host: configuration.start.host() ?? "the app") { [weak self] in
-				self?.load()
+			rootView: FallbackView(host: configuration.start.host() ?? "the app", detail: detail(error)) {
+				[weak self] in self?.load()
 			})
 		addChild(host)
 		host.view.frame = view.bounds
@@ -151,6 +151,17 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 		view.insertSubview(host.view, aboveSubview: webView)
 		host.didMove(toParent: self)
 		fallback = host
+	}
+
+	/// A failed load's domain, code and words, for a development build to show and print.
+	private func detail(_ error: NSError) -> String? {
+		#if DEBUG
+			let said = "\(error.domain) \(error.code): \(error.localizedDescription)"
+			print("hull: the page could not load, \(said)")
+			return said
+		#else
+			return nil
+		#endif
 	}
 
 	private func float(_ host: UIHostingController<some View>) {

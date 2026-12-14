@@ -30,6 +30,8 @@ struct StatusView: View {
 /// What stands in for the page when it could not be loaded at all.
 struct FallbackView: View {
 	let host: String
+	/// What failed, as WebKit said it, shown in a development build alone.
+	let detail: String?
 	let retry: () -> Void
 
 	var body: some View {
@@ -43,6 +45,12 @@ struct FallbackView: View {
 				.font(.system(size: 15))
 				.foregroundStyle(.secondary)
 				.multilineTextAlignment(.center)
+			if let detail {
+				Text(detail)
+					.font(.system(size: 12, design: .monospaced))
+					.foregroundStyle(.tertiary)
+					.multilineTextAlignment(.center)
+			}
 			Button("Try again", action: retry)
 				.buttonStyle(.glass)
 				.padding(.top, 8)
