@@ -43,7 +43,8 @@ final class Controls {
 		case clear
 	}
 
-	/// A color for each appearance, as `#rrggbb`, which the system picks between as it changes.
+	/// A color for each appearance, as `#rrggbb` or `#rrggbbaa`, which the system picks between as it
+	/// changes, a glass tinted through its alpha keeping the glass.
 	struct Colors: Decodable, Equatable {
 		let light: String
 		let dark: String
@@ -55,10 +56,13 @@ final class Controls {
 		}
 
 		private static func parsed(_ hex: String) -> UIColor {
-			let value = UInt32(hex.dropFirst(), radix: 16) ?? 0
+			let digits = hex.dropFirst()
+			let value = UInt32(digits, radix: 16) ?? 0
+			let rgb = digits.count == 8 ? value >> 8 : value
+			let alpha = digits.count == 8 ? CGFloat(value & 0xFF) / 255 : 1
 			return UIColor(
-				red: CGFloat((value >> 16) & 0xFF) / 255, green: CGFloat((value >> 8) & 0xFF) / 255,
-				blue: CGFloat(value & 0xFF) / 255, alpha: 1)
+				red: CGFloat((rgb >> 16) & 0xFF) / 255, green: CGFloat((rgb >> 8) & 0xFF) / 255,
+				blue: CGFloat(rgb & 0xFF) / 255, alpha: alpha)
 		}
 	}
 
