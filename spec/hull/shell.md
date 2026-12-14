@@ -61,7 +61,9 @@ screen's foot as they come and sink back as they go, the ones coming or going to
 distance, so a panel and its buttons move as one piece. The shell keeps a view by its id rather than
 making it again, places it in the WebView's scroll view, so it scrolls with the page without the
 page following it, reads a button's `label` aloud where it has no title, and answers a tap with
-`press` and the id. **A navigation the shell commits takes every control away**, the new page
+`press` and the id; **a tap on a `text`'s link adds the link's words as `link`**, the link dimmed
+while the finger stays on it as the system's own is, a touch landing 8 points past its words still
+on it. **A navigation the shell commits takes every control away**, the new page
 sending its own; a route the page changes itself keeps them.
 
 **A page the page asks to `open` is shown over it in Safari's own sheet**, the app's own hosts

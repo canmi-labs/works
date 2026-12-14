@@ -91,9 +91,12 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 		}
 	}
 
-	/// A control the person pressed, by the id the page gave it.
-	func press(_ id: String) {
-		send(["type": "press", "id": id])
+	/// A control the person pressed, by the id the page gave it, and the link's words where the
+	/// press fell on a link of its words.
+	func press(_ id: String, link: String?) {
+		var event: [String: Any] = ["type": "press", "id": id]
+		if let link { event["link"] = link }
+		send(event)
 	}
 
 	func emit(_ insets: Insets) {

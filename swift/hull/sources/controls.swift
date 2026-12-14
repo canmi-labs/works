@@ -168,7 +168,8 @@ final class Controls {
 
 	/// The view the controls are placed in, the WebView's scroll view, so they scroll with the page.
 	weak var host: UIView?
-	var send: (String) -> Void = { _ in }
+	/// A press told by the control's id, and by the link's words where it fell on a link of words.
+	var send: (String, String?) -> Void = { _, _ in }
 	private var shown: [String: (control: Control, view: UIView)] = [:]
 	private var icons: [String: UIImage] = [:]
 
@@ -207,14 +208,16 @@ final class Controls {
 		switch control.kind {
 		case .button:
 			let id = control.id
-			return UIButton(primaryAction: UIAction { [weak self] _ in self?.send(id) })
+			return UIButton(primaryAction: UIAction { [weak self] _ in self?.send(id, nil) })
 		case .panel:
 			let panel = UIVisualEffectView(effect: UIGlassEffect())
 			panel.clipsToBounds = true
 			panel.layer.cornerCurve = .continuous
 			return panel
 		case .text:
-			let words = UILabel()
+			let id = control.id
+			let words = Words()
+			words.press = { [weak self] link in self?.send(id, link) }
 			words.numberOfLines = 0
 			words.adjustsFontForContentSizeCategory = false
 			return words
@@ -229,13 +232,17 @@ final class Controls {
 			effect.tintColor = control.tint?.color
 			panel.effect = effect
 		}
-		if let words = view as? UILabel {
+		if let words = view as? Words {
 			let text = control.title ?? ""
+			// The alignment rides in the words, so a press finds them where the label draws them.
+			let line = NSMutableParagraphStyle()
+			line.alignment = control.align.text
 			let drawn = NSMutableAttributedString(
 				string: text,
 				attributes: [
 					.font: UIFont.systemFont(ofSize: control.size, weight: control.weight.font),
 					.foregroundColor: control.color?.color ?? .label,
+					.paragraphStyle: line,
 				])
 			for link in control.links {
 				let found = (text as NSString).range(of: link)
@@ -244,8 +251,7 @@ final class Controls {
 						.foregroundColor, value: control.linkColor?.color ?? .link, range: found)
 				}
 			}
-			words.attributedText = drawn
-			words.textAlignment = control.align.text
+			words.show(drawn, links: control.links)
 		}
 		view.isUserInteractionEnabled = !control.inert
 		if let button = view as? UIButton {

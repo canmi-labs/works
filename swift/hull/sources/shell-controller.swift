@@ -60,7 +60,7 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 		bridge.webView = webView
 		chrome.send = { [weak bridge] event in bridge?.emit(event) }
 		controls.host = webView.scrollView
-		controls.send = { [weak bridge] id in bridge?.press(id) }
+		controls.send = { [weak bridge] id, link in bridge?.press(id, link: link) }
 		bridge.open = { [weak self] url in self?.show(url) }
 		connection.changed = { [weak self] online in
 			if online { self?.recover() }
