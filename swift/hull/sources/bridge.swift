@@ -15,11 +15,12 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 	private enum Message: Decodable {
 		case chrome(Chrome.State)
 		case controls([Controls.Control])
+		case open(URL)
 		case haptic(String)
 		case outdated
 
 		enum CodingKeys: String, CodingKey {
-			case type, chrome, controls, style
+			case type, chrome, controls, url, style
 		}
 
 		init(from decoder: any Decoder) throws {
@@ -28,6 +29,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 			case "chrome": self = .chrome(try container.decode(Chrome.State.self, forKey: .chrome))
 			case "controls":
 				self = .controls(try container.decode([Controls.Control].self, forKey: .controls))
+			case "open": self = .open(try container.decode(URL.self, forKey: .url))
 			case "haptic": self = .haptic(try container.decode(String.self, forKey: .style))
 			case "outdated": self = .outdated
 			case let other:
@@ -41,6 +43,8 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 	private let controls: Controls
 	private let configuration: Configuration
 	weak var webView: WKWebView?
+	/// Shows a page the page asked for over it, the shell's own sheet.
+	var open: (URL) -> Void = { _ in }
 
 	init(chrome: Chrome, controls: Controls, configuration: Configuration) {
 		self.chrome = chrome
@@ -67,6 +71,8 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 				withAnimation(.bouncy) { chrome.apply(state) }
 			case .controls(let set):
 				controls.apply(set)
+			case .open(let url):
+				open(url)
 			case .haptic(let style):
 				haptic(style)
 			case .outdated:

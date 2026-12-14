@@ -1,3 +1,4 @@
+import SafariServices
 import SwiftUI
 import UIKit
 import WebKit
@@ -60,6 +61,7 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 		chrome.send = { [weak bridge] event in bridge?.emit(event) }
 		controls.host = webView.scrollView
 		controls.send = { [weak bridge] id in bridge?.press(id) }
+		bridge.open = { [weak self] url in self?.show(url) }
 		connection.changed = { [weak self] online in
 			if online { self?.recover() }
 		}
@@ -130,6 +132,15 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 		shown = false
 		controls.clear()
 		if webView.url == nil { load() } else { webView.reload() }
+	}
+
+	/// A web page over the app in Safari's own sheet, and any other scheme in the app it names.
+	private func show(_ url: URL) {
+		guard ["http", "https"].contains(url.scheme) else {
+			UIApplication.shared.open(url)
+			return
+		}
+		present(SFSafariViewController(url: url), animated: true)
 	}
 
 	private func load() {

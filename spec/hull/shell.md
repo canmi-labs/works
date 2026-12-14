@@ -30,13 +30,13 @@ is kept, and in the browser where it is not. A swipe from the edge goes back, as
 ## The bridge listens to the app's own pages alone
 
 The page posts to `window.webkit.messageHandlers.hull` a JSON string tagged by `type`, `chrome` with
-the whole chrome, `controls`, `haptic` with a style or `outdated`, which the page sends once a call meets a
-server whose contract it was built before and the shell says in the top pill for as long as the app
-runs, under `Offline` where both hold, and the shell answers through `window.hull.receive`, with
-`tab`, `action`, `press` and `insets`. **A message is taken only from the main frame of a host the
-configuration keeps**, so a page a redirect wandered to drives nothing. The chrome the page sends
-replaces what was there, and `insets` says how much of the page the chrome covers, so its content
-pads clear of the glass.
+the whole chrome, `controls`, `open` with a `url`, `haptic` with a style or `outdated`, which the
+page sends once a call meets a server whose contract it was built before and the shell says in the
+top pill for as long as the app runs, under `Offline` where both hold, and the shell answers
+through `window.hull.receive`, with `tab`, `action`, `press` and `insets`. **A message is taken
+only from the main frame of a host the configuration keeps**, so a page a redirect wandered to
+drives nothing. The chrome the page sends replaces what was there, and `insets` says how much of
+the page the chrome covers, so its content pads clear of the glass.
 
 ## A native control stands where the page laid out its place
 
@@ -47,6 +47,10 @@ plus the page's scroll. The shell keeps a button by its id rather than making it
 in the WebView's scroll view, so it scrolls with the page without the page following it, and
 answers a tap with `press` and the id. **A navigation the shell commits takes every control
 away**, the new page sending its own; a route the page changes itself keeps them.
+
+**A page the page asks to `open` is shown over it in Safari's own sheet**, the app's own hosts
+as well as any other, so the page stays where it was beneath it; a scheme but the web's opens in
+the app it names.
 
 **A server tells the shell from a browser by its user agent**, which ends with
 `Configuration.agent`, so the first paint can already leave out what the native chrome replaces.
