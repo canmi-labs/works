@@ -37,6 +37,25 @@ final class Controls {
 		}
 	}
 
+	/// A color for each appearance, as `#rrggbb`, which the system picks between as it changes.
+	struct Colors: Decodable, Equatable {
+		let light: String
+		let dark: String
+
+		var color: UIColor {
+			let light = Self.parsed(light)
+			let dark = Self.parsed(dark)
+			return UIColor { $0.userInterfaceStyle == .dark ? dark : light }
+		}
+
+		private static func parsed(_ hex: String) -> UIColor {
+			let value = UInt32(hex.dropFirst(), radix: 16) ?? 0
+			return UIColor(
+				red: CGFloat((value >> 16) & 0xFF) / 255, green: CGFloat((value >> 8) & 0xFF) / 255,
+				blue: CGFloat(value & 0xFF) / 255, alpha: 1)
+		}
+	}
+
 	/// Where words stand along their line.
 	enum Align: String, Decodable {
 		case leading
@@ -83,10 +102,19 @@ final class Controls {
 		let size: Double
 		let weight: Weight
 		let align: Align
+		/// Words' color for each appearance, the page's own token, the text's where none is given.
+		let color: Colors?
+		/// The stretches of words drawn as links are, in `linkColor`, the system's link color where
+		/// none is given.
+		let links: [String]
+		let linkColor: Colors?
+		/// Shown as it is but taking no touch, as a control not yet wired to anything.
+		let inert: Bool
 		let appear: Appear
 
 		enum CodingKeys: String, CodingKey {
-			case id, kind, frame, title, label, icon, tinted, style, radius, size, weight, align, appear
+			case id, kind, frame, title, label, icon, tinted, style, radius, size, weight, align, color
+			case links, linkColor, inert, appear
 		}
 
 		init(from decoder: any Decoder) throws {
@@ -103,6 +131,10 @@ final class Controls {
 			size = try container.decodeIfPresent(Double.self, forKey: .size) ?? 17
 			weight = try container.decodeIfPresent(Weight.self, forKey: .weight) ?? .regular
 			align = try container.decodeIfPresent(Align.self, forKey: .align) ?? .leading
+			color = try container.decodeIfPresent(Colors.self, forKey: .color)
+			links = try container.decodeIfPresent([String].self, forKey: .links) ?? []
+			linkColor = try container.decodeIfPresent(Colors.self, forKey: .linkColor)
+			inert = try container.decodeIfPresent(Bool.self, forKey: .inert) ?? false
 			appear = try container.decodeIfPresent(Appear.self, forKey: .appear) ?? .instant
 		}
 	}
@@ -156,7 +188,7 @@ final class Controls {
 			return panel
 		case .text:
 			let words = UILabel()
-			words.textColor = .label
+			words.numberOfLines = 0
 			words.adjustsFontForContentSizeCategory = false
 			return words
 		}
@@ -168,10 +200,24 @@ final class Controls {
 			panel.layer.cornerRadius = control.radius
 		}
 		if let words = view as? UILabel {
-			words.text = control.title
-			words.font = .systemFont(ofSize: control.size, weight: control.weight.font)
+			let text = control.title ?? ""
+			let drawn = NSMutableAttributedString(
+				string: text,
+				attributes: [
+					.font: UIFont.systemFont(ofSize: control.size, weight: control.weight.font),
+					.foregroundColor: control.color?.color ?? .label,
+				])
+			for link in control.links {
+				let found = (text as NSString).range(of: link)
+				if found.location != NSNotFound {
+					drawn.addAttribute(
+						.foregroundColor, value: control.linkColor?.color ?? .link, range: found)
+				}
+			}
+			words.attributedText = drawn
 			words.textAlignment = control.align.text
 		}
+		view.isUserInteractionEnabled = !control.inert
 		if let button = view as? UIButton {
 			var look: UIButton.Configuration =
 				switch control.style {

@@ -46,7 +46,10 @@ placeholder's rect plus the page's scroll. A `button` has a `title`, an `icon` o
 `style`, `prominent` for the system's tinted glass, `glass` for its plain or `clear` for its clear,
 an icon alone making it round; a `panel` is a pane of glass with the corner `radius` gives;
 a `text` is the `title`'s words in the system's font at its `size`, `weight` and `align`, in the
-text's color, so words stand on glass where the page's own would lie beneath it.
+`color` it is given for each appearance, the page's own token, the stretches `links` names in its
+`linkColor`, each the system's text or link color where none is given, so words stand on glass
+where the page's own would lie beneath it. **An `inert` control is shown as it is
+and takes no touch**, a place held for what is not wired yet.
 **An icon is the page's own drawing**, a PNG data URL at three times its points that the shell
 tints as text unless `tinted` is false, as a brand's mark keeps its colors, never a symbol of the
 system's, so an app draws the icons its pages draw. The
