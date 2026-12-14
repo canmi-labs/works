@@ -95,6 +95,9 @@ final class Controls {
 		let icon: String?
 		/// Whether the icon takes the text's color, or keeps its own as a brand's mark does.
 		let tinted: Bool
+		/// How far the icon's drawing reaches past its box on each side, in points, laid out by its box
+		/// alone, as a mark's part standing out of it does.
+		let bleed: Double
 		let style: Style
 		/// A panel's corner, in points.
 		let radius: Double
@@ -113,7 +116,8 @@ final class Controls {
 		let appear: Appear
 
 		enum CodingKeys: String, CodingKey {
-			case id, kind, frame, title, label, icon, tinted, style, radius, size, weight, align, color
+			case id, kind, frame, title, label, icon, tinted, bleed, style, radius, size, weight, align,
+				color
 			case links, linkColor, inert, appear
 		}
 
@@ -126,6 +130,7 @@ final class Controls {
 			label = try container.decodeIfPresent(String.self, forKey: .label)
 			icon = try container.decodeIfPresent(String.self, forKey: .icon)
 			tinted = try container.decodeIfPresent(Bool.self, forKey: .tinted) ?? true
+			bleed = try container.decodeIfPresent(Double.self, forKey: .bleed) ?? 0
 			style = try container.decodeIfPresent(Style.self, forKey: .style) ?? .glass
 			radius = try container.decodeIfPresent(Double.self, forKey: .radius) ?? 0
 			size = try container.decodeIfPresent(Double.self, forKey: .size) ?? 17
@@ -231,7 +236,11 @@ final class Controls {
 				text.uiKit.font = .systemFont(ofSize: 17, weight: .semibold)
 				look.attributedTitle = text
 			}
-			look.image = control.icon.flatMap { image($0, tinted: control.tinted) }
+			look.image = control.icon.flatMap { image($0, tinted: control.tinted) }.map {
+				let edge = CGFloat(control.bleed)
+				return $0.withAlignmentRectInsets(
+					UIEdgeInsets(top: edge, left: edge, bottom: edge, right: edge))
+			}
 			look.imagePadding = 8
 			button.configuration = look
 			button.accessibilityLabel = control.title ?? control.label
