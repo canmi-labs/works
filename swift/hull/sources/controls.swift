@@ -9,62 +9,167 @@ final class Controls {
 		let y: Double
 		let width: Double
 		let height: Double
+
+		var rect: CGRect { CGRect(x: x, y: y, width: width, height: height) }
 	}
 
-	/// How a button looks, the system's tinted glass or its plain glass.
+	/// What a control is, a button the person presses or a pane of glass behind others.
+	enum Kind: String, Decodable {
+		case button
+		case panel
+	}
+
+	/// How a button's glass looks, the system's tinted, its plain or its clear.
 	enum Style: String, Decodable {
 		case prominent
 		case glass
+		case clear
+	}
+
+	/// How a control comes and goes, at once or rising from the screen's foot and sinking back.
+	enum Appear: String, Decodable {
+		case instant
+		case rise
 	}
 
 	struct Control: Decodable, Equatable {
 		let id: String
-		let title: String
-		let style: Style
+		let kind: Kind
 		let frame: Frame
+		let title: String?
+		/// What a control with no title is called, read aloud in its place.
+		let label: String?
+		/// A PNG drawn by the page at three times its points, as a data URL, tinted as text is.
+		let icon: String?
+		let style: Style
+		/// A panel's corner, in points.
+		let radius: Double
+		let appear: Appear
+
+		enum CodingKeys: String, CodingKey {
+			case id, kind, frame, title, label, icon, style, radius, appear
+		}
+
+		init(from decoder: any Decoder) throws {
+			let container = try decoder.container(keyedBy: CodingKeys.self)
+			id = try container.decode(String.self, forKey: .id)
+			kind = try container.decodeIfPresent(Kind.self, forKey: .kind) ?? .button
+			frame = try container.decode(Frame.self, forKey: .frame)
+			title = try container.decodeIfPresent(String.self, forKey: .title)
+			label = try container.decodeIfPresent(String.self, forKey: .label)
+			icon = try container.decodeIfPresent(String.self, forKey: .icon)
+			style = try container.decodeIfPresent(Style.self, forKey: .style) ?? .glass
+			radius = try container.decodeIfPresent(Double.self, forKey: .radius) ?? 0
+			appear = try container.decodeIfPresent(Appear.self, forKey: .appear) ?? .instant
+		}
 	}
 
 	/// The view the controls are placed in, the WebView's scroll view, so they scroll with the page.
 	weak var host: UIView?
 	var send: (String) -> Void = { _ in }
-	private var shown: [String: (control: Control, button: UIButton)] = [:]
+	private var shown: [String: (control: Control, view: UIView)] = [:]
+	private var icons: [String: UIImage] = [:]
 
-	/// The whole set as the page sends it, a button kept by its id rather than made again.
+	/// The whole set as the page sends it, a view kept by its id rather than made again, stacked in
+	/// the order the page gives them.
 	func apply(_ controls: [Control]) {
 		let kept = Set(controls.map(\.id))
 		for (id, entry) in shown where !kept.contains(id) {
-			entry.button.removeFromSuperview()
 			shown[id] = nil
+			leave(entry.view, as: entry.control)
 		}
 		for control in controls {
-			let button = shown[control.id]?.button ?? make(control.id)
-			if shown[control.id]?.control != control { draw(button, as: control) }
-			if button.superview == nil { host?.addSubview(button) }
-			shown[control.id] = (control, button)
+			let existing = shown[control.id]
+			let view = existing?.view ?? make(control)
+			if existing?.control != control { draw(view, as: control) }
+			if view.superview == nil {
+				host?.addSubview(view)
+				enter(view, as: control)
+			}
+			host?.bringSubviewToFront(view)
+			shown[control.id] = (control, view)
 		}
 	}
 
-	/// Takes every control away, as a page the shell navigates from leaves its own behind.
+	/// Takes every control away at once, as a page the shell navigates from leaves its own behind.
 	func clear() {
-		apply([])
+		for entry in shown.values { entry.view.removeFromSuperview() }
+		shown = [:]
 	}
 
-	private func make(_ id: String) -> UIButton {
-		UIButton(primaryAction: UIAction { [weak self] _ in self?.send(id) })
+	private func make(_ control: Control) -> UIView {
+		switch control.kind {
+		case .button:
+			let id = control.id
+			return UIButton(primaryAction: UIAction { [weak self] _ in self?.send(id) })
+		case .panel:
+			let panel = UIVisualEffectView(effect: UIGlassEffect())
+			panel.clipsToBounds = true
+			panel.layer.cornerCurve = .continuous
+			return panel
+		}
 	}
 
-	private func draw(_ button: UIButton, as control: Control) {
-		var look: UIButton.Configuration =
-			switch control.style {
-			case .prominent: .prominentGlass()
-			case .glass: .glass()
+	private func draw(_ view: UIView, as control: Control) {
+		view.frame = control.frame.rect
+		if let panel = view as? UIVisualEffectView {
+			panel.layer.cornerRadius = control.radius
+		}
+		if let button = view as? UIButton {
+			var look: UIButton.Configuration =
+				switch control.style {
+				case .prominent: .prominentGlass()
+				case .glass: .glass()
+				case .clear: .clearGlass()
+				}
+			look.cornerStyle = .capsule
+			if let title = control.title {
+				var text = AttributedString(title)
+				text.uiKit.font = .systemFont(ofSize: 17, weight: .semibold)
+				look.attributedTitle = text
 			}
-		look.cornerStyle = .capsule
-		var title = AttributedString(control.title)
-		title.uiKit.font = .systemFont(ofSize: 17, weight: .semibold)
-		look.attributedTitle = title
-		button.configuration = look
-		let frame = control.frame
-		button.frame = CGRect(x: frame.x, y: frame.y, width: frame.width, height: frame.height)
+			look.image = control.icon.flatMap(image)
+			look.imagePadding = 8
+			button.configuration = look
+			button.accessibilityLabel = control.title ?? control.label
+		}
+	}
+
+	/// The page's drawing of an icon, read once and kept by its data URL.
+	private func image(_ url: String) -> UIImage? {
+		if let known = icons[url] { return known }
+		guard let comma = url.firstIndex(of: ","),
+			let data = Data(base64Encoded: String(url[url.index(after: comma)...])),
+			let drawn = UIImage(data: data, scale: 3)
+		else { return nil }
+		let icon = drawn.withRenderingMode(.alwaysTemplate)
+		icons[url] = icon
+		return icon
+	}
+
+	/// How far below its place a rising control starts, out past the screen's foot.
+	private func depth(of view: UIView) -> CGFloat {
+		guard let host else { return view.frame.height }
+		let foot = host.bounds.maxY
+		return max(foot - view.frame.minY, view.frame.height)
+	}
+
+	private func enter(_ view: UIView, as control: Control) {
+		guard control.appear == .rise else { return }
+		view.transform = CGAffineTransform(translationX: 0, y: depth(of: view))
+		UIView.animate(springDuration: 0.5, bounce: 0.15) { view.transform = .identity }
+	}
+
+	private func leave(_ view: UIView, as control: Control) {
+		guard control.appear == .rise else {
+			view.removeFromSuperview()
+			return
+		}
+		let depth = depth(of: view)
+		UIView.animate(springDuration: 0.4, bounce: 0) {
+			view.transform = CGAffineTransform(translationX: 0, y: depth)
+		} completion: { _ in
+			view.removeFromSuperview()
+		}
 	}
 }

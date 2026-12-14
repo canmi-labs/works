@@ -41,12 +41,19 @@ the page the chrome covers, so its content pads clear of the glass.
 ## A native control stands where the page laid out its place
 
 **The page lays a native control out and the shell draws it**: it posts `controls`, the whole set
-as it stands, each with an `id`, a `title`, a `style`, `prominent` for the system's tinted glass or
-`glass` for its plain glass, and a `frame` in the page's own coordinates, the placeholder's rect
-plus the page's scroll. The shell keeps a button by its id rather than making it again, places it
-in the WebView's scroll view, so it scrolls with the page without the page following it, and
-answers a tap with `press` and the id. **A navigation the shell commits takes every control
-away**, the new page sending its own; a route the page changes itself keeps them.
+as it stands, each with an `id`, a `kind` and a `frame` in the page's own coordinates, the
+placeholder's rect plus the page's scroll. A `button` has a `title`, an `icon` or both, and a
+`style`, `prominent` for the system's tinted glass, `glass` for its plain or `clear` for its clear,
+an icon alone making it round; a `panel` is a pane of glass with the corner `radius` gives.
+**An icon is the page's own drawing**, a PNG data URL at three times its points that the shell
+tints as text, never a symbol of the system's, so an app draws the icons its pages draw. The
+controls stack in the order the page sends them, so a button stands on the panel it lies in, and
+one whose `appear` is `rise` rises from the screen's foot as it comes and sinks back as it goes.
+The shell keeps a view by its id rather than making it again, places it in the WebView's scroll
+view, so it scrolls with the page without the page following it, reads a button's `label` aloud
+where it has no title, and answers a tap with `press` and the id. **A navigation the shell commits
+takes every control away**, the new page sending its own; a route the page changes itself keeps
+them.
 
 **A page the page asks to `open` is shown over it in Safari's own sheet**, the app's own hosts
 as well as any other, so the page stays where it was beneath it; a scheme but the web's opens in
