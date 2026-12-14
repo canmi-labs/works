@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 const env = vi.hoisted(() => ({ DEV: true }));
 vi.mock('esm-env', () => env);
 const { refuse, route } = await import('./server.ts');
+const { addressOf } = await import('./contract.ts');
 type Called = import('./server.ts').Called;
 type Readers<T extends Record<string, import('./contract.ts').Contract>> =
 	import('./server.ts').Readers<T, Asked>;
@@ -110,5 +111,39 @@ describe('route', () => {
 		const nobody = await send(appFor('ada'), 'profile.rename', { new_name: 'nobody' });
 		expect(nobody.status).toBe(404);
 		expect((await nobody.json()).code).toBe('no_such_name');
+	});
+});
+
+describe('an older page asking a newer server', () => {
+	/** A server built with `answer` as label.check's answer, at built addresses. */
+	function serverAnswering(answer: v.GenericSchema) {
+		const facets = { 'label.check': { ...FACETS['label.check'], answer } };
+		const readers: Readers<typeof facets> = {
+			'label.check': async () => ({ taken: true, suggestion: 'taken-2' }),
+		};
+		const app = new Hono();
+		route(app, {
+			facets,
+			commands: {},
+			envelope: answers,
+			contextOf: (_c, called): Asked => ({ person: undefined, called }),
+			signedIn: () => false,
+			readers: { facets: readers, commands: {} },
+		});
+		return app;
+	}
+
+	it('is answered where the contract only grew, and refused no_such_route where it broke', async () => {
+		env.DEV = false;
+		const older = addressOf('label.check', FACETS['label.check']);
+		const grown = serverAnswering(
+			v.object({ taken: v.boolean(), suggestion: v.optional(v.string()) }),
+		);
+		expect((await ask(grown, `${older}?typed_name=taken`)).status).toBe(200);
+		const broken = serverAnswering(v.object({ taken: v.string() }));
+		const refused = await ask(broken, `${older}?typed_name=taken`);
+		expect(refused.status).toBe(404);
+		expect(await refused.json()).toMatchObject({ code: 'no_such_route' });
+		env.DEV = true;
 	});
 });

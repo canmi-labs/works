@@ -30,6 +30,8 @@ final class Chrome {
 	private(set) var tabs: [Tab] = []
 	private(set) var selected: String?
 	private(set) var action: Action?
+	/// Whether the page met a server whose contract it was built before, for as long as it runs.
+	private(set) var outdated = false
 
 	@ObservationIgnored var send: (Event) -> Void = { _ in }
 
@@ -43,6 +45,10 @@ final class Chrome {
 		guard id != selected else { return }
 		selected = id
 		send(.tab(id))
+	}
+
+	func outdate() {
+		outdated = true
 	}
 
 	func perform(_ id: String) {

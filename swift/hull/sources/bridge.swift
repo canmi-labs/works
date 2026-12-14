@@ -15,6 +15,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 	private enum Message: Decodable {
 		case chrome(Chrome.State)
 		case haptic(String)
+		case outdated
 
 		enum CodingKeys: String, CodingKey {
 			case type, chrome, style
@@ -25,6 +26,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 			switch try container.decode(String.self, forKey: .type) {
 			case "chrome": self = .chrome(try container.decode(Chrome.State.self, forKey: .chrome))
 			case "haptic": self = .haptic(try container.decode(String.self, forKey: .style))
+			case "outdated": self = .outdated
 			case let other:
 				throw DecodingError.dataCorruptedError(
 					forKey: .type, in: container, debugDescription: "unknown message type \(other)")
@@ -60,6 +62,8 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 				withAnimation(.bouncy) { chrome.apply(state) }
 			case .haptic(let style):
 				haptic(style)
+			case .outdated:
+				withAnimation(.bouncy) { chrome.outdate() }
 			}
 			return (nil, nil)
 		} catch {

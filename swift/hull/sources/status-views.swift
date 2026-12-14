@@ -1,21 +1,29 @@
 import SwiftUI
 
-/// The glass pill at the top that says the device is offline, and nothing while it is online.
-struct OfflineView: View {
+/// The glass pill at the top, saying the device is offline or the app is older than the server.
+struct StatusView: View {
 	let connection: Connection
+	let chrome: Chrome
 
 	var body: some View {
 		ZStack {
 			if !connection.online {
-				Label("Offline", systemImage: "wifi.slash")
-					.font(.system(size: 14, weight: .semibold))
-					.padding(.horizontal, 16)
-					.padding(.vertical, 10)
-					.glassEffect(.regular, in: .capsule)
-					.transition(.move(edge: .top).combined(with: .opacity))
+				pill("Offline", symbol: "wifi.slash")
+			} else if chrome.outdated {
+				pill("Update this app to keep going", symbol: "arrow.down.app")
 			}
 		}
 		.animation(.bouncy, value: connection.online)
+		.animation(.bouncy, value: chrome.outdated)
+	}
+
+	private func pill(_ title: String, symbol: String) -> some View {
+		Label(title, systemImage: symbol)
+			.font(.system(size: 14, weight: .semibold))
+			.padding(.horizontal, 16)
+			.padding(.vertical, 10)
+			.glassEffect(.regular, in: .capsule)
+			.transition(.move(edge: .top).combined(with: .opacity))
 	}
 }
 

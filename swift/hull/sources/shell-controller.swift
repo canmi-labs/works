@@ -10,7 +10,8 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 	private lazy var bridge = Bridge(chrome: chrome, configuration: configuration)
 	private lazy var webView = makeWebView()
 	private lazy var tabs = UIHostingController(rootView: ChromeView(chrome: chrome))
-	private lazy var offline = UIHostingController(rootView: OfflineView(connection: connection))
+	private lazy var status = UIHostingController(
+		rootView: StatusView(connection: connection, chrome: chrome))
 	private var fallback: UIHostingController<FallbackView>?
 	private var sent: Bridge.Insets?
 	/// Whether a page has been drawn, after which a failed load leaves it standing as Safari does.
@@ -46,8 +47,8 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 		float(tabs)
 		tabs.view.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor).isActive =
 			true
-		float(offline)
-		offline.view.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor).isActive = true
+		float(status)
+		status.view.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor).isActive = true
 
 		let edge = UIScrollEdgeElementContainerInteraction()
 		edge.scrollView = webView.scrollView

@@ -194,3 +194,38 @@ describe('live', () => {
 		expect(kept.asked).toHaveLength(1);
 	});
 });
+
+describe('outdated', () => {
+	const gone = { status: 'error', code: 'no_such_route', message: 'No such route.' };
+	/** An api telling `outdated`, apart from the one the other tests share. */
+	const older = (outdated: () => void) =>
+		createApi({
+			facets: FACETS,
+			commands: COMMANDS,
+			envelope: answers,
+			cacheKey: 'older',
+			outdated,
+		});
+
+	it('is told once where a call’s address is gone from the server, whichever call met it', async () => {
+		const outdated = vi.fn();
+		const api = older(outdated);
+		const { event } = loadOver(() => gone);
+		expect(await api.asked(event, 'profile', {})).toMatchObject({ code: 'no_such_route' });
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => Response.json(gone)),
+		);
+		expect(await api.send('profile.rename', { displayName: 'Ada' })).toMatchObject({
+			code: 'no_such_route',
+		});
+		expect(outdated).toHaveBeenCalledTimes(1);
+	});
+
+	it('is not told for any other refusal', async () => {
+		const outdated = vi.fn();
+		const { event } = loadOver(() => ({ status: 'error', code: 'invalid_label', message: 'No' }));
+		await older(outdated).asked(event, 'profile', {});
+		expect(outdated).not.toHaveBeenCalled();
+	});
+});

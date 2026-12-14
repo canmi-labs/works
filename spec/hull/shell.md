@@ -30,7 +30,9 @@ is kept, and in the browser where it is not. A swipe from the edge goes back, as
 ## The bridge listens to the app's own pages alone
 
 The page posts to `window.webkit.messageHandlers.hull` a JSON string tagged by `type`, `chrome` with
-the whole chrome or `haptic` with a style, and the shell answers through `window.hull.receive`, with
+the whole chrome, `haptic` with a style or `outdated`, which the page sends once a call meets a
+server whose contract it was built before and the shell says in the top pill for as long as the app
+runs, under `Offline` where both hold, and the shell answers through `window.hull.receive`, with
 `tab`, `action` and `insets`. **A message is taken only from the main frame of a host the
 configuration keeps**, so a page a redirect wandered to drives nothing. The chrome the page sends
 replaces what was there, and `insets` says how much of the page the chrome covers, so its content

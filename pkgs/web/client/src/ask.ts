@@ -10,6 +10,7 @@ import { invalidate } from '$app/navigation';
 import type { ApiResponse, Envelope } from '@canmi/response';
 import {
 	addressOf,
+	NO_SUCH_ROUTE,
 	PREFIX,
 	type AnswerOf,
 	type DatabaseFacetName,
@@ -57,6 +58,8 @@ export interface AskContext<F extends Facets, K extends string> {
 	/** What a read that never reached the server is answered as. */
 	lost: Refused<K>;
 	due: (name: string, at: number, page?: { pathname: string; search: string }) => boolean;
+	/** Told where a read is refused `NO_SUCH_ROUTE`, the page older than the server's contract. */
+	outdated?: () => void;
 }
 
 /** The ways a page asks the facets of `context`. */
@@ -85,6 +88,7 @@ export function askerOf<F extends Facets, K extends string>(context: AskContext<
 			if (answered.status === 'success') {
 				return { ok: true, data: envelope.camelKeys(answered.data) as T };
 			}
+			if (answered.code === NO_SUCH_ROUTE) context.outdated?.();
 			return { ok: false, code: answered.code, message: answered.message };
 		} catch {
 			return lost;

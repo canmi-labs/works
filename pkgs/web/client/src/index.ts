@@ -64,6 +64,11 @@ export interface ApiOptions<F extends Facets, C extends Commands, K extends stri
 	placeOf?: PlaceOf;
 	/** Where a blown fuse is said, as Sentry's `captureMessage`, `console.error` by default. */
 	report?: (message: string) => void;
+	/**
+	 * Told once a call is refused `no_such_route`, the page built against a contract the server no
+	 * longer answers, which only a breaking change moves; a page reloads, an app asks to be updated.
+	 */
+	outdated?: () => void;
 }
 
 /** The calls of `options`' registries, made once by the app and imported by its pages and loads. */
@@ -77,9 +82,15 @@ export function createApi<const F extends Facets, const C extends Commands, K ex
 		message: options.unreachable ?? envelope.codes.service_unavailable,
 	};
 	if (options.report) reportFusesTo(options.report);
+	let told = false;
+	const outdated = () => {
+		if (told || !options.outdated) return;
+		told = true;
+		options.outdated();
+	};
 	whenOpen(() => void release(placeOf));
 	const { due, keep, forget } = cacheOf(facets, cacheKey);
-	const asker = askerOf<F, K | Lost>({ facets, envelope, lost, due });
+	const asker = askerOf<F, K | Lost>({ facets, envelope, lost, due, outdated });
 	const { live } = liverOf<F, K | Lost>({ envelope, lost, due, request: asker.request });
 	const { send, forgetTouched } = senderOf<F, C, K | Lost>({
 		facets,
@@ -88,6 +99,7 @@ export function createApi<const F extends Facets, const C extends Commands, K ex
 		lost,
 		prove,
 		waited,
+		outdated,
 	});
 	return {
 		...asker,

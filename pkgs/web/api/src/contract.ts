@@ -1,9 +1,9 @@
 /**
  * A call's contract, what it takes and what it answers as Valibot schemas, and the address it is
  * asked at under `/api/`: its name in development, and in a build the short hex of a BLAKE3 over
- * its name, revision and both schemas, so the address moves with them alone. Read by the server and
- * the page alike, and by a build outside SvelteKit, so it needs none of SvelteKit's modules. See
- * spec/web/api.md, "A call is a facet or a command under /api/".
+ * its name, revision and both schemas' required fields, so the address moves with them alone. Read
+ * by the server and the page alike, and by a build outside SvelteKit, so it needs none of its
+ * modules. See spec/web/api.md, "A call is a facet or a command under /api/".
  */
 import { DEV } from 'esm-env';
 import type * as v from 'valibot';
@@ -101,14 +101,45 @@ export function canonical(value: unknown): unknown {
 	return Object.fromEntries(fields);
 }
 
-/** The address `name` is asked at, under `PREFIX`. */
+/**
+ * The code a call is refused with where the server holds no contract at its address, which a page
+ * reads as having been built against a contract the server no longer answers.
+ */
+export const NO_SUCH_ROUTE = 'no_such_route';
+
+/** The schema types an object entry may be left out under, so adding one is no change. */
+const OPTIONAL = new Set(['optional', 'exact_optional', 'nullish', 'undefinedable']);
+
+/**
+ * A schema with every optional entry of its objects left out, at any depth, so a contract that
+ * only grows by optional fields keeps the address it had.
+ */
+export function required(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map(required);
+	if (value === null || typeof value !== 'object') return value;
+	const fields = Object.entries(value).map(([key, field]) => {
+		if (key !== 'entries' || field === null || typeof field !== 'object') {
+			return [key, required(field)];
+		}
+		const kept = Object.entries(field).filter(
+			([, entry]) => !OPTIONAL.has((entry as { type?: string }).type ?? ''),
+		);
+		return [key, Object.fromEntries(kept.map(([name, entry]) => [name, required(entry)]))];
+	});
+	return Object.fromEntries(fields);
+}
+
+/**
+ * The address `name` is asked at, under `PREFIX`, over its required fields alone, so an optional
+ * field added moves nothing and a required one changed moves it.
+ */
 export function addressOf(name: string, contract: Contract): string {
 	if (DEV) return name;
 	const text = JSON.stringify([
 		name,
 		contract.revision,
-		canonical(contract.parameters),
-		canonical(contract.answer),
+		canonical(required(contract.parameters)),
+		canonical(required(contract.answer)),
 	]);
 	return shortHex(digestOf(text));
 }

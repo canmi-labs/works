@@ -3,6 +3,7 @@ import { invalidate } from '$app/navigation';
 import type { ApiResponse, Envelope } from '@canmi/response';
 import {
 	addressOf,
+	NO_SUCH_ROUTE,
 	PREFIX,
 	type AnswerOf,
 	type Answering,
@@ -45,6 +46,8 @@ export interface SendContext<F extends Facets, C extends Commands, K extends str
 	prove?: () => Promise<boolean>;
 	/** Runs a command's send while the page shows it is under way, as the top bar's wait does. */
 	waited?: <T>(work: () => Promise<T>) => Promise<T>;
+	/** Told where a send is refused `NO_SUCH_ROUTE`, the page older than the server's contract. */
+	outdated?: () => void;
 }
 
 /** The ways a page sends the commands of `context`. */
@@ -121,6 +124,7 @@ export function senderOf<F extends Facets, C extends Commands, K extends string>
 				await forgetTouched(commands[name]!, body, data);
 				return { ok: true, data };
 			}
+			if (answered.code === NO_SUCH_ROUTE) context.outdated?.();
 			const carried =
 				answered.data === undefined ? {} : { data: envelope.camelKeys(answered.data) };
 			return { ok: false, code: answered.code, message: answered.message, ...carried };

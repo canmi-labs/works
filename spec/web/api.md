@@ -23,8 +23,14 @@ followed, by the author's word.
 
 **What a page asks for itself is a facet, asked by GET; a change a person makes is a command, sent
 by POST as JSON**, each asked at the page's own origin plus `/api/`: at its name in development,
-and in a build at the short hex of a BLAKE3 over its name, revision and both schemas, `addressOf`,
-so the address moves with the contract and not with a message. A contract may be answered to a
+and in a build at the short hex of a BLAKE3 over its name, revision and both schemas' required
+fields, `addressOf`, so the address moves with the contract and not with a message. **A contract
+grows by optional fields alone and keeps its address**, an optional entry of any object left out of
+the hash by `required`; a required field added, removed or retyped, or an optional one made required,
+moves it, and nothing else need be kept: no alias and no version number, as the author decided on
+2026-12-14. **A page asking an address the server no longer holds is older than its contract**, and
+`createApi`'s `outdated` is told once, the first time a call is refused `no_such_route`, so a page may
+reload and an app ask to be updated. A contract may be answered to a
 person not signed in, `open`, ask a recent proof, `proved`, always or where a field holds one of
 the values listed, or be answered to an admin alone. Keys cross the wire in snake_case and are
 camelCase in code, turned once at each edge by the envelope, so the cache holds camelCase.
