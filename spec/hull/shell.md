@@ -79,5 +79,10 @@ the app it names.
 **A server tells the shell from a browser by its user agent**, which ends with
 `Configuration.agent`, so the first paint can already leave out what the native chrome replaces.
 
+**An app may carry its own pages built into it**, `Configuration(pages:)` naming a directory of its
+bundle, which the shell serves at `hull://app/` and opens there, every address naming no file
+answered by its `index.html`, as a single-page app's host falls back; its calls to a server are the
+page's own to address, as its origin is the shell's scheme.
+
 **`HULL_URL` in the environment replaces the start page**, its host kept as well, so a development
 build opens a dev server on `localhost`; the simulator passes it as `SIMCTL_CHILD_HULL_URL`.

@@ -8,16 +8,28 @@ public struct Configuration: Sendable {
 	public let hosts: Set<String>
 	/// Appended to the user agent, so a server can tell the shell from a browser.
 	public let agent: String
+	/// A directory of the app's own pages built into it, served at `hull://app/`, none for the web.
+	public let pages: URL?
 
 	public init(start: URL, hosts: Set<String> = [], agent: String) {
+		self.init(start: start, hosts: hosts, agent: agent, pages: nil)
+	}
+
+	/// Opens the app's own pages built into it, the directory `pages` of its bundle.
+	public init(pages: URL, hosts: Set<String> = [], agent: String) {
+		self.init(start: Pages.start, hosts: hosts, agent: agent, pages: pages)
+	}
+
+	private init(start: URL, hosts: Set<String>, agent: String, pages: URL?) {
 		self.start = start
 		self.hosts = hosts.union([start.host()].compactMap { $0 })
 		self.agent = agent
+		self.pages = pages
 	}
 
-	/// The same configuration opening `start`, its host kept as well.
+	/// The same configuration opening `start`, its host kept as well, its built pages left aside.
 	func starting(at start: URL) -> Configuration {
-		Configuration(start: start, hosts: hosts, agent: agent)
+		Configuration(start: start, hosts: hosts, agent: agent, pages: nil)
 	}
 
 	func keeps(_ url: URL) -> Bool {

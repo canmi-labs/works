@@ -86,7 +86,7 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 		guard let url = action.request.url, let scheme = url.scheme else { return .allow }
 		if ["about", "blob", "data"].contains(scheme) { return .allow }
 		// A tapped link leaving the app's hosts goes to the browser, and a redirect stays.
-		let web = ["http", "https"].contains(scheme)
+		let web = ["http", "https", Pages.scheme].contains(scheme)
 		if !web || (action.navigationType == .linkActivated && !configuration.keeps(url)) {
 			await UIApplication.shared.open(url)
 			return .cancel
@@ -235,6 +235,9 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 			.compactMap { $0 }.joined(separator: " ")
 		setup.userContentController.addScriptMessageHandler(
 			bridge, contentWorld: .page, name: Bridge.name)
+		if let pages = configuration.pages {
+			setup.setURLSchemeHandler(Pages(directory: pages), forURLScheme: Pages.scheme)
+		}
 		let webView = WKWebView(frame: .zero, configuration: setup)
 		#if DEBUG
 			webView.isInspectable = true
@@ -254,6 +257,7 @@ extension ShellController: ASWebAuthenticationPresentationContextProviding {
 	public nonisolated func presentationAnchor(for session: ASWebAuthenticationSession)
 		-> ASPresentationAnchor
 	{
-		MainActor.assumeIsolated { view.window ?? ASPresentationAnchor() }
+		// A sign-in begins only from a page on screen, so the shell's window is there.
+		MainActor.assumeIsolated { view.window! }
 	}
 }
