@@ -18,12 +18,14 @@ final class Screens: NSObject, UINavigationControllerDelegate {
 	}
 
 	struct Row: Decodable, Equatable {
-		/// A row leading on with a chevron, a button, a switch, or a person's own at the top.
+		/// A row leading on with a chevron, a button, a switch, a person's own at the top, or a value
+		/// read and copied but never pressed.
 		enum Kind: String, Decodable {
 			case link
 			case button
 			case toggle
 			case profile
+			case value
 		}
 
 		let id: String
@@ -38,9 +40,11 @@ final class Screens: NSObject, UINavigationControllerDelegate {
 		let tint: String?
 		let destructive: Bool
 		let on: Bool
+		/// The words of the action the person confirms in the system's sheet before a press is sent.
+		let confirm: String?
 
 		enum CodingKeys: String, CodingKey {
-			case id, kind, title, subtitle, value, icon, tint, destructive, on
+			case id, kind, title, subtitle, value, icon, tint, destructive, on, confirm
 		}
 
 		init(from decoder: any Decoder) throws {
@@ -54,7 +58,11 @@ final class Screens: NSObject, UINavigationControllerDelegate {
 			tint = try container.decodeIfPresent(String.self, forKey: .tint)
 			destructive = try container.decodeIfPresent(Bool.self, forKey: .destructive) ?? false
 			on = try container.decodeIfPresent(Bool.self, forKey: .on) ?? false
+			confirm = try container.decodeIfPresent(String.self, forKey: .confirm)
 		}
+
+		/// Whether a press reaches the page, as a switch takes its own and a value takes none.
+		var pressed: Bool { kind != .toggle && kind != .value }
 	}
 
 	enum Event {
@@ -337,16 +345,29 @@ final class ScreenController: UIViewController, UICollectionViewDelegate {
 			content.textProperties.color = row.destructive ? .systemRed : .tintColor
 			cell.contentConfiguration = content
 			cell.accessories = []
-		case .link, .toggle:
-			var content = UIListContentConfiguration.valueCell()
+		case .link, .toggle, .value:
+			// A subtitle stands under the title, the value then a label of its own at the edge.
+			var content =
+				row.subtitle == nil ? UIListContentConfiguration.valueCell() : .subtitleCell()
 			content.text = row.title
-			content.secondaryText = row.value
 			content.image = tile(row)
 			content.imageToTextPadding = 14
-			content.directionalLayoutMargins.top = 12
-			content.directionalLayoutMargins.bottom = 12
+			content.directionalLayoutMargins.top = row.subtitle == nil ? 12 : 10
+			content.directionalLayoutMargins.bottom = row.subtitle == nil ? 12 : 10
+			var trailing: [UICellAccessory] = []
+			if let subtitle = row.subtitle {
+				content.secondaryText = subtitle
+				content.secondaryTextProperties.color = .secondaryLabel
+				if let value = row.value {
+					trailing.append(.label(text: value, options: .init(tintColor: .secondaryLabel)))
+				}
+			} else {
+				content.secondaryText = row.value
+			}
 			cell.contentConfiguration = content
-			if row.kind == .toggle {
+			if row.kind == .value {
+				cell.accessories = trailing
+			} else if row.kind == .toggle {
 				let toggle = UISwitch()
 				toggle.isOn = row.on
 				let screen = screen.id
@@ -358,7 +379,7 @@ final class ScreenController: UIViewController, UICollectionViewDelegate {
 					customView: toggle, placement: .trailing())
 				cell.accessories = [.customView(configuration: accessory)]
 			} else {
-				cell.accessories = [.disclosureIndicator()]
+				cell.accessories = trailing + [.disclosureIndicator()]
 			}
 		}
 	}
@@ -405,16 +426,46 @@ final class ScreenController: UIViewController, UICollectionViewDelegate {
 
 	func collectionView(_ collectionView: UICollectionView, didSelectItemAt path: IndexPath) {
 		collectionView.deselectItem(at: path, animated: true)
-		guard let key = source.itemIdentifier(for: path), let row = rows[key], row.kind != .toggle
+		guard let key = source.itemIdentifier(for: path), let row = rows[key], row.pressed
 		else { return }
-		screens?.send(.select(screen: screen.id, row: row.id))
+		let screen = screen.id
+		guard let confirm = row.confirm else {
+			screens?.send(.select(screen: screen, row: row.id))
+			return
+		}
+		// Asked once more in the system's own sheet, the press sent only once it is confirmed.
+		let sheet = UIAlertController(title: nil, message: nil, preferredStyle: .actionSheet)
+		sheet.addAction(
+			UIAlertAction(title: confirm, style: row.destructive ? .destructive : .default) {
+				[weak self] _ in self?.screens?.send(.select(screen: screen, row: row.id))
+			})
+		sheet.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+		sheet.popoverPresentationController?.sourceView = collectionView.cellForItem(at: path)
+		present(sheet, animated: true)
+	}
+
+	/// A value's own menu, copying what it holds, as the system's settings copy theirs.
+	func collectionView(
+		_ collectionView: UICollectionView, contextMenuConfigurationForItemsAt paths: [IndexPath],
+		point: CGPoint
+	) -> UIContextMenuConfiguration? {
+		guard let path = paths.first, let key = source.itemIdentifier(for: path),
+			let row = rows[key], row.kind == .value, let held = row.value ?? row.subtitle
+		else { return nil }
+		return UIContextMenuConfiguration(actionProvider: { _ in
+			UIMenu(children: [
+				UIAction(title: "Copy", image: UIImage(systemName: "doc.on.doc")) { _ in
+					UIPasteboard.general.string = held
+				}
+			])
+		})
 	}
 
 	func collectionView(_ collectionView: UICollectionView, shouldHighlightItemAt path: IndexPath)
 		-> Bool
 	{
 		guard let key = source.itemIdentifier(for: path) else { return false }
-		return rows[key]?.kind != .toggle
+		return rows[key]?.pressed ?? false
 	}
 }
 

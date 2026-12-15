@@ -91,9 +91,10 @@ never a web page made to look like them, and the page keeps every decision, so i
 TypeScript while the shell holds no app's own. It posts `screens`, the whole stack from its root,
 for the `tab` it names or, under no tabs, for none, each screen an `id`, a `title` and its `sections`, each section an `id`, an optional `title` and
 `footer` and its `rows`, each row an `id`, a `kind`, `link` leading on with a chevron, `button`,
-`toggle` or `profile`, a person's own at the top, and its `title`, `subtitle`, `value`, `icon`, the
-page's own drawing, `tint`, a system color by its name for the tile under a link's icon,
-`destructive` and `on`. The shell draws them as grouped lists in its own navigation, large titled,
+`toggle`, `profile`, a person's own at the top, or `value`, read and copied from its menu but never
+pressed, and its `title`, `subtitle` under it, `value` at its edge, `icon`, the page's own drawing,
+`tint`, a system color by its name for the tile under its icon, `destructive`, `on` and `confirm`,
+the words of the action the system's own sheet asks before a press is sent. The shell draws them as grouped lists in its own navigation, large titled,
 over the WebView and under the chrome, keeping a screen whose id stands where it stood and drawing
 anew only the rows that changed, pushing and popping to the rest with the system's own motion; an
 empty stack takes that tab's screens away and leaves the page. **Each tab keeps its stack, as the
