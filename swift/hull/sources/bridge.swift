@@ -136,6 +136,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 		case .edit(let screen, let row, let text):
 			send(["type": "edit", "screen": screen, "row": row, "text": text])
 		case .button(let screen): send(["type": "button", "screen": screen])
+		case .picture(let screen, let row): send(["type": "picture", "screen": screen, "row": row])
 		case .search(let screen, let text):
 			send(["type": "search", "screen": screen, "text": text])
 		}

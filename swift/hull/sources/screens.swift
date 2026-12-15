@@ -71,10 +71,13 @@ final class Screens: NSObject, UINavigationControllerDelegate {
 		let warning: String?
 		/// How a field takes words, `plain` for a handle typed as is, else as a name is written.
 		let typing: String?
+		/// The action pressing a person's or a head's picture takes, said to VoiceOver, none where the
+		/// picture is only shown.
+		let pictureAction: String?
 
 		enum CodingKeys: String, CodingKey {
 			case id, kind, title, subtitle, value, icon, iconDark, tint, destructive, on, confirm
-			case warning, typing
+			case warning, typing, pictureAction
 		}
 
 		init(from decoder: any Decoder) throws {
@@ -92,11 +95,12 @@ final class Screens: NSObject, UINavigationControllerDelegate {
 			confirm = try container.decodeIfPresent(String.self, forKey: .confirm)
 			warning = try container.decodeIfPresent(String.self, forKey: .warning)
 			typing = try container.decodeIfPresent(String.self, forKey: .typing)
+			pictureAction = try container.decodeIfPresent(String.self, forKey: .pictureAction)
 		}
 
-		/// Whether a press reaches the page, as a switch and a field take their own and a value and
-		/// a head none.
-		var pressed: Bool { ![.toggle, .value, .hero, .field].contains(kind) }
+		/// Whether a press of the whole row reaches the page, as a switch and a field take their own,
+		/// a person's and a head's are shown with their picture alone pressed, and a value is read.
+		var pressed: Bool { ![.toggle, .value, .hero, .field, .profile].contains(kind) }
 	}
 
 	enum Event {
@@ -108,6 +112,8 @@ final class Screens: NSObject, UINavigationControllerDelegate {
 		case edit(screen: String, row: String, text: String)
 		/// The bar's button pressed, confirmed first where it asks so.
 		case button(screen: String)
+		/// A person's or a head's picture pressed, where the row names an action for it.
+		case picture(screen: String, row: String)
 		/// The words searched for as they now stand, empty once the search is put away.
 		case search(screen: String, text: String)
 	}
@@ -409,8 +415,11 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 			// A tinted head is a tile, else the page's own picture, as a person's face, as drawn.
 			let image =
 				row.tint == nil ? self.drawing(row) : self.tile(row, side: 64, glyph: 38, corner: 15)
+			let screen = self.screen.id
 			cell.contentConfiguration = Hero(
-				image: image, side: row.tint == nil ? 80 : 64, title: row.title, subtitle: row.subtitle)
+				image: image, side: row.tint == nil ? 80 : 64, title: row.title, subtitle: row.subtitle,
+				action: row.pictureAction,
+				pressed: { [weak self] in self?.screens?.send(.picture(screen: screen, row: row.id)) })
 			cell.accessories = []
 		}
 		// A field's cell apart, its words the person's own while they type.
@@ -483,21 +492,13 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 	private func configure(_ cell: UICollectionViewListCell, as row: Screens.Row) {
 		switch row.kind {
 		case .profile:
-			var content = UIListContentConfiguration.subtitleCell()
-			content.text = row.title
-			content.textProperties.font = .preferredFont(forTextStyle: .title2).bold
-			content.secondaryText = row.subtitle
-			content.secondaryTextProperties.color = .secondaryLabel
+			let screen = screen.id
 			// A face in waiting while the picture comes, so the row stands at its height at once.
-			content.image = drawing(row) ?? face()
-			content.imageProperties.maximumSize = CGSize(width: 60, height: 60)
-			content.imageProperties.reservedLayoutSize = CGSize(width: 60, height: 60)
-			content.imageProperties.cornerRadius = 30
-			content.imageToTextPadding = 14
-			content.directionalLayoutMargins = NSDirectionalEdgeInsets(
-				top: 12, leading: 0, bottom: 12, trailing: 0)
-			cell.contentConfiguration = content
-			cell.accessories = [.disclosureIndicator()]
+			cell.contentConfiguration = Person(
+				image: drawing(row) ?? face(), title: row.title, subtitle: row.subtitle,
+				action: row.pictureAction,
+				pressed: { [weak self] in self?.screens?.send(.picture(screen: screen, row: row.id)) })
+			cell.accessories = []
 		case .button:
 			var content = UIListContentConfiguration.cell()
 			content.text = row.title
@@ -754,13 +755,15 @@ private struct Hero: UIContentConfiguration {
 	var side: CGFloat
 	var title: String
 	var subtitle: String?
+	var action: String?
+	var pressed: () -> Void
 
 	func makeContentView() -> any UIView & UIContentView { HeroView(configuration: self) }
 	func updated(for state: any UIConfigurationState) -> Hero { self }
 }
 
 private final class HeroView: UIView, UIContentView {
-	private let picture = UIImageView()
+	private let picture = Picture()
 	private let title = UILabel()
 	private let subtitle = UILabel()
 	private lazy var width = picture.widthAnchor.constraint(equalToConstant: 64)
@@ -772,7 +775,6 @@ private final class HeroView: UIView, UIContentView {
 	init(configuration: Hero) {
 		self.configuration = configuration
 		super.init(frame: .zero)
-		picture.contentMode = .scaleAspectFit
 		title.font = .preferredFont(forTextStyle: .title2).bold
 		subtitle.font = .preferredFont(forTextStyle: .subheadline)
 		subtitle.textColor = .secondaryLabel
@@ -804,7 +806,7 @@ private final class HeroView: UIView, UIContentView {
 
 	private func apply() {
 		guard let hero = configuration as? Hero else { return }
-		picture.image = hero.image
+		picture.show(hero.image, action: hero.action, pressed: hero.pressed)
 		width.constant = hero.side
 		picture.isHidden = hero.image == nil
 		title.text = hero.title
@@ -875,5 +877,94 @@ private final class FieldView: UIView, UIContentView, UITextFieldDelegate {
 	func textFieldShouldReturn(_ textField: UITextField) -> Bool {
 		(configuration as? Field)?.returned()
 		return false
+	}
+}
+
+/// A picture pressed alone where its row names an action for it, dimmed while it is held, else
+/// only shown.
+private final class Picture: UIButton {
+	private var pressed: () -> Void = {}
+
+	init() {
+		super.init(frame: .zero)
+		contentHorizontalAlignment = .fill
+		contentVerticalAlignment = .fill
+		imageView?.contentMode = .scaleAspectFit
+		addAction(UIAction { [weak self] _ in self?.pressed() }, for: .primaryActionTriggered)
+	}
+
+	@available(*, unavailable)
+	required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+	func show(_ image: UIImage?, action: String?, pressed: @escaping () -> Void) {
+		setImage(image, for: .normal)
+		self.pressed = pressed
+		isUserInteractionEnabled = action != nil
+		isAccessibilityElement = action != nil
+		accessibilityLabel = action
+		accessibilityTraits = .button
+	}
+}
+
+/// A person's own row at the top of a screen, their face beside their name and a line under it,
+/// the face alone pressed where the row names an action for it.
+private struct Person: UIContentConfiguration {
+	var image: UIImage?
+	var title: String
+	var subtitle: String?
+	var action: String?
+	var pressed: () -> Void
+
+	func makeContentView() -> any UIView & UIContentView { PersonView(configuration: self) }
+	func updated(for state: any UIConfigurationState) -> Person { self }
+}
+
+private final class PersonView: UIView, UIContentView {
+	private let picture = Picture()
+	private let title = UILabel()
+	private let subtitle = UILabel()
+
+	var configuration: any UIContentConfiguration {
+		didSet { apply() }
+	}
+
+	init(configuration: Person) {
+		self.configuration = configuration
+		super.init(frame: .zero)
+		title.font = .preferredFont(forTextStyle: .title2).bold
+		subtitle.font = .preferredFont(forTextStyle: .subheadline)
+		subtitle.textColor = .secondaryLabel
+		for label in [title, subtitle] {
+			label.numberOfLines = 0
+			label.adjustsFontForContentSizeCategory = true
+		}
+		let words = UIStackView(arrangedSubviews: [title, subtitle])
+		words.axis = .vertical
+		words.spacing = 2
+		let row = UIStackView(arrangedSubviews: [picture, words])
+		row.alignment = .center
+		row.spacing = 14
+		row.translatesAutoresizingMaskIntoConstraints = false
+		addSubview(row)
+		NSLayoutConstraint.activate([
+			picture.widthAnchor.constraint(equalToConstant: 60),
+			picture.heightAnchor.constraint(equalToConstant: 60),
+			row.topAnchor.constraint(equalTo: layoutMarginsGuide.topAnchor, constant: 2),
+			row.bottomAnchor.constraint(equalTo: layoutMarginsGuide.bottomAnchor, constant: -2),
+			row.leadingAnchor.constraint(equalTo: layoutMarginsGuide.leadingAnchor),
+			row.trailingAnchor.constraint(equalTo: layoutMarginsGuide.trailingAnchor),
+		])
+		apply()
+	}
+
+	@available(*, unavailable)
+	required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+	private func apply() {
+		guard let person = configuration as? Person else { return }
+		picture.show(person.image, action: person.action, pressed: person.pressed)
+		title.text = person.title
+		subtitle.text = person.subtitle
+		subtitle.isHidden = person.subtitle == nil
 	}
 }

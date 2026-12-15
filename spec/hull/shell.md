@@ -104,14 +104,16 @@ for none:
 - **A row** is an `id`, a `kind`, a `title`, and as its kind takes them a `subtitle` under the
   title, a `value` at its edge, an `icon`, the page's own drawing, with `iconDark` where the dark
   appearance draws it apart, a `tint`, a system color by its name for the tile under the icon,
-  `destructive`, `on`, and a `confirm` with its `warning`. An icon with no tint is a mark beside a
+  `destructive`, `on`, a `confirm` with its `warning`, and a `pictureAction`, the action pressing a
+  person's or a head's picture takes, said to VoiceOver. An icon with no tint is a mark beside a
   value, else a picture stood as drawn, as a person's face.
 - **A row's kind** is `link`, leading on with a chevron; `button`; `toggle`; `choice`, one of a
   list's options, checked where `on`; `field`, words the person types, as a name is written or,
   `typing` `plain`, as a handle is, its return pressing the bar's button; `value`, read and copied
-  from its menu but never pressed; `profile`, a person's own at the top; or `hero`, a screen's own
-  head, its tile or picture large over its title and subtitle, centered on the screen's ground, the
-  bar's title fading in only as the head scrolls under it, so the name is never said twice.
+  from its menu but never pressed; `profile`, a person's own at the top, shown with its picture
+  alone pressed, as a row below leads on to the same; or `hero`, a screen's own head, its tile or
+  picture large over its title and subtitle, centered on the screen's ground, the bar's title fading
+  in only as the head scrolls under it, so the name is never said twice.
 
 **The shell draws them as grouped lists in its own navigation**, over the WebView and under the
 chrome, keeping a screen whose id stands where it stood and drawing anew only the rows, headers and
@@ -130,8 +132,9 @@ is chosen.
 
 **What the person does is told back** by the screen's id and the row's: a tap with `select`, a
 switch with `toggle` and its state, a field's words with `edit` and its `text`, the bar's button
-with `button`, a search with `search` and its `text`, empty once it is put away, and going back by
-the button or the edge with `back`, the `tab` and the depth its stack now stands at.
+with `button`, a picture with `picture`, a search with `search` and its `text`, empty once it is put
+away, and going back by the button or the edge with `back`, the `tab` and the depth its stack now
+stands at.
 
 **A page the page asks to `open` is shown over it in Safari's own sheet**, the app's own hosts
 as well as any other, so the page stays where it was beneath it; a scheme but the web's opens in
