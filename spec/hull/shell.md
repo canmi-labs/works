@@ -98,7 +98,10 @@ for none:
 - **A screen** is an `id`, a `title`, large unless its `heading` is `inline`, its `sections`, an
   optional `button` at the bar's trailing edge, a `title`, `enabled`, and a `confirm` with its
   `warning` the system's sheet asks before the press is sent, and an optional `search`, the words
-  the system's own search shows while empty, a button in the bar's corner until it is pressed.
+  the system's own search shows while empty, a button in the bar's corner until it is pressed. The
+  button stands in that corner where the screen has both, and each turns into the other in the
+  system's own glass as the page sends one for the other, as an edit's Save stands where its search
+  stood.
 - **A section** is an `id`, an optional `title` and `footer`, a `problem` said in red where the
   footer would stand, and its `rows`.
 - **A row** is an `id`, a `kind`, a `title`, and as its kind takes them a `subtitle` under the
@@ -117,13 +120,13 @@ for none:
 
 **The shell draws them as grouped lists in its own navigation**, over the WebView and under the
 chrome, keeping a screen whose id stands where it stood and drawing anew only the rows, headers and
-footers that changed, pushing and popping to the rest with the system's own motion, and moving the
-stack only as a screen comes or goes, so a push in flight plays out. An empty stack takes that tab's
-screens away and leaves the page. A row stands at the system's height from its first drawing, 52
-points with a 28 point tile, a tile drawn bare while its icon is still coming and a figure standing
-in for a person's picture. A field's words are the person's while they type, the page's echo of
-them never written back, and the first field of a screen is typed into as it shows. A screen that
-leaves puts its search away first.
+footers that changed, pushing and popping to the rest with the system's own motion, while a check or
+a value changing in place changes at once, and moving the stack only as a screen comes or goes, so a
+push in flight plays out. An empty stack takes that tab's screens away and leaves the page. A row
+stands at the system's height from its first drawing, 52 points with a 28 point tile, a tile drawn
+bare while its icon is still coming and a figure standing in for a person's picture. A field's words
+are the person's while they type, the page's echo of them never written back, and the first field of
+a screen is typed into as it shows. A screen that leaves puts its search away first.
 
 **Each tab keeps its stack, as the system's own bar of tabs keeps its controllers**: the shell holds
 every one, hidden but whole while its tab is not chosen, and shows a tab's the moment the person

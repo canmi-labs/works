@@ -291,8 +291,7 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 	/// The screen's title, kept for the back button and VoiceOver, shown in the bar at once or, under
 	/// a head that says it already, only once the head has gone under the bar.
 	private func title(_ screen: Screens.Screen) {
-		bar(screen)
-		searchable(screen)
+		trailing(screen)
 		navigationItem.title = screen.title
 		navigationItem.largeTitleDisplayMode = Self.heading(screen)
 		guard screen.sections.first?.rows.first?.kind == .hero else {
@@ -388,7 +387,9 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 		}
 		let changed = rows.filter { again || before[$0.key] != $0.value }.map(\.key)
 		snapshot.reconfigureItems(changed.filter { snapshot.itemIdentifiers.contains($0) })
-		source.apply(snapshot, animatingDifferences: animated)
+		// Only rows coming or going move, a check or a value changing in place at once.
+		let moved = snapshot.itemIdentifiers != source.snapshot().itemIdentifiers
+		source.apply(snapshot, animatingDifferences: animated && moved)
 		if again { rewordSections() }
 	}
 
@@ -656,22 +657,47 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 		present(sheet, animated: true)
 	}
 
-	/// The system's own search in the bar, a button until it is pressed, where the screen asks it.
-	private func searchable(_ screen: Screens.Screen) {
-		guard let words = screen.search else {
+	/// The bar's trailing corner, the screen's button where it has one, else its search, one turning
+	/// into the other in the system's own glass, as an edit's Save stands where its search stood.
+	private func trailing(_ screen: Screens.Screen) {
+		let animated = view.window != nil
+		if let button = screen.button {
+			navigationItem.searchController?.isActive = false
+			let item =
+				saveItem
+				?? UIBarButtonItem(
+					title: nil, style: .prominent, target: self, action: #selector(pressButton))
+			item.title = button.title
+			item.isEnabled = button.enabled ?? true
+			saveItem = item
+			navigationItem.setRightBarButtonItems([item], animated: animated)
+			// Its search waits while the button stands, as it would otherwise place itself beside it.
 			navigationItem.searchController = nil
 			return
 		}
-		let search = navigationItem.searchController ?? UISearchController(searchResultsController: nil)
+		guard let words = screen.search else {
+			navigationItem.searchController?.isActive = false
+			navigationItem.searchController = nil
+			navigationItem.setRightBarButtonItems([], animated: animated)
+			return
+		}
+		let search = searching ?? UISearchController(searchResultsController: nil)
 		search.searchResultsUpdater = self
 		search.obscuresBackgroundDuringPresentation = false
 		search.searchBar.placeholder = words
+		searching = search
 		navigationItem.searchController = search
 		navigationItem.preferredSearchBarPlacement = .integratedButton
 		// In the bar's trailing corner, as the shell's own bar of tabs would cover a toolbar's.
 		navigationItem.searchBarPlacementAllowsToolbarIntegration = false
 		navigationItem.hidesSearchBarWhenScrolling = false
+		navigationItem.setRightBarButtonItems(
+			[navigationItem.searchBarPlacementBarButtonItem], animated: animated)
 	}
+
+	/// The screen's button and its search, kept while the other stands in their place.
+	private var saveItem: UIBarButtonItem?
+	private var searching: UISearchController?
 
 	/// Puts the search away, as the screen leaves.
 	func endSearch() {
@@ -680,21 +706,6 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 
 	func updateSearchResults(for search: UISearchController) {
 		screens?.send(.search(screen: screen.id, text: search.searchBar.text ?? ""))
-	}
-
-	/// The bar's button as the screen names it, none where it names none.
-	private func bar(_ screen: Screens.Screen) {
-		guard let button = screen.button else {
-			navigationItem.rightBarButtonItem = nil
-			return
-		}
-		let item =
-			navigationItem.rightBarButtonItem
-			?? UIBarButtonItem(
-				title: nil, style: .prominent, target: self, action: #selector(pressButton))
-		item.title = button.title
-		item.isEnabled = button.enabled ?? true
-		navigationItem.rightBarButtonItem = item
 	}
 
 	/// The bar's button pressed, or a field's return standing for it while it may be pressed.
