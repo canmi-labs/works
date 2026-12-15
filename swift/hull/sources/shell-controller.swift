@@ -11,8 +11,10 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 	private let configuration: Configuration
 	private let chrome = Chrome()
 	private let controls = Controls()
+	private let screens = Screens()
 	private let connection = Connection()
-	private lazy var bridge = Bridge(chrome: chrome, controls: controls, configuration: configuration)
+	private lazy var bridge = Bridge(
+		chrome: chrome, controls: controls, screens: screens, configuration: configuration)
 	private lazy var webView = makeWebView()
 	private lazy var tabs = UIHostingController(rootView: ChromeView(chrome: chrome))
 	/// The system's own bar of tabs, as the page's chrome names them, hidden while it names none.
@@ -57,6 +59,19 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 			webView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
 			webView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
 		])
+
+		// The screens the page describes stand over its WebView and under the chrome.
+		addChild(screens.navigation)
+		screens.navigation.view.translatesAutoresizingMaskIntoConstraints = false
+		view.addSubview(screens.navigation.view)
+		NSLayoutConstraint.activate([
+			screens.navigation.view.topAnchor.constraint(equalTo: view.topAnchor),
+			screens.navigation.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+			screens.navigation.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+			screens.navigation.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+		])
+		screens.navigation.didMove(toParent: self)
+		screens.send = { [weak bridge] event in bridge?.emit(event) }
 
 		tabBar.translatesAutoresizingMaskIntoConstraints = false
 		tabBar.delegate = self
@@ -136,6 +151,13 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 
 	public override func viewDidLayoutSubviews() {
 		super.viewDidLayoutSubviews()
+		// The screens' lists end clear of the bar of tabs, scrolling under its glass as the system's.
+		let bar =
+			tabBar.isHidden ? 0 : view.bounds.maxY - tabBar.frame.minY - view.safeAreaInsets.bottom
+		let inset = UIEdgeInsets(top: 0, left: 0, bottom: max(bar, 0), right: 0)
+		if screens.navigation.additionalSafeAreaInsets != inset {
+			screens.navigation.additionalSafeAreaInsets = inset
+		}
 		pushInsets()
 	}
 
@@ -168,8 +190,9 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 
 	public func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
 		shown = true
-		// The page navigated from leaves its controls behind, and the new one sends its own.
+		// The page navigated from leaves its controls and screens behind, the new one sending its own.
 		controls.clear()
+		screens.apply([])
 		fallback?.view.removeFromSuperview()
 		fallback?.removeFromParent()
 		fallback = nil

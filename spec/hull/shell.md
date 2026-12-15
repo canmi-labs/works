@@ -30,19 +30,20 @@ is kept, and in the browser where it is not. A swipe from the edge goes back, as
 ## The bridge listens to the app's own pages alone
 
 The page posts to `window.webkit.messageHandlers.hull` a JSON string tagged by `type`, `chrome` with
-the whole chrome, `controls`, `open` with a `url`, `authenticate` with a `url` and a `scheme`,
-`haptic` with a style or `outdated`, which the page sends once a call meets a server whose contract
-it was built before and the shell says in the top pill for as long as the app runs, under `Offline`
-where both hold, and the shell answers through `window.hull.receive`, with `tab`, `action`, `press`
-and `insets`. **A message is taken only from the main frame of a host the configuration keeps**, so
-a page a redirect wandered to drives nothing. The chrome the page sends replaces what was there,
-and `insets` says how much of the page the chrome covers, so its content pads clear of the glass.
-**The chrome is a bar of `tabs`, each an `id` and a `title`, the `selected` one's id, and one
-`action`**, a tab or the action drawn by its `icon`, the page's own drawing as a control's is, at 25
-points for a tab, or by a system `symbol` where it gives none; a tap answers with `tab` or `action`
-and the id. **The tabs are the system's own `UITabBar`**, by the author's word of 2026-12-14, so its
-size, its selection and its place at the screen's foot are the system's apps' own, never one drawn
-to look like them; the action stands in glass over it, or over the safe area where no tab is named.
+the whole chrome, `controls`, `screens`, `open` with a `url`, `authenticate` with a `url` and a
+`scheme`, `haptic` with a style or `outdated`, which the page sends once a call meets a server whose
+contract it was built before and the shell says in the top pill for as long as the app runs, under
+`Offline` where both hold, and the shell answers through `window.hull.receive`, with `tab`,
+`action`, `press` and `insets`. **A message is taken only from the main frame of a host the
+configuration keeps**, so a page a redirect wandered to drives nothing. The chrome the page sends
+replaces what was there, and `insets` says how much of the page the chrome covers, so its content
+pads clear of the glass. **The chrome is a bar of `tabs`, each an `id` and a `title`, the `selected`
+one's id, and one `action`**, a tab or the action drawn by its `icon`, the page's own drawing as a
+control's is, at 25 points for a tab, or by a system `symbol` where it gives none; a tap answers
+with `tab` or `action` and the id. **The tabs are the system's own `UITabBar`**, by the author's
+word of 2026-12-14, so its size, its selection and its place at the screen's foot are the system's
+apps' own, never one drawn to look like them; the action stands in glass over it, or over the safe
+area where no tab is named.
 
 ## A native control stands where the page laid out its place
 
@@ -77,6 +78,25 @@ sending its own; a route the page changes itself keeps them.
 there passes at once, ending where it leads to the `scheme` the page names; the message is answered
 with the whole address it came back to, the page reading what it carries, or refused as `canceled`
 where the person closed it. Nothing of the sign-in is the shell's, so it serves any app's.
+
+## A screen the page describes is the system's own
+
+**A page describes a screen as data and the shell draws it with UIKit's own**, by the author's word
+of 2026-12-15: a list, a navigation and a control the system draws as standard are the system's,
+never a web page made to look like them, and the page keeps every decision, so its logic stays in
+TypeScript while the shell holds no app's own. It posts `screens`, the whole stack from its root,
+each screen an `id`, a `title` and its `sections`, each section an `id`, an optional `title` and
+`footer` and its `rows`, each row an `id`, a `kind`, `link` leading on with a chevron, `button`,
+`toggle` or `profile`, a person's own at the top, and its `title`, `subtitle`, `value`, `icon`, the
+page's own drawing, `tint`, a system color by its name for the tile under a link's icon,
+`destructive` and `on`. The shell draws them as grouped lists in its own navigation, large titled,
+over the WebView and under the chrome, keeping a screen whose id stands where it stood and drawing
+anew only the rows that changed, pushing and popping to the rest with the system's own motion; an
+empty stack takes the screens away and leaves the page. A tap answers with `select`, a switch with
+`toggle` and its state, each with the screen's id and the row's, and going back by the button or
+the edge with `back` and the depth the stack now stands at. Every color is the system's, so a
+screen follows the appearance with no palette of the page's. This is the contract a shell for
+another platform keeps too.
 
 **A page the page asks to `open` is shown over it in Safari's own sheet**, the app's own hosts
 as well as any other, so the page stays where it was beneath it; a scheme but the web's opens in

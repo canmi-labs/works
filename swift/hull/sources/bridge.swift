@@ -15,13 +15,14 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 	private enum Message: Decodable {
 		case chrome(Chrome.State)
 		case controls([Controls.Control])
+		case screens([Screens.Screen])
 		case open(URL)
 		case authenticate(URL, scheme: String)
 		case haptic(String)
 		case outdated
 
 		enum CodingKeys: String, CodingKey {
-			case type, chrome, controls, url, scheme, style
+			case type, chrome, controls, screens, url, scheme, style
 		}
 
 		init(from decoder: any Decoder) throws {
@@ -30,6 +31,8 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 			case "chrome": self = .chrome(try container.decode(Chrome.State.self, forKey: .chrome))
 			case "controls":
 				self = .controls(try container.decode([Controls.Control].self, forKey: .controls))
+			case "screens":
+				self = .screens(try container.decode([Screens.Screen].self, forKey: .screens))
 			case "open": self = .open(try container.decode(URL.self, forKey: .url))
 			case "authenticate":
 				self = .authenticate(
@@ -46,6 +49,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 
 	private let chrome: Chrome
 	private let controls: Controls
+	private let screens: Screens
 	private let configuration: Configuration
 	weak var webView: WKWebView?
 	/// Shows a page the page asked for over it, the shell's own sheet.
@@ -53,9 +57,10 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 	/// Signs in through the system's sheet at a URL, answering with the address it came back to.
 	var authenticate: (URL, String) async throws -> URL = { _, _ in throw CancellationError() }
 
-	init(chrome: Chrome, controls: Controls, configuration: Configuration) {
+	init(chrome: Chrome, controls: Controls, screens: Screens, configuration: Configuration) {
 		self.chrome = chrome
 		self.controls = controls
+		self.screens = screens
 		self.configuration = configuration
 	}
 
@@ -78,6 +83,8 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 				withAnimation(.bouncy) { chrome.apply(state) }
 			case .controls(let set):
 				controls.apply(set)
+			case .screens(let stack):
+				screens.apply(stack)
 			case .open(let url):
 				open(url)
 			case .authenticate(let url, let scheme):
@@ -111,6 +118,16 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 		var event: [String: Any] = ["type": "press", "id": id]
 		if let link { event["link"] = link }
 		send(event)
+	}
+
+	/// What the person did on a screen the page described, by its id and the row's.
+	func emit(_ event: Screens.Event) {
+		switch event {
+		case .select(let screen, let row): send(["type": "select", "screen": screen, "row": row])
+		case .toggle(let screen, let row, let on):
+			send(["type": "toggle", "screen": screen, "row": row, "on": on])
+		case .back(let depth): send(["type": "back", "depth": depth])
+		}
 	}
 
 	func emit(_ insets: Insets) {
