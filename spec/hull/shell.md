@@ -4,6 +4,10 @@ Hull is an iOS shell around a web app: one full screen WebView, and above it nat
 Liquid Glass, which a page asks for over a bridge. An app gives a `Configuration` and shows a
 `ShellController`; everything else is the page's.
 
+**The shell is UIKit and WebKit alone, never SwiftUI**, by the author's word of 2026-12-15: its
+chrome, its pill and its stand-in for a page that could not load are UIKit's views, glass by
+`UIGlassEffect` and a button's `glass` configuration, and its state tells them by a callback.
+
 ## The page is loaded from the network, and stands while the network is gone
 
 **The shell opens the app's own site, never a copy bundled into the app**, so a deploy reaches the
@@ -85,16 +89,21 @@ where the person closed it. Nothing of the sign-in is the shell's, so it serves 
 of 2026-12-15: a list, a navigation and a control the system draws as standard are the system's,
 never a web page made to look like them, and the page keeps every decision, so its logic stays in
 TypeScript while the shell holds no app's own. It posts `screens`, the whole stack from its root,
-each screen an `id`, a `title` and its `sections`, each section an `id`, an optional `title` and
+for the `tab` it names or, under no tabs, for none, each screen an `id`, a `title` and its `sections`, each section an `id`, an optional `title` and
 `footer` and its `rows`, each row an `id`, a `kind`, `link` leading on with a chevron, `button`,
 `toggle` or `profile`, a person's own at the top, and its `title`, `subtitle`, `value`, `icon`, the
 page's own drawing, `tint`, a system color by its name for the tile under a link's icon,
 `destructive` and `on`. The shell draws them as grouped lists in its own navigation, large titled,
 over the WebView and under the chrome, keeping a screen whose id stands where it stood and drawing
 anew only the rows that changed, pushing and popping to the rest with the system's own motion; an
-empty stack takes the screens away and leaves the page. A tap answers with `select`, a switch with
-`toggle` and its state, each with the screen's id and the row's, and going back by the button or
-the edge with `back` and the depth the stack now stands at. Every color is the system's, so a
+empty stack takes that tab's screens away and leaves the page. **Each tab keeps its stack, as the
+system's own bar of tabs keeps its controllers**: the shell holds every one, hidden but whole while
+its tab is not chosen, and shows a tab's the moment the person chooses it rather than once the page
+has followed, so a page sends a tab's screens before the tab is chosen. A row stands at the
+system's height from its first drawing, 52 points with a 28 point tile, a tile drawn bare while its
+icon is still coming and a figure standing in for a person's picture. A tap answers with `select`,
+a switch with `toggle` and its state, each with the screen's id and the row's, and going back by
+the button or the edge with `back`, the `tab` and the depth its stack now stands at. Every color is the system's, so a
 screen follows the appearance with no palette of the page's. This is the contract a shell for
 another platform keeps too.
 

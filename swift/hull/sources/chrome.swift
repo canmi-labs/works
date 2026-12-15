@@ -1,10 +1,8 @@
-import Observation
 import UIKit
 
 /// The native chrome the page asks for over the WebView, its tabs the system's own bar and its
-/// action drawn in glass by ChromeView.
+/// action a button in glass.
 @MainActor
-@Observable
 final class Chrome {
 	/// A tab, its icon the page's own drawing, a PNG data URL at three times its points tinted as
 	/// text, or a symbol of the system's where it gives none.
@@ -22,7 +20,7 @@ final class Chrome {
 	}
 
 	/// Each drawing a tab or the action was given, read once by its data URL.
-	@ObservationIgnored private var drawings: [String: UIImage] = [:]
+	private var drawings: [String: UIImage] = [:]
 
 	/// The page's drawing `url` names, as an image the chrome tints.
 	func drawing(_ url: String) -> UIImage? {
@@ -53,9 +51,9 @@ final class Chrome {
 	/// Whether the page met a server whose contract it was built before, for as long as it runs.
 	private(set) var outdated = false
 
-	@ObservationIgnored var send: (Event) -> Void = { _ in }
-	/// Told whenever the page sends the chrome, as the system's own bar of tabs is drawn apart.
-	@ObservationIgnored var changed: () -> Void = {}
+	var send: (Event) -> Void = { _ in }
+	/// Told whenever the chrome changes, by the page or by the person choosing a tab.
+	var changed: () -> Void = {}
 
 	func apply(_ state: State) {
 		tabs = state.tabs
@@ -67,11 +65,13 @@ final class Chrome {
 	func select(_ id: String) {
 		guard id != selected else { return }
 		selected = id
+		changed()
 		send(.tab(id))
 	}
 
 	func outdate() {
 		outdated = true
+		changed()
 	}
 
 	func perform(_ id: String) {

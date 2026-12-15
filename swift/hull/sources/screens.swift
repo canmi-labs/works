@@ -1,7 +1,7 @@
 import UIKit
 
 /// Screens the page describes and UIKit draws as the system's own, grouped lists in a navigation
-/// stack, the page sending the whole stack and the shell pushing and popping to it.
+/// stack for each tab, the page sending a whole stack and the shell pushing and popping to it.
 @MainActor
 final class Screens: NSObject, UINavigationControllerDelegate {
 	struct Screen: Decodable, Equatable {
@@ -60,43 +60,107 @@ final class Screens: NSObject, UINavigationControllerDelegate {
 	enum Event {
 		case select(screen: String, row: String)
 		case toggle(screen: String, row: String, on: Bool)
-		/// The person went back, by the button or the edge, to the stack as deep as `depth`.
-		case back(depth: Int)
+		/// The person went back, by the button or the edge, the stack of `tab` now as deep as `depth`.
+		case back(tab: String?, depth: Int)
 	}
 
-	let navigation = UINavigationController()
+	/// One stack, kept whole with its navigation while its tab is not the one chosen.
+	@MainActor
+	private final class Stack {
+		let navigation = UINavigationController()
+		var controllers: [ScreenController] = []
+	}
+
+	/// Where every stack stands, placed by the shell over its WebView, hidden while the tab chosen
+	/// has none.
+	let container = UIViewController()
 	var send: (Event) -> Void = { _ in }
-	private var controllers: [ScreenController] = []
+	/// Each tab's stack by the tab's id, a page under no tabs keeping its own under the empty one.
+	private var stacks: [String: Stack] = [:]
+	/// The tab chosen, whose stack is the one shown.
+	private var tab: String?
 	private var drawings: [String: UIImage] = [:]
 
 	override init() {
 		super.init()
-		navigation.delegate = self
-		navigation.navigationBar.prefersLargeTitles = true
-		navigation.view.isHidden = true
+		container.view.isHidden = true
 	}
 
-	/// The stack as the page sends it, the screens it keeps in place updated where they changed,
-	/// the rest pushed or popped with the system's own motion, none hiding the screens altogether.
-	func apply(_ stack: [Screen]) {
-		let kept = zip(controllers, stack).prefix { $0.screen.id == $1.id }.count
-		for (controller, screen) in zip(controllers, stack).prefix(kept) { controller.show(screen) }
+	/// The stack the page sends for `tab`, the screens it keeps updated in place where they changed,
+	/// the rest pushed or popped with the system's own motion while it shows, and none letting the
+	/// tab's stack go.
+	func apply(_ stack: [Screen], tab: String?) {
+		let key = tab ?? ""
+		guard !stack.isEmpty else {
+			drop(key)
+			arrange()
+			return
+		}
+		let held = stacks[key] ?? make(key)
+		let kept = zip(held.controllers, stack).prefix { $0.screen.id == $1.id }.count
+		for (controller, screen) in zip(held.controllers, stack).prefix(kept) {
+			controller.show(screen)
+		}
 		let made = stack.dropFirst(kept).map { ScreenController(screen: $0, screens: self) }
-		let next = Array(controllers.prefix(kept)) + made
-		let animated = !controllers.isEmpty && !stack.isEmpty && !navigation.view.isHidden
-		controllers = next
-		navigation.setViewControllers(next, animated: animated)
-		navigation.view.isHidden = stack.isEmpty
+		let next = Array(held.controllers.prefix(kept)) + made
+		let animated = !held.controllers.isEmpty && held === shown && !container.view.isHidden
+		held.controllers = next
+		held.navigation.setViewControllers(next, animated: animated)
+		arrange()
+	}
+
+	/// Shows the stack of `tab` the moment the person chooses it, before the page has followed.
+	func select(tab: String?) {
+		guard tab != self.tab else { return }
+		self.tab = tab
+		arrange()
+	}
+
+	/// Lets every stack go, as a page navigated away from leaves them.
+	func clear() {
+		for key in stacks.keys { drop(key) }
+		arrange()
+	}
+
+	private var shown: Stack? { stacks[tab ?? ""] }
+
+	private func make(_ key: String) -> Stack {
+		let held = Stack()
+		held.navigation.delegate = self
+		held.navigation.navigationBar.prefersLargeTitles = true
+		container.addChild(held.navigation)
+		held.navigation.view.frame = container.view.bounds
+		held.navigation.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+		container.view.addSubview(held.navigation.view)
+		held.navigation.didMove(toParent: container)
+		stacks[key] = held
+		return held
+	}
+
+	private func drop(_ key: String) {
+		guard let held = stacks.removeValue(forKey: key) else { return }
+		held.navigation.willMove(toParent: nil)
+		held.navigation.view.removeFromSuperview()
+		held.navigation.removeFromParent()
+	}
+
+	/// The chosen tab's stack alone in sight, the rest kept as they stand.
+	private func arrange() {
+		let shown = shown
+		for held in stacks.values { held.navigation.view.isHidden = held !== shown }
+		container.view.isHidden = shown == nil
 	}
 
 	func navigationController(
 		_ navigationController: UINavigationController, didShow _: UIViewController, animated _: Bool
 	) {
 		// Gone back by the person rather than the page, which is told how deep it now is.
-		let shown = navigationController.viewControllers.compactMap { $0 as? ScreenController }
-		guard shown.count < controllers.count else { return }
-		controllers = shown
-		send(.back(depth: shown.count))
+		guard let (key, held) = stacks.first(where: { $0.value.navigation === navigationController })
+		else { return }
+		let standing = navigationController.viewControllers.compactMap { $0 as? ScreenController }
+		guard standing.count < held.controllers.count else { return }
+		held.controllers = standing
+		send(.back(tab: key.isEmpty ? nil : key, depth: standing.count))
 	}
 
 	/// The page's drawing `url` names, read once and kept.
@@ -211,9 +275,20 @@ final class ScreenController: UIViewController, UICollectionViewDelegate {
 			guard let self, let row = self.rows[key] else { return }
 			self.configure(cell, as: row)
 		}
+		// A button's cell apart, as it reads as one button rather than a row of words.
+		let button = UICollectionView.CellRegistration<UICollectionViewListCell, String> {
+			[weak self] cell, _, key in
+			guard let self, let row = self.rows[key] else { return }
+			self.configure(cell, as: row)
+			cell.isAccessibilityElement = true
+			cell.accessibilityLabel = row.title
+			cell.accessibilityTraits = .button
+		}
 		let source = UICollectionViewDiffableDataSource<String, String>(collectionView: list) {
-			list, path, key in
-			list.dequeueConfiguredReusableCell(using: cell, for: path, item: key)
+			[weak self] list, path, key in
+			self?.rows[key]?.kind == .button
+				? list.dequeueConfiguredReusableCell(using: button, for: path, item: key)
+				: list.dequeueConfiguredReusableCell(using: cell, for: path, item: key)
 		}
 		let header = UICollectionView.SupplementaryRegistration<UICollectionViewListCell>(
 			elementKind: UICollectionView.elementKindSectionHeader
@@ -245,7 +320,8 @@ final class ScreenController: UIViewController, UICollectionViewDelegate {
 			content.textProperties.font = .preferredFont(forTextStyle: .title2).bold
 			content.secondaryText = row.subtitle
 			content.secondaryTextProperties.color = .secondaryLabel
-			content.image = row.icon.flatMap { screens?.drawing($0) }
+			// A face in waiting while the picture comes, so the row stands at its height at once.
+			content.image = row.icon.flatMap { screens?.drawing($0) } ?? face()
 			content.imageProperties.maximumSize = CGSize(width: 60, height: 60)
 			content.imageProperties.reservedLayoutSize = CGSize(width: 60, height: 60)
 			content.imageProperties.cornerRadius = 30
@@ -267,6 +343,8 @@ final class ScreenController: UIViewController, UICollectionViewDelegate {
 			content.secondaryText = row.value
 			content.image = tile(row)
 			content.imageToTextPadding = 14
+			content.directionalLayoutMargins.top = 12
+			content.directionalLayoutMargins.bottom = 12
 			cell.contentConfiguration = content
 			if row.kind == .toggle {
 				let toggle = UISwitch()
@@ -285,20 +363,40 @@ final class ScreenController: UIViewController, UICollectionViewDelegate {
 		}
 	}
 
-	/// The row's icon drawn white on a rounded tile of its tint, in this appearance's colors.
+	/// The row's icon drawn white on a rounded tile of its tint, in this appearance's colors, the
+	/// tile alone while the icon is still coming, as the system's settings size theirs.
 	private func tile(_ row: Screens.Row) -> UIImage? {
-		guard let icon = row.icon.flatMap({ screens?.drawing($0) }) else { return nil }
-		let side: CGFloat = 30
+		let icon = row.icon.flatMap { screens?.drawing($0) }
+		guard icon != nil || row.tint != nil else { return nil }
+		let side: CGFloat = 28
 		let ground = Screens.color(row.tint).resolvedColor(with: traitCollection)
 		return UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { _ in
 			ground.setFill()
 			UIBezierPath(
 				roundedRect: CGRect(x: 0, y: 0, width: side, height: side), cornerRadius: 7
 			).fill()
-			let glyph = 19.0
+			let glyph = 20.0
 			let at = (side - glyph) / 2
-			icon.withTintColor(.white, renderingMode: .alwaysOriginal)
+			icon?.withTintColor(.white, renderingMode: .alwaysOriginal)
 				.draw(in: CGRect(x: at, y: at, width: glyph, height: glyph))
+		}
+	}
+
+	/// A person's figure on a round gray ground, standing for a picture not yet come.
+	private func face() -> UIImage {
+		let side: CGFloat = 60
+		let ground = UIColor.systemGray3.resolvedColor(with: traitCollection)
+		let figure = UIImage(
+			systemName: "person.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 30))
+		return UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { _ in
+			ground.setFill()
+			UIBezierPath(ovalIn: CGRect(x: 0, y: 0, width: side, height: side)).fill()
+			guard let figure else { return }
+			let size = figure.size
+			figure.withTintColor(.white, renderingMode: .alwaysOriginal).draw(
+				in: CGRect(
+					x: (side - size.width) / 2, y: (side - size.height) / 2, width: size.width,
+					height: size.height))
 		}
 	}
 

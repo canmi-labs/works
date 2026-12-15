@@ -1,14 +1,13 @@
+import Foundation
 import Network
-import Observation
 
 /// Whether the device has a usable network path, as the system reports it.
 @MainActor
-@Observable
 final class Connection {
 	private(set) var online = true
 
-	@ObservationIgnored var changed: (Bool) -> Void = { _ in }
-	@ObservationIgnored private let monitor = NWPathMonitor()
+	var changed: (Bool) -> Void = { _ in }
+	private let monitor = NWPathMonitor()
 
 	init() {
 		monitor.pathUpdateHandler = { [weak self] path in

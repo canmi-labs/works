@@ -1,4 +1,4 @@
-import SwiftUI
+import UIKit
 import WebKit
 
 /// The channel between the page and the shell, messageHandlers.hull on the page.
@@ -15,14 +15,15 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 	private enum Message: Decodable {
 		case chrome(Chrome.State)
 		case controls([Controls.Control])
-		case screens([Screens.Screen])
+		/// A stack of screens, for the tab it names or for a page under no tabs.
+		case screens([Screens.Screen], tab: String?)
 		case open(URL)
 		case authenticate(URL, scheme: String)
 		case haptic(String)
 		case outdated
 
 		enum CodingKeys: String, CodingKey {
-			case type, chrome, controls, screens, url, scheme, style
+			case type, chrome, controls, screens, tab, url, scheme, style
 		}
 
 		init(from decoder: any Decoder) throws {
@@ -32,7 +33,9 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 			case "controls":
 				self = .controls(try container.decode([Controls.Control].self, forKey: .controls))
 			case "screens":
-				self = .screens(try container.decode([Screens.Screen].self, forKey: .screens))
+				self = .screens(
+					try container.decode([Screens.Screen].self, forKey: .screens),
+					tab: try container.decodeIfPresent(String.self, forKey: .tab))
 			case "open": self = .open(try container.decode(URL.self, forKey: .url))
 			case "authenticate":
 				self = .authenticate(
@@ -80,11 +83,11 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 		do {
 			switch try JSONDecoder().decode(Message.self, from: data) {
 			case .chrome(let state):
-				withAnimation(.bouncy) { chrome.apply(state) }
+				chrome.apply(state)
 			case .controls(let set):
 				controls.apply(set)
-			case .screens(let stack):
-				screens.apply(stack)
+			case .screens(let stack, let tab):
+				screens.apply(stack, tab: tab)
 			case .open(let url):
 				open(url)
 			case .authenticate(let url, let scheme):
@@ -97,7 +100,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 			case .haptic(let style):
 				haptic(style)
 			case .outdated:
-				withAnimation(.bouncy) { chrome.outdate() }
+				chrome.outdate()
 			}
 			return (nil, nil)
 		} catch {
@@ -126,7 +129,10 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 		case .select(let screen, let row): send(["type": "select", "screen": screen, "row": row])
 		case .toggle(let screen, let row, let on):
 			send(["type": "toggle", "screen": screen, "row": row, "on": on])
-		case .back(let depth): send(["type": "back", "depth": depth])
+		case .back(let tab, let depth):
+			var event: [String: Any] = ["type": "back", "depth": depth]
+			if let tab { event["tab"] = tab }
+			send(event)
 		}
 	}
 

@@ -1,6 +1,5 @@
 import AuthenticationServices
 import SafariServices
-import SwiftUI
 import UIKit
 import WebKit
 
@@ -16,15 +15,14 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 	private lazy var bridge = Bridge(
 		chrome: chrome, controls: controls, screens: screens, configuration: configuration)
 	private lazy var webView = makeWebView()
-	private lazy var tabs = UIHostingController(rootView: ChromeView(chrome: chrome))
+	private lazy var action = ActionButton(chrome: chrome)
 	/// The system's own bar of tabs, as the page's chrome names them, hidden while it names none.
 	private let tabBar = UITabBar()
 	/// The action's foot, on the bar of tabs while it stands and on the safe area while it does not.
 	private var actionOverBar: NSLayoutConstraint?
 	private var actionOverSafeArea: NSLayoutConstraint?
-	private lazy var status = UIHostingController(
-		rootView: StatusView(connection: connection, chrome: chrome))
-	private var fallback: UIHostingController<FallbackView>?
+	private let status = StatusPill()
+	private var fallback: FallbackView?
 	private var sent: Bridge.Insets?
 	/// Whether a page has been drawn, after which a failed load leaves it standing as Safari does.
 	private var shown = false
@@ -61,16 +59,17 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 		])
 
 		// The screens the page describes stand over its WebView and under the chrome.
-		addChild(screens.navigation)
-		screens.navigation.view.translatesAutoresizingMaskIntoConstraints = false
-		view.addSubview(screens.navigation.view)
+		let held = screens.container
+		addChild(held)
+		held.view.translatesAutoresizingMaskIntoConstraints = false
+		view.addSubview(held.view)
 		NSLayoutConstraint.activate([
-			screens.navigation.view.topAnchor.constraint(equalTo: view.topAnchor),
-			screens.navigation.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-			screens.navigation.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-			screens.navigation.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+			held.view.topAnchor.constraint(equalTo: view.topAnchor),
+			held.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+			held.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+			held.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
 		])
-		screens.navigation.didMove(toParent: self)
+		held.didMove(toParent: self)
 		screens.send = { [weak bridge] event in bridge?.emit(event) }
 
 		tabBar.translatesAutoresizingMaskIntoConstraints = false
@@ -83,19 +82,23 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 			tabBar.bottomAnchor.constraint(equalTo: view.bottomAnchor),
 		])
 
-		float(tabs)
-		actionOverBar = tabs.view.bottomAnchor.constraint(equalTo: tabBar.topAnchor, constant: -8)
-		actionOverSafeArea = tabs.view.bottomAnchor.constraint(
+		view.addSubview(action)
+		action.centerXAnchor.constraint(equalTo: view.centerXAnchor).isActive = true
+		actionOverBar = action.bottomAnchor.constraint(equalTo: tabBar.topAnchor, constant: -8)
+		actionOverSafeArea = action.bottomAnchor.constraint(
 			equalTo: view.safeAreaLayoutGuide.bottomAnchor)
 		actionOverSafeArea?.isActive = true
-		float(status)
-		status.view.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor).isActive = true
+		view.addSubview(status)
+		NSLayoutConstraint.activate([
+			status.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+			status.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+		])
 
 		let edge = UIScrollEdgeElementContainerInteraction()
 		edge.scrollView = webView.scrollView
 		edge.edge = .bottom
 		tabBar.addInteraction(edge)
-		chrome.changed = { [weak self] in self?.drawTabs() }
+		chrome.changed = { [weak self] in self?.chromeChanged() }
 
 		bridge.webView = webView
 		chrome.send = { [weak bridge] event in bridge?.emit(event) }
@@ -107,6 +110,7 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 			return try await self.authenticate(at: url, scheme: scheme)
 		}
 		connection.changed = { [weak self] online in
+			self?.showStatus()
 			if online { self?.recover() }
 		}
 	}
@@ -155,8 +159,8 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 		let bar =
 			tabBar.isHidden ? 0 : view.bounds.maxY - tabBar.frame.minY - view.safeAreaInsets.bottom
 		let inset = UIEdgeInsets(top: 0, left: 0, bottom: max(bar, 0), right: 0)
-		if screens.navigation.additionalSafeAreaInsets != inset {
-			screens.navigation.additionalSafeAreaInsets = inset
+		if screens.container.additionalSafeAreaInsets != inset {
+			screens.container.additionalSafeAreaInsets = inset
 		}
 		pushInsets()
 	}
@@ -192,9 +196,8 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 		shown = true
 		// The page navigated from leaves its controls and screens behind, the new one sending its own.
 		controls.clear()
-		screens.apply([])
-		fallback?.view.removeFromSuperview()
-		fallback?.removeFromParent()
+		screens.clear()
+		fallback?.removeFromSuperview()
 		fallback = nil
 	}
 
@@ -268,16 +271,13 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 		// WebKit's code for a load the navigation policy took over, as a link sent to the browser.
 		let interrupted = error.domain == "WebKitErrorDomain" && error.code == 102
 		guard !cancelled, !interrupted, !shown, fallback == nil else { return }
-		let host = UIHostingController(
-			rootView: FallbackView(host: configuration.start.host() ?? "the app", detail: detail(error)) {
-				[weak self] in self?.load()
-			})
-		addChild(host)
-		host.view.frame = view.bounds
-		host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-		view.insertSubview(host.view, aboveSubview: webView)
-		host.didMove(toParent: self)
-		fallback = host
+		let standing = FallbackView(
+			host: configuration.start.host() ?? "the app", detail: detail(error)
+		) { [weak self] in self?.load() }
+		standing.frame = view.bounds
+		standing.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+		view.insertSubview(standing, aboveSubview: webView)
+		fallback = standing
 	}
 
 	/// A failed load's domain, code and words, for a development build to show and print.
@@ -291,17 +291,20 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 		#endif
 	}
 
-	private func float(_ host: UIHostingController<some View>) {
-		host.sizingOptions = .intrinsicContentSize
-		host.view.backgroundColor = .clear
-		host.view.translatesAutoresizingMaskIntoConstraints = false
-		addChild(host)
-		view.addSubview(host.view)
-		host.didMove(toParent: self)
-		host.view.centerXAnchor.constraint(equalTo: view.centerXAnchor).isActive = true
+	/// The chrome as it now stands, its bar of tabs, its action, its status and the chosen tab's
+	/// screens, shown the moment a tab is chosen rather than once the page follows.
+	private func chromeChanged() {
+		drawTabs()
+		action.update()
+		showStatus()
+		screens.select(tab: chrome.selected)
+		view.setNeedsLayout()
 	}
 
-	/// Tells the page how much of it the chrome covers, so its content pads clear of the glass.
+	private func showStatus() {
+		status.update(online: connection.online, outdated: chrome.outdated)
+	}
+
 	/// The system's bar as the page's chrome names its tabs, kept as it is where they are the same.
 	private func drawTabs() {
 		let named = chrome.tabs
@@ -337,12 +340,12 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 		chrome.select(chrome.tabs[at].id)
 	}
 
+	/// Tells the page how much of it the chrome covers, so its content pads clear of the glass.
 	private func pushInsets() {
 		// How much the chrome covers, from the bar of tabs or the action, whichever stands higher.
-		let action = tabs.view.frame
 		let covered = [
 			tabBar.isHidden ? nil : tabBar.frame.minY,
-			action.height > 0 ? action.minY : nil,
+			action.isHidden ? nil : action.frame.minY,
 		].compactMap { $0 }.min()
 		let bottom = covered.map { view.bounds.maxY - $0 } ?? view.safeAreaInsets.bottom
 		let insets = Bridge.Insets(top: view.safeAreaInsets.top, bottom: bottom)
