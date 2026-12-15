@@ -112,8 +112,11 @@ final class Screens: NSObject, UINavigationControllerDelegate {
 		let made = stack.dropFirst(kept).map { ScreenController(screen: $0, screens: self) }
 		let next = Array(held.controllers.prefix(kept)) + made
 		let animated = !held.controllers.isEmpty && held === shown && !container.view.isHidden
+		// Only a screen come or gone moves the stack, as setting it again ends a push in flight.
+		let moved =
+			next.count != held.controllers.count || zip(next, held.controllers).contains { $0 !== $1 }
 		held.controllers = next
-		held.navigation.setViewControllers(next, animated: animated)
+		if moved { held.navigation.setViewControllers(next, animated: animated) }
 		arrange()
 	}
 
@@ -301,14 +304,14 @@ final class ScreenController: UIViewController, UICollectionViewDelegate {
 		let header = UICollectionView.SupplementaryRegistration<UICollectionViewListCell>(
 			elementKind: UICollectionView.elementKindSectionHeader
 		) { [weak self] view, _, path in
-			var content = UIListContentConfiguration.groupedHeader()
+			var content = UIListContentConfiguration.header()
 			content.text = self?.screen.sections[safe: path.section]?.title
 			view.contentConfiguration = content
 		}
 		let footer = UICollectionView.SupplementaryRegistration<UICollectionViewListCell>(
 			elementKind: UICollectionView.elementKindSectionFooter
 		) { [weak self] view, _, path in
-			var content = UIListContentConfiguration.groupedFooter()
+			var content = UIListContentConfiguration.footer()
 			content.text = self?.screen.sections[safe: path.section]?.footer
 			view.contentConfiguration = content
 		}
