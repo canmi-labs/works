@@ -7,6 +7,8 @@ final class Screens: NSObject, UINavigationControllerDelegate {
 	struct Screen: Decodable, Equatable {
 		let id: String
 		let title: String
+		/// `inline` for a title small in the bar, as a screen led by its own `hero` has, else large.
+		let heading: String?
 		let sections: [Section]
 	}
 
@@ -18,14 +20,15 @@ final class Screens: NSObject, UINavigationControllerDelegate {
 	}
 
 	struct Row: Decodable, Equatable {
-		/// A row leading on with a chevron, a button, a switch, a person's own at the top, or a value
-		/// read and copied but never pressed.
+		/// A row leading on with a chevron, a button, a switch, a person's own at the top, a value
+		/// read and copied but never pressed, or a screen's own head, its icon large over its words.
 		enum Kind: String, Decodable {
 			case link
 			case button
 			case toggle
 			case profile
 			case value
+			case hero
 		}
 
 		let id: String
@@ -34,8 +37,11 @@ final class Screens: NSObject, UINavigationControllerDelegate {
 		let subtitle: String?
 		/// What it holds, in the secondary color at its trailing edge.
 		let value: String?
-		/// The page's own drawing, a PNG data URL at three times its points.
+		/// The page's own drawing, a PNG data URL at three times its points, a mark beside a value
+		/// where it has no tile.
 		let icon: String?
+		/// The drawing in the dark appearance, where it differs from `icon`.
+		let iconDark: String?
 		/// The tile under the icon, a system color by its name, the icon drawn white on it.
 		let tint: String?
 		let destructive: Bool
@@ -44,7 +50,7 @@ final class Screens: NSObject, UINavigationControllerDelegate {
 		let confirm: String?
 
 		enum CodingKeys: String, CodingKey {
-			case id, kind, title, subtitle, value, icon, tint, destructive, on, confirm
+			case id, kind, title, subtitle, value, icon, iconDark, tint, destructive, on, confirm
 		}
 
 		init(from decoder: any Decoder) throws {
@@ -55,14 +61,15 @@ final class Screens: NSObject, UINavigationControllerDelegate {
 			subtitle = try container.decodeIfPresent(String.self, forKey: .subtitle)
 			value = try container.decodeIfPresent(String.self, forKey: .value)
 			icon = try container.decodeIfPresent(String.self, forKey: .icon)
+			iconDark = try container.decodeIfPresent(String.self, forKey: .iconDark)
 			tint = try container.decodeIfPresent(String.self, forKey: .tint)
 			destructive = try container.decodeIfPresent(Bool.self, forKey: .destructive) ?? false
 			on = try container.decodeIfPresent(Bool.self, forKey: .on) ?? false
 			confirm = try container.decodeIfPresent(String.self, forKey: .confirm)
 		}
 
-		/// Whether a press reaches the page, as a switch takes its own and a value takes none.
-		var pressed: Bool { kind != .toggle && kind != .value }
+		/// Whether a press reaches the page, as a switch takes its own and a value and a head none.
+		var pressed: Bool { kind != .toggle && kind != .value && kind != .hero }
 	}
 
 	enum Event {
@@ -220,7 +227,11 @@ final class ScreenController: UIViewController, UICollectionViewDelegate {
 		self.screens = screens
 		super.init(nibName: nil, bundle: nil)
 		navigationItem.title = screen.title
-		navigationItem.largeTitleDisplayMode = .always
+		navigationItem.largeTitleDisplayMode = Self.heading(screen)
+	}
+
+	private static func heading(_ screen: Screens.Screen) -> UINavigationItem.LargeTitleDisplayMode {
+		screen.heading == "inline" ? .never : .always
 	}
 
 	@available(*, unavailable)
@@ -247,6 +258,7 @@ final class ScreenController: UIViewController, UICollectionViewDelegate {
 		guard screen != self.screen else { return }
 		self.screen = screen
 		navigationItem.title = screen.title
+		navigationItem.largeTitleDisplayMode = Self.heading(screen)
 		if isViewLoaded { draw(animated: true, again: true) }
 	}
 
@@ -295,11 +307,23 @@ final class ScreenController: UIViewController, UICollectionViewDelegate {
 			cell.accessibilityLabel = row.title
 			cell.accessibilityTraits = .button
 		}
+		// A head's cell apart, standing on the screen's own ground rather than in a group.
+		let hero = UICollectionView.CellRegistration<UICollectionViewListCell, String> {
+			[weak self] cell, _, key in
+			guard let self, let row = self.rows[key] else { return }
+			cell.backgroundConfiguration = .clear()
+			cell.contentConfiguration = Hero(
+				image: self.tile(row, side: 64, glyph: 38, corner: 15), title: row.title,
+				subtitle: row.subtitle)
+			cell.accessories = []
+		}
 		let source = UICollectionViewDiffableDataSource<String, String>(collectionView: list) {
 			[weak self] list, path, key in
-			self?.rows[key]?.kind == .button
-				? list.dequeueConfiguredReusableCell(using: button, for: path, item: key)
-				: list.dequeueConfiguredReusableCell(using: cell, for: path, item: key)
+			switch self?.rows[key]?.kind {
+			case .button: list.dequeueConfiguredReusableCell(using: button, for: path, item: key)
+			case .hero: list.dequeueConfiguredReusableCell(using: hero, for: path, item: key)
+			default: list.dequeueConfiguredReusableCell(using: cell, for: path, item: key)
+			}
 		}
 		let header = UICollectionView.SupplementaryRegistration<UICollectionViewListCell>(
 			elementKind: UICollectionView.elementKindSectionHeader
@@ -332,7 +356,7 @@ final class ScreenController: UIViewController, UICollectionViewDelegate {
 			content.secondaryText = row.subtitle
 			content.secondaryTextProperties.color = .secondaryLabel
 			// A face in waiting while the picture comes, so the row stands at its height at once.
-			content.image = row.icon.flatMap { screens?.drawing($0) } ?? face()
+			content.image = drawing(row) ?? face()
 			content.imageProperties.maximumSize = CGSize(width: 60, height: 60)
 			content.imageProperties.reservedLayoutSize = CGSize(width: 60, height: 60)
 			content.imageProperties.cornerRadius = 30
@@ -348,12 +372,16 @@ final class ScreenController: UIViewController, UICollectionViewDelegate {
 			content.textProperties.color = row.destructive ? .systemRed : .tintColor
 			cell.contentConfiguration = content
 			cell.accessories = []
+		case .hero:
+			break
 		case .link, .toggle, .value:
 			// A subtitle stands under the title, the value then a label of its own at the edge.
 			var content =
 				row.subtitle == nil ? UIListContentConfiguration.valueCell() : .subtitleCell()
 			content.text = row.title
-			content.image = tile(row)
+			// An icon with no tile is a mark beside the value it names, as a provider's beside its name.
+			let mark = row.tint == nil ? drawing(row) : nil
+			content.image = mark == nil ? tile(row) : nil
 			content.imageToTextPadding = 14
 			content.directionalLayoutMargins.top = row.subtitle == nil ? 12 : 10
 			content.directionalLayoutMargins.bottom = row.subtitle == nil ? 12 : 10
@@ -364,6 +392,9 @@ final class ScreenController: UIViewController, UICollectionViewDelegate {
 				if let value = row.value {
 					trailing.append(.label(text: value, options: .init(tintColor: .secondaryLabel)))
 				}
+			} else if let mark, let value = row.value {
+				content.secondaryAttributedText = Self.marked(
+					value, mark, font: content.secondaryTextProperties.font)
 			} else {
 				content.secondaryText = row.value
 			}
@@ -387,22 +418,38 @@ final class ScreenController: UIViewController, UICollectionViewDelegate {
 		}
 	}
 
+	/// The row's drawing for this appearance, its dark one where the appearance is dark.
+	private func drawing(_ row: Screens.Row) -> UIImage? {
+		let dark = traitCollection.userInterfaceStyle == .dark
+		return ((dark ? row.iconDark : nil) ?? row.icon).flatMap { screens?.drawing($0) }
+	}
+
+	/// `value` led by `mark`, sized to the words and centered on their capitals.
+	private static func marked(_ value: String, _ mark: UIImage, font: UIFont) -> NSAttributedString {
+		let side = font.lineHeight * 0.85
+		let attachment = NSTextAttachment(image: mark)
+		attachment.bounds = CGRect(x: 0, y: (font.capHeight - side) / 2, width: side, height: side)
+		let words = NSMutableAttributedString(attachment: attachment)
+		words.append(NSAttributedString(string: "  \(value)"))
+		return words
+	}
+
 	/// The row's icon drawn white on a rounded tile of its tint, in this appearance's colors, the
 	/// tile alone while the icon is still coming, as the system's settings size theirs.
-	private func tile(_ row: Screens.Row) -> UIImage? {
-		let icon = row.icon.flatMap { screens?.drawing($0) }
+	private func tile(
+		_ row: Screens.Row, side: CGFloat = 28, glyph: CGFloat = 20, corner: CGFloat = 7
+	) -> UIImage? {
+		let icon = drawing(row)
 		guard icon != nil || row.tint != nil else { return nil }
-		let side: CGFloat = 28
 		let tint = Screens.color(row.tint).resolvedColor(with: traitCollection)
 		// The system's continuous corner, as its own icons round theirs, rather than a circle's arc.
 		let ground = CALayer()
 		ground.frame = CGRect(x: 0, y: 0, width: side, height: side)
 		ground.backgroundColor = tint.cgColor
-		ground.cornerRadius = 7
+		ground.cornerRadius = corner
 		ground.cornerCurve = .continuous
 		return UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { context in
 			ground.render(in: context.cgContext)
-			let glyph = 20.0
 			let at = (side - glyph) / 2
 			icon?.withTintColor(.white, renderingMode: .alwaysOriginal)
 				.draw(in: CGRect(x: at, y: at, width: glyph, height: glyph))
@@ -482,5 +529,68 @@ extension UIFont {
 	/// The same font in its bold weight.
 	fileprivate var bold: UIFont {
 		fontDescriptor.withSymbolicTraits(.traitBold).map { UIFont(descriptor: $0, size: 0) } ?? self
+	}
+}
+
+/// A screen's own head, its icon large over its title and a line under it, centered on the
+/// screen's ground as the system's own details of a device stand.
+private struct Hero: UIContentConfiguration {
+	var image: UIImage?
+	var title: String
+	var subtitle: String?
+
+	func makeContentView() -> any UIView & UIContentView { HeroView(configuration: self) }
+	func updated(for state: any UIConfigurationState) -> Hero { self }
+}
+
+private final class HeroView: UIView, UIContentView {
+	private let picture = UIImageView()
+	private let title = UILabel()
+	private let subtitle = UILabel()
+
+	var configuration: any UIContentConfiguration {
+		didSet { apply() }
+	}
+
+	init(configuration: Hero) {
+		self.configuration = configuration
+		super.init(frame: .zero)
+		picture.contentMode = .scaleAspectFit
+		title.font = .preferredFont(forTextStyle: .title2).bold
+		subtitle.font = .preferredFont(forTextStyle: .subheadline)
+		subtitle.textColor = .secondaryLabel
+		for label in [title, subtitle] {
+			label.textAlignment = .center
+			label.numberOfLines = 0
+			label.adjustsFontForContentSizeCategory = true
+		}
+		let column = UIStackView(arrangedSubviews: [picture, title, subtitle])
+		column.axis = .vertical
+		column.alignment = .center
+		column.spacing = 4
+		column.setCustomSpacing(12, after: picture)
+		column.translatesAutoresizingMaskIntoConstraints = false
+		addSubview(column)
+		NSLayoutConstraint.activate([
+			picture.widthAnchor.constraint(equalToConstant: 64),
+			picture.heightAnchor.constraint(equalToConstant: 64),
+			column.topAnchor.constraint(equalTo: layoutMarginsGuide.topAnchor),
+			column.bottomAnchor.constraint(equalTo: layoutMarginsGuide.bottomAnchor),
+			column.leadingAnchor.constraint(equalTo: layoutMarginsGuide.leadingAnchor),
+			column.trailingAnchor.constraint(equalTo: layoutMarginsGuide.trailingAnchor),
+		])
+		apply()
+	}
+
+	@available(*, unavailable)
+	required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+	private func apply() {
+		guard let hero = configuration as? Hero else { return }
+		picture.image = hero.image
+		picture.isHidden = hero.image == nil
+		title.text = hero.title
+		subtitle.text = hero.subtitle
+		subtitle.isHidden = hero.subtitle == nil
 	}
 }

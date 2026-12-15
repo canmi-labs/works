@@ -89,11 +89,14 @@ where the person closed it. Nothing of the sign-in is the shell's, so it serves 
 of 2026-12-15: a list, a navigation and a control the system draws as standard are the system's,
 never a web page made to look like them, and the page keeps every decision, so its logic stays in
 TypeScript while the shell holds no app's own. It posts `screens`, the whole stack from its root,
-for the `tab` it names or, under no tabs, for none, each screen an `id`, a `title` and its `sections`, each section an `id`, an optional `title` and
+for the `tab` it names or, under no tabs, for none, each screen an `id`, a `title`, large unless its `heading` is `inline`, and its `sections`, each section an `id`, an optional `title` and
 `footer` and its `rows`, each row an `id`, a `kind`, `link` leading on with a chevron, `button`,
-`toggle`, `profile`, a person's own at the top, or `value`, read and copied from its menu but never
-pressed, and its `title`, `subtitle` under it, `value` at its edge, `icon`, the page's own drawing,
-`tint`, a system color by its name for the tile under its icon, `destructive`, `on` and `confirm`,
+`toggle`, `profile`, a person's own at the top, `value`, read and copied from its menu but never
+pressed, or `hero`, a screen's own head, its icon large on its tile over its title and subtitle,
+centered on the screen's ground as the system's details of a device stand, and its `title`,
+`subtitle` under it, `value` at its edge, `icon`, the page's own drawing, a mark beside the value
+where it has no tile, and `iconDark` where the dark appearance draws it apart, `tint`, a system
+color by its name for the tile under its icon, `destructive`, `on` and `confirm`,
 the words of the action the system's own sheet asks before a press is sent. The shell draws them as grouped lists in its own navigation, large titled,
 over the WebView and under the chrome, keeping a screen whose id stands where it stood and drawing
 anew only the rows that changed, pushing and popping to the rest with the system's own motion; an
