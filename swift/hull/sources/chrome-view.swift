@@ -28,7 +28,7 @@ struct ChromeView: View {
 					withAnimation(.bouncy(duration: 0.35)) { chrome.select(tab.id) }
 				} label: {
 					VStack(spacing: 3) {
-						Image(systemName: tab.symbol).font(.system(size: 19, weight: .semibold))
+						glyph(icon: tab.icon, symbol: tab.symbol, size: 19)
 						Text(tab.title).font(.system(size: 10, weight: .semibold))
 					}
 					.frame(width: 76, height: 54)
@@ -49,12 +49,21 @@ struct ChromeView: View {
 		.glassEffect(.regular.interactive(), in: .capsule)
 	}
 
+	/// The page's own drawing where it gave one, at `size` points, else the system's symbol.
+	@ViewBuilder
+	private func glyph(icon: String?, symbol: String?, size: CGFloat) -> some View {
+		if let icon, let image = chrome.drawing(icon) {
+			Image(uiImage: image).resizable().scaledToFit().frame(width: size + 3, height: size + 3)
+		} else if let symbol {
+			Image(systemName: symbol).font(.system(size: size, weight: .semibold))
+		}
+	}
+
 	private func button(_ action: Chrome.Action) -> some View {
 		Button {
 			chrome.perform(action.id)
 		} label: {
-			Image(systemName: action.symbol)
-				.font(.system(size: 21, weight: .semibold))
+			glyph(icon: action.icon, symbol: action.symbol, size: 21)
 				.frame(width: 62, height: 62)
 				.contentShape(.circle)
 		}

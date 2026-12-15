@@ -37,6 +37,10 @@ where both hold, and the shell answers through `window.hull.receive`, with `tab`
 and `insets`. **A message is taken only from the main frame of a host the configuration keeps**, so
 a page a redirect wandered to drives nothing. The chrome the page sends replaces what was there,
 and `insets` says how much of the page the chrome covers, so its content pads clear of the glass.
+**The chrome is a bar of `tabs`, each an `id` and a `title`, the `selected` one's id, and one
+`action`**, a tab or the action drawn by its `icon`, the page's own drawing as a control's is,
+tinted as text and the selected tab's in the tint, or by a system `symbol` where it gives none; a
+tap answers with `tab` or `action` and the id.
 
 ## A native control stands where the page laid out its place
 
