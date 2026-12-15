@@ -369,12 +369,15 @@ final class ScreenController: UIViewController, UICollectionViewDelegate {
 		let icon = row.icon.flatMap { screens?.drawing($0) }
 		guard icon != nil || row.tint != nil else { return nil }
 		let side: CGFloat = 28
-		let ground = Screens.color(row.tint).resolvedColor(with: traitCollection)
-		return UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { _ in
-			ground.setFill()
-			UIBezierPath(
-				roundedRect: CGRect(x: 0, y: 0, width: side, height: side), cornerRadius: 7
-			).fill()
+		let tint = Screens.color(row.tint).resolvedColor(with: traitCollection)
+		// The system's continuous corner, as its own icons round theirs, rather than a circle's arc.
+		let ground = CALayer()
+		ground.frame = CGRect(x: 0, y: 0, width: side, height: side)
+		ground.backgroundColor = tint.cgColor
+		ground.cornerRadius = 7
+		ground.cornerCurve = .continuous
+		return UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { context in
+			ground.render(in: context.cgContext)
 			let glyph = 20.0
 			let at = (side - glyph) / 2
 			icon?.withTintColor(.white, renderingMode: .alwaysOriginal)
