@@ -9,13 +9,28 @@ final class Screens: NSObject, UINavigationControllerDelegate {
 		let title: String
 		/// `inline` for a title small in the bar, as a screen led by its own `hero` has, else large.
 		let heading: String?
+		/// The button at the bar's trailing edge, as an edit's Save, none where it has no such act.
+		let button: Button?
+		/// The words a search of the screen's rows shows while nothing is typed, none where it has
+		/// no search.
+		let search: String?
 		let sections: [Section]
+	}
+
+	struct Button: Decodable, Equatable {
+		let title: String
+		let enabled: Bool?
+		/// The action the system's sheet asks before a press is sent, with words of its own above it.
+		let confirm: String?
+		let warning: String?
 	}
 
 	struct Section: Decodable, Equatable {
 		let id: String
 		let title: String?
 		let footer: String?
+		/// What went wrong, said in red where the footer would stand.
+		let problem: String?
 		let rows: [Row]
 	}
 
@@ -29,6 +44,10 @@ final class Screens: NSObject, UINavigationControllerDelegate {
 			case profile
 			case value
 			case hero
+			/// One of a list's options, checked where it is the one chosen.
+			case choice
+			/// Words the person types, told to the page as they change.
+			case field
 		}
 
 		let id: String
@@ -48,9 +67,14 @@ final class Screens: NSObject, UINavigationControllerDelegate {
 		let on: Bool
 		/// The words of the action the person confirms in the system's sheet before a press is sent.
 		let confirm: String?
+		/// What the sheet says above the action, where it asks more than the action's words.
+		let warning: String?
+		/// How a field takes words, `plain` for a handle typed as is, else as a name is written.
+		let typing: String?
 
 		enum CodingKeys: String, CodingKey {
 			case id, kind, title, subtitle, value, icon, iconDark, tint, destructive, on, confirm
+			case warning, typing
 		}
 
 		init(from decoder: any Decoder) throws {
@@ -66,10 +90,13 @@ final class Screens: NSObject, UINavigationControllerDelegate {
 			destructive = try container.decodeIfPresent(Bool.self, forKey: .destructive) ?? false
 			on = try container.decodeIfPresent(Bool.self, forKey: .on) ?? false
 			confirm = try container.decodeIfPresent(String.self, forKey: .confirm)
+			warning = try container.decodeIfPresent(String.self, forKey: .warning)
+			typing = try container.decodeIfPresent(String.self, forKey: .typing)
 		}
 
-		/// Whether a press reaches the page, as a switch takes its own and a value and a head none.
-		var pressed: Bool { kind != .toggle && kind != .value && kind != .hero }
+		/// Whether a press reaches the page, as a switch and a field take their own and a value and
+		/// a head none.
+		var pressed: Bool { ![.toggle, .value, .hero, .field].contains(kind) }
 	}
 
 	enum Event {
@@ -77,6 +104,12 @@ final class Screens: NSObject, UINavigationControllerDelegate {
 		case toggle(screen: String, row: String, on: Bool)
 		/// The person went back, by the button or the edge, the stack of `tab` now as deep as `depth`.
 		case back(tab: String?, depth: Int)
+		/// A field's words as they now stand.
+		case edit(screen: String, row: String, text: String)
+		/// The bar's button pressed, confirmed first where it asks so.
+		case button(screen: String)
+		/// The words searched for as they now stand, empty once the search is put away.
+		case search(screen: String, text: String)
 	}
 
 	/// One stack, kept whole with its navigation while its tab is not the one chosen.
@@ -121,6 +154,8 @@ final class Screens: NSObject, UINavigationControllerDelegate {
 		// Only a screen come or gone moves the stack, as setting it again ends a push in flight.
 		let moved =
 			next.count != held.controllers.count || zip(next, held.controllers).contains { $0 !== $1 }
+		// A screen leaving puts its search away first, as the navigation holds a searching one still.
+		for gone in held.controllers.dropFirst(kept) { gone.endSearch() }
 		held.controllers = next
 		if moved { held.navigation.setViewControllers(next, animated: animated) }
 		arrange()
@@ -213,7 +248,7 @@ final class Screens: NSObject, UINavigationControllerDelegate {
 
 /// One screen of the stack, a grouped list as the system's settings draw theirs.
 @MainActor
-final class ScreenController: UIViewController, UICollectionViewDelegate {
+final class ScreenController: UIViewController, UICollectionViewDelegate, UISearchResultsUpdating {
 	private(set) var screen: Screens.Screen
 	private weak var screens: Screens?
 	private var list: UICollectionView!
@@ -238,6 +273,8 @@ final class ScreenController: UIViewController, UICollectionViewDelegate {
 	/// The screen's title, kept for the back button and VoiceOver, shown in the bar at once or, under
 	/// a head that says it already, only once the head has gone under the bar.
 	private func title(_ screen: Screens.Screen) {
+		bar(screen)
+		searchable(screen)
 		navigationItem.title = screen.title
 		navigationItem.largeTitleDisplayMode = Self.heading(screen)
 		guard screen.sections.first?.rows.first?.kind == .hero else {
@@ -334,6 +371,7 @@ final class ScreenController: UIViewController, UICollectionViewDelegate {
 		let changed = rows.filter { again || before[$0.key] != $0.value }.map(\.key)
 		snapshot.reconfigureItems(changed.filter { snapshot.itemIdentifiers.contains($0) })
 		source.apply(snapshot, animatingDifferences: animated)
+		if again { rewordSections() }
 	}
 
 	/// Each section with the system's grouped header and footer where it has them.
@@ -342,7 +380,8 @@ final class ScreenController: UIViewController, UICollectionViewDelegate {
 			var configuration = UICollectionLayoutListConfiguration(appearance: .insetGrouped)
 			let section = self?.screen.sections[safe: index]
 			configuration.headerMode = section?.title == nil ? .none : .supplementary
-			configuration.footerMode = section?.footer == nil ? .none : .supplementary
+			let foot = section?.problem ?? section?.footer
+			configuration.footerMode = foot == nil ? .none : .supplementary
 			return .list(using: configuration, layoutEnvironment: environment)
 		}
 	}
@@ -367,9 +406,24 @@ final class ScreenController: UIViewController, UICollectionViewDelegate {
 			[weak self] cell, _, key in
 			guard let self, let row = self.rows[key] else { return }
 			cell.backgroundConfiguration = .clear()
+			// A tinted head is a tile, else the page's own picture, as a person's face, as drawn.
+			let image =
+				row.tint == nil ? self.drawing(row) : self.tile(row, side: 64, glyph: 38, corner: 15)
 			cell.contentConfiguration = Hero(
-				image: self.tile(row, side: 64, glyph: 38, corner: 15), title: row.title,
-				subtitle: row.subtitle)
+				image: image, side: row.tint == nil ? 80 : 64, title: row.title, subtitle: row.subtitle)
+			cell.accessories = []
+		}
+		// A field's cell apart, its words the person's own while they type.
+		let field = UICollectionView.CellRegistration<UICollectionViewListCell, String> {
+			[weak self] cell, _, key in
+			guard let self, let row = self.rows[key] else { return }
+			let screen = self.screen.id
+			cell.contentConfiguration = Field(
+				text: row.value ?? "", placeholder: row.title, plain: row.typing == "plain",
+				edited: { [weak self] text in
+					self?.screens?.send(.edit(screen: screen, row: row.id, text: text))
+				},
+				returned: { [weak self] in self?.pressButton() })
 			cell.accessories = []
 		}
 		let source = UICollectionViewDiffableDataSource<String, String>(collectionView: list) {
@@ -377,29 +431,53 @@ final class ScreenController: UIViewController, UICollectionViewDelegate {
 			switch self?.rows[key]?.kind {
 			case .button: list.dequeueConfiguredReusableCell(using: button, for: path, item: key)
 			case .hero: list.dequeueConfiguredReusableCell(using: hero, for: path, item: key)
+			case .field: list.dequeueConfiguredReusableCell(using: field, for: path, item: key)
 			default: list.dequeueConfiguredReusableCell(using: cell, for: path, item: key)
 			}
 		}
 		let header = UICollectionView.SupplementaryRegistration<UICollectionViewListCell>(
 			elementKind: UICollectionView.elementKindSectionHeader
-		) { [weak self] view, _, path in
-			var content = UIListContentConfiguration.header()
-			content.text = self?.screen.sections[safe: path.section]?.title
-			view.contentConfiguration = content
-		}
+		) { [weak self] view, kind, path in self?.word(view, kind, path) }
 		let footer = UICollectionView.SupplementaryRegistration<UICollectionViewListCell>(
 			elementKind: UICollectionView.elementKindSectionFooter
-		) { [weak self] view, _, path in
-			var content = UIListContentConfiguration.footer()
-			content.text = self?.screen.sections[safe: path.section]?.footer
-			view.contentConfiguration = content
-		}
+		) { [weak self] view, kind, path in self?.word(view, kind, path) }
 		source.supplementaryViewProvider = { list, kind, path in
 			kind == UICollectionView.elementKindSectionHeader
 				? list.dequeueConfiguredReusableSupplementary(using: header, for: path)
 				: list.dequeueConfiguredReusableSupplementary(using: footer, for: path)
 		}
 		return source
+	}
+
+	/// A section's header or its footer, the footer its problem in red where it has one.
+	private func word(_ view: UICollectionViewListCell, _ kind: String, _ path: IndexPath) {
+		let section = screen.sections[safe: path.section]
+		guard kind == UICollectionView.elementKindSectionFooter else {
+			var content = UIListContentConfiguration.header()
+			content.text = section?.title
+			view.contentConfiguration = content
+			return
+		}
+		var content = UIListContentConfiguration.footer()
+		content.text = section?.problem ?? section?.footer
+		if section?.problem != nil { content.textProperties.color = .systemRed }
+		view.contentConfiguration = content
+	}
+
+	/// The headers and footers in sight said anew, as a snapshot reconfigures its rows alone.
+	private func rewordSections() {
+		for kind in [
+			UICollectionView.elementKindSectionHeader, UICollectionView.elementKindSectionFooter,
+		] {
+			for path in list.indexPathsForVisibleSupplementaryElements(ofKind: kind) {
+				guard
+					let view = list.supplementaryView(forElementKind: kind, at: path)
+						as? UICollectionViewListCell
+				else { continue }
+				word(view, kind, path)
+			}
+		}
+		list.collectionViewLayout.invalidateLayout()
 	}
 
 	private func configure(_ cell: UICollectionViewListCell, as row: Screens.Row) {
@@ -427,16 +505,21 @@ final class ScreenController: UIViewController, UICollectionViewDelegate {
 			content.textProperties.color = row.destructive ? .systemRed : .tintColor
 			cell.contentConfiguration = content
 			cell.accessories = []
-		case .hero:
+		case .hero, .field:
 			break
-		case .link, .toggle, .value:
+		case .link, .toggle, .value, .choice:
 			// A subtitle stands under the title, the value then a label of its own at the edge.
 			var content =
 				row.subtitle == nil ? UIListContentConfiguration.valueCell() : .subtitleCell()
 			content.text = row.title
-			// An icon with no tile is a mark beside the value it names, as a provider's beside its name.
-			let mark = row.tint == nil ? drawing(row) : nil
-			content.image = mark == nil ? tile(row) : nil
+			// An icon with no tile is a value's mark beside it, or else a picture stood as drawn.
+			let mark = row.kind == .value && row.tint == nil ? drawing(row) : nil
+			let picture = row.kind != .value && row.tint == nil ? drawing(row) : nil
+			content.image = mark == nil ? picture ?? tile(row) : nil
+			if picture != nil {
+				content.imageProperties.maximumSize = CGSize(width: 32, height: 32)
+				content.imageProperties.reservedLayoutSize = CGSize(width: 32, height: 32)
+			}
 			content.imageToTextPadding = 14
 			content.directionalLayoutMargins.top = row.subtitle == nil ? 12 : 10
 			content.directionalLayoutMargins.bottom = row.subtitle == nil ? 12 : 10
@@ -456,6 +539,8 @@ final class ScreenController: UIViewController, UICollectionViewDelegate {
 			cell.contentConfiguration = content
 			if row.kind == .value {
 				cell.accessories = trailing
+			} else if row.kind == .choice {
+				cell.accessories = trailing + (row.on ? [.checkmark()] : [])
 			} else if row.kind == .toggle {
 				let toggle = UISwitch()
 				toggle.isOn = row.on
@@ -538,15 +623,90 @@ final class ScreenController: UIViewController, UICollectionViewDelegate {
 			screens?.send(.select(screen: screen, row: row.id))
 			return
 		}
-		// Asked once more in the system's own sheet, the press sent only once it is confirmed.
-		let sheet = UIAlertController(title: nil, message: nil, preferredStyle: .actionSheet)
+		ask(
+			confirm, warning: row.warning, destructive: row.destructive,
+			from: collectionView.cellForItem(at: path)
+		) { [weak self] in self?.screens?.send(.select(screen: screen, row: row.id)) }
+	}
+
+	/// Asks once more in the system's own sheet, `then` told only once the action is confirmed.
+	private func ask(
+		_ action: String, warning: String?, destructive: Bool,
+		from source: UIPopoverPresentationControllerSourceItem?,
+		then: @escaping () -> Void
+	) {
+		let sheet = UIAlertController(title: nil, message: warning, preferredStyle: .actionSheet)
 		sheet.addAction(
-			UIAlertAction(title: confirm, style: row.destructive ? .destructive : .default) {
-				[weak self] _ in self?.screens?.send(.select(screen: screen, row: row.id))
-			})
+			UIAlertAction(title: action, style: destructive ? .destructive : .default) { _ in then() })
 		sheet.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-		sheet.popoverPresentationController?.sourceView = collectionView.cellForItem(at: path)
+		sheet.popoverPresentationController?.sourceItem = source
 		present(sheet, animated: true)
+	}
+
+	/// The system's own search in the bar, a button until it is pressed, where the screen asks it.
+	private func searchable(_ screen: Screens.Screen) {
+		guard let words = screen.search else {
+			navigationItem.searchController = nil
+			return
+		}
+		let search = navigationItem.searchController ?? UISearchController(searchResultsController: nil)
+		search.searchResultsUpdater = self
+		search.obscuresBackgroundDuringPresentation = false
+		search.searchBar.placeholder = words
+		navigationItem.searchController = search
+		navigationItem.preferredSearchBarPlacement = .integratedButton
+		// In the bar's trailing corner, as the shell's own bar of tabs would cover a toolbar's.
+		navigationItem.searchBarPlacementAllowsToolbarIntegration = false
+		navigationItem.hidesSearchBarWhenScrolling = false
+	}
+
+	/// Puts the search away, as the screen leaves.
+	func endSearch() {
+		navigationItem.searchController?.isActive = false
+	}
+
+	func updateSearchResults(for search: UISearchController) {
+		screens?.send(.search(screen: screen.id, text: search.searchBar.text ?? ""))
+	}
+
+	/// The bar's button as the screen names it, none where it names none.
+	private func bar(_ screen: Screens.Screen) {
+		guard let button = screen.button else {
+			navigationItem.rightBarButtonItem = nil
+			return
+		}
+		let item =
+			navigationItem.rightBarButtonItem
+			?? UIBarButtonItem(
+				title: nil, style: .prominent, target: self, action: #selector(pressButton))
+		item.title = button.title
+		item.isEnabled = button.enabled ?? true
+		navigationItem.rightBarButtonItem = item
+	}
+
+	/// The bar's button pressed, or a field's return standing for it while it may be pressed.
+	@objc private func pressButton() {
+		guard let button = screen.button, button.enabled ?? true else { return }
+		let screen = screen.id
+		guard let confirm = button.confirm else {
+			screens?.send(.button(screen: screen))
+			return
+		}
+		ask(
+			confirm, warning: button.warning, destructive: false,
+			from: navigationItem.rightBarButtonItem
+		) { [weak self] in self?.screens?.send(.button(screen: screen)) }
+	}
+
+	/// The first field the screen holds, typed into as it shows, as the system's own edits begin.
+	override func viewDidAppear(_ animated: Bool) {
+		super.viewDidAppear(animated)
+		Self.firstField(in: list)?.becomeFirstResponder()
+	}
+
+	private static func firstField(in view: UIView) -> UITextField? {
+		if let field = view as? UITextField { return field }
+		return view.subviews.lazy.compactMap { firstField(in: $0) }.first
 	}
 
 	/// A value's own menu, copying what it holds, as the system's settings copy theirs.
@@ -591,6 +751,7 @@ extension UIFont {
 /// screen's ground as the system's own details of a device stand.
 private struct Hero: UIContentConfiguration {
 	var image: UIImage?
+	var side: CGFloat
 	var title: String
 	var subtitle: String?
 
@@ -602,6 +763,7 @@ private final class HeroView: UIView, UIContentView {
 	private let picture = UIImageView()
 	private let title = UILabel()
 	private let subtitle = UILabel()
+	private lazy var width = picture.widthAnchor.constraint(equalToConstant: 64)
 
 	var configuration: any UIContentConfiguration {
 		didSet { apply() }
@@ -627,8 +789,8 @@ private final class HeroView: UIView, UIContentView {
 		column.translatesAutoresizingMaskIntoConstraints = false
 		addSubview(column)
 		NSLayoutConstraint.activate([
-			picture.widthAnchor.constraint(equalToConstant: 64),
-			picture.heightAnchor.constraint(equalToConstant: 64),
+			width,
+			picture.heightAnchor.constraint(equalTo: picture.widthAnchor),
 			column.topAnchor.constraint(equalTo: layoutMarginsGuide.topAnchor),
 			column.bottomAnchor.constraint(equalTo: layoutMarginsGuide.bottomAnchor),
 			column.leadingAnchor.constraint(equalTo: layoutMarginsGuide.leadingAnchor),
@@ -643,9 +805,75 @@ private final class HeroView: UIView, UIContentView {
 	private func apply() {
 		guard let hero = configuration as? Hero else { return }
 		picture.image = hero.image
+		width.constant = hero.side
 		picture.isHidden = hero.image == nil
 		title.text = hero.title
 		subtitle.text = hero.subtitle
 		subtitle.isHidden = hero.subtitle == nil
+	}
+}
+
+/// A field of words in a row, the page's words until the person types, then theirs while they do,
+/// told as they change.
+private struct Field: UIContentConfiguration {
+	var text: String
+	var placeholder: String
+	var plain: Bool
+	var edited: (String) -> Void
+	var returned: () -> Void
+
+	func makeContentView() -> any UIView & UIContentView { FieldView(configuration: self) }
+	func updated(for state: any UIConfigurationState) -> Field { self }
+}
+
+private final class FieldView: UIView, UIContentView, UITextFieldDelegate {
+	private let field = UITextField()
+
+	var configuration: any UIContentConfiguration {
+		didSet { apply() }
+	}
+
+	init(configuration: Field) {
+		self.configuration = configuration
+		super.init(frame: .zero)
+		field.font = .preferredFont(forTextStyle: .body)
+		field.adjustsFontForContentSizeCategory = true
+		field.clearButtonMode = .whileEditing
+		field.returnKeyType = .done
+		field.delegate = self
+		field.translatesAutoresizingMaskIntoConstraints = false
+		addSubview(field)
+		NSLayoutConstraint.activate([
+			field.topAnchor.constraint(equalTo: layoutMarginsGuide.topAnchor),
+			field.bottomAnchor.constraint(equalTo: layoutMarginsGuide.bottomAnchor),
+			field.leadingAnchor.constraint(equalTo: layoutMarginsGuide.leadingAnchor),
+			field.trailingAnchor.constraint(equalTo: layoutMarginsGuide.trailingAnchor),
+			field.heightAnchor.constraint(greaterThanOrEqualToConstant: 32),
+		])
+		field.addAction(
+			UIAction { [weak self] _ in
+				guard let self, let typed = self.configuration as? Field else { return }
+				typed.edited(self.field.text ?? "")
+			}, for: .editingChanged)
+		apply()
+	}
+
+	@available(*, unavailable)
+	required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+	private func apply() {
+		guard let typed = configuration as? Field else { return }
+		// The person's words while they type, as the page's echo of them comes a step behind.
+		if !field.isFirstResponder, field.text != typed.text { field.text = typed.text }
+		field.placeholder = typed.placeholder
+		field.autocapitalizationType = typed.plain ? .none : .words
+		field.autocorrectionType = typed.plain ? .no : .default
+		field.spellCheckingType = typed.plain ? .no : .default
+		field.textContentType = typed.plain ? .username : .name
+	}
+
+	func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+		(configuration as? Field)?.returned()
+		return false
 	}
 }

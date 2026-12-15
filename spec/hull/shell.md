@@ -88,29 +88,50 @@ where the person closed it. Nothing of the sign-in is the shell's, so it serves 
 **A page describes a screen as data and the shell draws it with UIKit's own**, by the author's word
 of 2026-12-15: a list, a navigation and a control the system draws as standard are the system's,
 never a web page made to look like them, and the page keeps every decision, so its logic stays in
-TypeScript while the shell holds no app's own. It posts `screens`, the whole stack from its root,
-for the `tab` it names or, under no tabs, for none, each screen an `id`, a `title`, large unless its `heading` is `inline`, and its `sections`, each section an `id`, an optional `title` and
-`footer` and its `rows`, each row an `id`, a `kind`, `link` leading on with a chevron, `button`,
-`toggle`, `profile`, a person's own at the top, `value`, read and copied from its menu but never
-pressed, or `hero`, a screen's own head, its icon large on its tile over its title and subtitle,
-centered on the screen's ground as the system's details of a device stand, the bar's own title
-then fading in only as the head scrolls under it, so the name is never said twice, and its `title`,
-`subtitle` under it, `value` at its edge, `icon`, the page's own drawing, a mark beside the value
-where it has no tile, and `iconDark` where the dark appearance draws it apart, `tint`, a system
-color by its name for the tile under its icon, `destructive`, `on` and `confirm`,
-the words of the action the system's own sheet asks before a press is sent. The shell draws them as grouped lists in its own navigation, large titled,
-over the WebView and under the chrome, keeping a screen whose id stands where it stood and drawing
-anew only the rows that changed, pushing and popping to the rest with the system's own motion; an
-empty stack takes that tab's screens away and leaves the page. **Each tab keeps its stack, as the
-system's own bar of tabs keeps its controllers**: the shell holds every one, hidden but whole while
-its tab is not chosen, and shows a tab's the moment the person chooses it rather than once the page
-has followed, so a page sends a tab's screens before the tab is chosen. A row stands at the
-system's height from its first drawing, 52 points with a 28 point tile, a tile drawn bare while its
-icon is still coming and a figure standing in for a person's picture. A tap answers with `select`,
-a switch with `toggle` and its state, each with the screen's id and the row's, and going back by
-the button or the edge with `back`, the `tab` and the depth its stack now stands at. Every color is the system's, so a
-screen follows the appearance with no palette of the page's. This is the contract a shell for
-another platform keeps too.
+TypeScript while the shell holds no app's own. Every color is the system's, so a screen follows the
+appearance with no palette of the page's. This is the contract a shell for another platform keeps
+too.
+
+The page posts `screens`, the whole stack from its root, for the `tab` it names or, under no tabs,
+for none:
+
+- **A screen** is an `id`, a `title`, large unless its `heading` is `inline`, its `sections`, an
+  optional `button` at the bar's trailing edge, a `title`, `enabled`, and a `confirm` with its
+  `warning` the system's sheet asks before the press is sent, and an optional `search`, the words
+  the system's own search shows while empty, a button in the bar's corner until it is pressed.
+- **A section** is an `id`, an optional `title` and `footer`, a `problem` said in red where the
+  footer would stand, and its `rows`.
+- **A row** is an `id`, a `kind`, a `title`, and as its kind takes them a `subtitle` under the
+  title, a `value` at its edge, an `icon`, the page's own drawing, with `iconDark` where the dark
+  appearance draws it apart, a `tint`, a system color by its name for the tile under the icon,
+  `destructive`, `on`, and a `confirm` with its `warning`. An icon with no tint is a mark beside a
+  value, else a picture stood as drawn, as a person's face.
+- **A row's kind** is `link`, leading on with a chevron; `button`; `toggle`; `choice`, one of a
+  list's options, checked where `on`; `field`, words the person types, as a name is written or,
+  `typing` `plain`, as a handle is, its return pressing the bar's button; `value`, read and copied
+  from its menu but never pressed; `profile`, a person's own at the top; or `hero`, a screen's own
+  head, its tile or picture large over its title and subtitle, centered on the screen's ground, the
+  bar's title fading in only as the head scrolls under it, so the name is never said twice.
+
+**The shell draws them as grouped lists in its own navigation**, over the WebView and under the
+chrome, keeping a screen whose id stands where it stood and drawing anew only the rows, headers and
+footers that changed, pushing and popping to the rest with the system's own motion, and moving the
+stack only as a screen comes or goes, so a push in flight plays out. An empty stack takes that tab's
+screens away and leaves the page. A row stands at the system's height from its first drawing, 52
+points with a 28 point tile, a tile drawn bare while its icon is still coming and a figure standing
+in for a person's picture. A field's words are the person's while they type, the page's echo of
+them never written back, and the first field of a screen is typed into as it shows. A screen that
+leaves puts its search away first.
+
+**Each tab keeps its stack, as the system's own bar of tabs keeps its controllers**: the shell holds
+every one, hidden but whole while its tab is not chosen, and shows a tab's the moment the person
+chooses it rather than once the page has followed, so a page sends a tab's screens before the tab
+is chosen.
+
+**What the person does is told back** by the screen's id and the row's: a tap with `select`, a
+switch with `toggle` and its state, a field's words with `edit` and its `text`, the bar's button
+with `button`, a search with `search` and its `text`, empty once it is put away, and going back by
+the button or the edge with `back`, the `tab` and the depth its stack now stands at.
 
 **A page the page asks to `open` is shown over it in Safari's own sheet**, the app's own hosts
 as well as any other, so the page stays where it was beneath it; a scheme but the web's opens in

@@ -133,6 +133,11 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 			var event: [String: Any] = ["type": "back", "depth": depth]
 			if let tab { event["tab"] = tab }
 			send(event)
+		case .edit(let screen, let row, let text):
+			send(["type": "edit", "screen": screen, "row": row, "text": text])
+		case .button(let screen): send(["type": "button", "screen": screen])
+		case .search(let screen, let text):
+			send(["type": "search", "screen": screen, "text": text])
 		}
 	}
 
