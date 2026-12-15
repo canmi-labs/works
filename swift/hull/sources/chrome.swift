@@ -1,7 +1,8 @@
 import Observation
 import UIKit
 
-/// The native chrome the page asks for, drawn in glass over the WebView by ChromeView.
+/// The native chrome the page asks for over the WebView, its tabs the system's own bar and its
+/// action drawn in glass by ChromeView.
 @MainActor
 @Observable
 final class Chrome {
@@ -53,11 +54,14 @@ final class Chrome {
 	private(set) var outdated = false
 
 	@ObservationIgnored var send: (Event) -> Void = { _ in }
+	/// Told whenever the page sends the chrome, as the system's own bar of tabs is drawn apart.
+	@ObservationIgnored var changed: () -> Void = {}
 
 	func apply(_ state: State) {
 		tabs = state.tabs
 		selected = state.selected
 		action = state.action
+		changed()
 	}
 
 	func select(_ id: String) {

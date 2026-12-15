@@ -5,7 +5,9 @@ import UIKit
 import WebKit
 
 /// A full screen WebView with the glass chrome floating above it, the one view an app shows.
-public final class ShellController: UIViewController, WKNavigationDelegate, WKUIDelegate {
+public final class ShellController: UIViewController, WKNavigationDelegate, WKUIDelegate,
+	UITabBarDelegate
+{
 	private let configuration: Configuration
 	private let chrome = Chrome()
 	private let controls = Controls()
@@ -13,6 +15,11 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 	private lazy var bridge = Bridge(chrome: chrome, controls: controls, configuration: configuration)
 	private lazy var webView = makeWebView()
 	private lazy var tabs = UIHostingController(rootView: ChromeView(chrome: chrome))
+	/// The system's own bar of tabs, as the page's chrome names them, hidden while it names none.
+	private let tabBar = UITabBar()
+	/// The action's foot, on the bar of tabs while it stands and on the safe area while it does not.
+	private var actionOverBar: NSLayoutConstraint?
+	private var actionOverSafeArea: NSLayoutConstraint?
 	private lazy var status = UIHostingController(
 		rootView: StatusView(connection: connection, chrome: chrome))
 	private var fallback: UIHostingController<FallbackView>?
@@ -51,16 +58,29 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 			webView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
 		])
 
+		tabBar.translatesAutoresizingMaskIntoConstraints = false
+		tabBar.delegate = self
+		tabBar.isHidden = true
+		view.addSubview(tabBar)
+		NSLayoutConstraint.activate([
+			tabBar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+			tabBar.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+			tabBar.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+		])
+
 		float(tabs)
-		tabs.view.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor).isActive =
-			true
+		actionOverBar = tabs.view.bottomAnchor.constraint(equalTo: tabBar.topAnchor, constant: -8)
+		actionOverSafeArea = tabs.view.bottomAnchor.constraint(
+			equalTo: view.safeAreaLayoutGuide.bottomAnchor)
+		actionOverSafeArea?.isActive = true
 		float(status)
 		status.view.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor).isActive = true
 
 		let edge = UIScrollEdgeElementContainerInteraction()
 		edge.scrollView = webView.scrollView
 		edge.edge = .bottom
-		tabs.view.addInteraction(edge)
+		tabBar.addInteraction(edge)
+		chrome.changed = { [weak self] in self?.drawTabs() }
 
 		bridge.webView = webView
 		chrome.send = { [weak bridge] event in bridge?.emit(event) }
@@ -259,9 +279,49 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 	}
 
 	/// Tells the page how much of it the chrome covers, so its content pads clear of the glass.
+	/// The system's bar as the page's chrome names its tabs, kept as it is where they are the same.
+	private func drawTabs() {
+		let named = chrome.tabs
+		let shown = tabBar.items ?? []
+		let same =
+			shown.count == named.count
+			&& zip(shown, named).allSatisfy { item, tab in
+				item.title == tab.title && item.accessibilityIdentifier == tab.id + (tab.icon ?? "")
+			}
+		if !same {
+			let items = named.map { tab in
+				let image =
+					tab.icon.flatMap(chrome.drawing) ?? tab.symbol.flatMap(UIImage.init(systemName:))
+				let item = UITabBarItem(title: tab.title, image: image, selectedImage: nil)
+				item.accessibilityIdentifier = tab.id + (tab.icon ?? "")
+				return item
+			}
+			tabBar.setItems(items, animated: false)
+		}
+		let selected = named.firstIndex { $0.id == chrome.selected }
+		tabBar.selectedItem = selected.flatMap { tabBar.items?[$0] }
+		let standing = !named.isEmpty
+		tabBar.isHidden = !standing
+		actionOverSafeArea?.isActive = !standing
+		actionOverBar?.isActive = standing
+		view.setNeedsLayout()
+	}
+
+	public func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) {
+		guard let at = tabBar.items?.firstIndex(of: item), chrome.tabs.indices.contains(at) else {
+			return
+		}
+		chrome.select(chrome.tabs[at].id)
+	}
+
 	private func pushInsets() {
-		let frame = tabs.view.frame
-		let bottom = frame.height > 0 ? view.bounds.maxY - frame.minY : view.safeAreaInsets.bottom
+		// How much the chrome covers, from the bar of tabs or the action, whichever stands higher.
+		let action = tabs.view.frame
+		let covered = [
+			tabBar.isHidden ? nil : tabBar.frame.minY,
+			action.height > 0 ? action.minY : nil,
+		].compactMap { $0 }.min()
+		let bottom = covered.map { view.bounds.maxY - $0 } ?? view.safeAreaInsets.bottom
 		let insets = Bridge.Insets(top: view.safeAreaInsets.top, bottom: bottom)
 		guard insets != sent else { return }
 		sent = insets

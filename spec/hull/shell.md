@@ -38,9 +38,11 @@ and `insets`. **A message is taken only from the main frame of a host the config
 a page a redirect wandered to drives nothing. The chrome the page sends replaces what was there,
 and `insets` says how much of the page the chrome covers, so its content pads clear of the glass.
 **The chrome is a bar of `tabs`, each an `id` and a `title`, the `selected` one's id, and one
-`action`**, a tab or the action drawn by its `icon`, the page's own drawing as a control's is,
-tinted as text and the selected tab's in the tint, or by a system `symbol` where it gives none; a
-tap answers with `tab` or `action` and the id.
+`action`**, a tab or the action drawn by its `icon`, the page's own drawing as a control's is, at 25
+points for a tab, or by a system `symbol` where it gives none; a tap answers with `tab` or `action`
+and the id. **The tabs are the system's own `UITabBar`**, by the author's word of 2026-12-14, so its
+size, its selection and its place at the screen's foot are the system's apps' own, never one drawn
+to look like them; the action stands in glass over it, or over the safe area where no tab is named.
 
 ## A native control stands where the page laid out its place
 
