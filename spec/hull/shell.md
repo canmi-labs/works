@@ -124,9 +124,11 @@ footers that changed, pushing and popping to the rest with the system's own moti
 a value changing in place changes at once, and moving the stack only as a screen comes or goes, so a
 push in flight plays out. An empty stack takes that tab's screens away and leaves the page. A row
 stands at the system's height from its first drawing, 52 points with a 28 point tile, a tile drawn
-bare while its icon is still coming and a figure standing in for a person's picture. A field's words
-are the person's while they type, the page's echo of them never written back, and the first field of
-a screen is typed into as it shows. A screen that leaves puts its search away first.
+bare while its icon is still coming and a figure standing in for a person's picture. A row the shell
+lays out itself, a person's, a head or a field, stands 20 points in from its edges as the system's
+own rows do, fixed rather than the margins a cell hands down, which differ between devices. A
+field's words are the person's while they type, the page's echo of them never written back, and the
+first field of a screen is typed into as it shows. A screen that leaves puts its search away first.
 
 **Each tab keeps its stack, as the system's own bar of tabs keeps its controllers**: the shell holds
 every one, hidden but whole while its tab is not chosen, and shows a tab's the moment the person

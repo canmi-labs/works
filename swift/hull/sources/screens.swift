@@ -771,6 +771,12 @@ extension UIFont {
 	}
 }
 
+/// How far a view of the shell's own stands in from its row's edges, as the system's own rows do,
+/// fixed rather than the margins a cell hands down, which differ between devices.
+private enum Inset {
+	static let side: CGFloat = 20
+}
+
 /// A screen's own head, its icon large over its title and a line under it, centered on the
 /// screen's ground as the system's own details of a device stand.
 private struct Hero: UIContentConfiguration {
@@ -816,10 +822,10 @@ private final class HeroView: UIView, UIContentView {
 		NSLayoutConstraint.activate([
 			width,
 			picture.heightAnchor.constraint(equalTo: picture.widthAnchor),
-			column.topAnchor.constraint(equalTo: layoutMarginsGuide.topAnchor),
-			column.bottomAnchor.constraint(equalTo: layoutMarginsGuide.bottomAnchor),
-			column.leadingAnchor.constraint(equalTo: layoutMarginsGuide.leadingAnchor),
-			column.trailingAnchor.constraint(equalTo: layoutMarginsGuide.trailingAnchor),
+			column.topAnchor.constraint(equalTo: topAnchor, constant: 12),
+			column.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -12),
+			column.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Inset.side),
+			column.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Inset.side),
 		])
 		apply()
 	}
@@ -869,10 +875,10 @@ private final class FieldView: UIView, UIContentView, UITextFieldDelegate {
 		field.translatesAutoresizingMaskIntoConstraints = false
 		addSubview(field)
 		NSLayoutConstraint.activate([
-			field.topAnchor.constraint(equalTo: layoutMarginsGuide.topAnchor),
-			field.bottomAnchor.constraint(equalTo: layoutMarginsGuide.bottomAnchor),
-			field.leadingAnchor.constraint(equalTo: layoutMarginsGuide.leadingAnchor),
-			field.trailingAnchor.constraint(equalTo: layoutMarginsGuide.trailingAnchor),
+			field.topAnchor.constraint(equalTo: topAnchor, constant: 10),
+			field.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -10),
+			field.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Inset.side),
+			field.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Inset.side),
 			field.heightAnchor.constraint(greaterThanOrEqualToConstant: 32),
 		])
 		field.addAction(
@@ -972,10 +978,10 @@ private final class PersonView: UIView, UIContentView {
 		NSLayoutConstraint.activate([
 			picture.widthAnchor.constraint(equalToConstant: 60),
 			picture.heightAnchor.constraint(equalToConstant: 60),
-			row.topAnchor.constraint(equalTo: layoutMarginsGuide.topAnchor, constant: 2),
-			row.bottomAnchor.constraint(equalTo: layoutMarginsGuide.bottomAnchor, constant: -2),
-			row.leadingAnchor.constraint(equalTo: layoutMarginsGuide.leadingAnchor),
-			row.trailingAnchor.constraint(equalTo: layoutMarginsGuide.trailingAnchor),
+			row.topAnchor.constraint(equalTo: topAnchor, constant: 12),
+			row.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -12),
+			row.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Inset.side),
+			row.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Inset.side),
 		])
 		apply()
 	}
