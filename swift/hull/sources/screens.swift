@@ -101,9 +101,8 @@ final class Screens: NSObject, UINavigationControllerDelegate {
 		container.view.isHidden = true
 	}
 
-	/// The stack the page sends for `tab`, the screens it keeps updated in place where they changed,
-	/// the rest pushed or popped with the system's own motion while it shows, and none letting the
-	/// tab's stack go.
+	/// The stack the page sends for `tab`, kept screens updated in place and the rest pushed or
+	/// popped with the system's own motion, an empty one letting the tab's stack go.
 	func apply(_ stack: [Screen], tab: String?) {
 		let key = tab ?? ""
 		guard !stack.isEmpty else {
@@ -226,12 +225,66 @@ final class ScreenController: UIViewController, UICollectionViewDelegate {
 		self.screen = screen
 		self.screens = screens
 		super.init(nibName: nil, bundle: nil)
-		navigationItem.title = screen.title
-		navigationItem.largeTitleDisplayMode = Self.heading(screen)
+		title(screen)
 	}
 
 	private static func heading(_ screen: Screens.Screen) -> UINavigationItem.LargeTitleDisplayMode {
 		screen.heading == "inline" ? .never : .always
+	}
+
+	/// The bar's own words while a head shows the title, faded in as the head scrolls under the bar.
+	private var barTitle: UILabel?
+
+	/// The screen's title, kept for the back button and VoiceOver, shown in the bar at once or, under
+	/// a head that says it already, only once the head has gone under the bar.
+	private func title(_ screen: Screens.Screen) {
+		navigationItem.title = screen.title
+		navigationItem.largeTitleDisplayMode = Self.heading(screen)
+		guard screen.sections.first?.rows.first?.kind == .hero else {
+			navigationItem.titleView = nil
+			barTitle = nil
+			return
+		}
+		let label = barTitle ?? UILabel()
+		label.text = screen.title
+		label.font = .preferredFont(forTextStyle: .headline)
+		label.adjustsFontForContentSizeCategory = true
+		label.alpha = barTitle?.alpha ?? 0
+		guard barTitle == nil else { return }
+		barTitle = label
+		// Held in a view of its own, as the bar fades its title view in as it is pushed.
+		let holder = UIView()
+		label.translatesAutoresizingMaskIntoConstraints = false
+		holder.addSubview(label)
+		NSLayoutConstraint.activate([
+			label.topAnchor.constraint(equalTo: holder.topAnchor),
+			label.bottomAnchor.constraint(equalTo: holder.bottomAnchor),
+			label.leadingAnchor.constraint(equalTo: holder.leadingAnchor),
+			label.trailingAnchor.constraint(equalTo: holder.trailingAnchor),
+		])
+		navigationItem.titleView = holder
+	}
+
+	/// How far the head's title has gone under the bar, from none to the whole of its last points,
+	/// read in the list's own terms, as the screen's place moves while it is pushed.
+	private func revealTitle() {
+		guard let barTitle, let list,
+			let head = list.layoutAttributesForItem(at: IndexPath(item: 0, section: 0))
+		else { return }
+		// Where the bar's foot stands in the list, and where the head's title ends, over its one line.
+		let bar = list.contentOffset.y + list.adjustedContentInset.top
+		let title = head.frame.maxY - 24
+		barTitle.alpha = min(max((bar - title) / 16, 0), 1)
+	}
+
+	func scrollViewDidScroll(_ scrollView: UIScrollView) {
+		revealTitle()
+	}
+
+	// Judged again once laid out, as a scroll during the first layout reads the head unplaced.
+	override func viewDidLayoutSubviews() {
+		super.viewDidLayoutSubviews()
+		revealTitle()
 	}
 
 	@available(*, unavailable)
@@ -257,9 +310,11 @@ final class ScreenController: UIViewController, UICollectionViewDelegate {
 	func show(_ screen: Screens.Screen) {
 		guard screen != self.screen else { return }
 		self.screen = screen
-		navigationItem.title = screen.title
-		navigationItem.largeTitleDisplayMode = Self.heading(screen)
-		if isViewLoaded { draw(animated: true, again: true) }
+		title(screen)
+		if isViewLoaded {
+			draw(animated: true, again: true)
+			revealTitle()
+		}
 	}
 
 	private static func key(_ section: Screens.Section, _ row: Screens.Row) -> String {

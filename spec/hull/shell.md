@@ -93,7 +93,8 @@ for the `tab` it names or, under no tabs, for none, each screen an `id`, a `titl
 `footer` and its `rows`, each row an `id`, a `kind`, `link` leading on with a chevron, `button`,
 `toggle`, `profile`, a person's own at the top, `value`, read and copied from its menu but never
 pressed, or `hero`, a screen's own head, its icon large on its tile over its title and subtitle,
-centered on the screen's ground as the system's details of a device stand, and its `title`,
+centered on the screen's ground as the system's details of a device stand, the bar's own title
+then fading in only as the head scrolls under it, so the name is never said twice, and its `title`,
 `subtitle` under it, `value` at its edge, `icon`, the page's own drawing, a mark beside the value
 where it has no tile, and `iconDark` where the dark appearance draws it apart, `tint`, a system
 color by its name for the tile under its icon, `destructive`, `on` and `confirm`,
