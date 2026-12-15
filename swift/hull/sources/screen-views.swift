@@ -1,0 +1,237 @@
+import UIKit
+
+// The rows the shell lays out itself, beside the system's own configurations in ./screens.swift.
+
+/// How far a view of the shell's own stands in from its row's edges, as the system's own rows do,
+/// fixed rather than the margins a cell hands down, which differ between devices.
+enum Inset {
+	static let side: CGFloat = 20
+}
+
+/// A screen's own head, its icon large over its title and a line under it, centered on the
+/// screen's ground as the system's own details of a device stand.
+struct Hero: UIContentConfiguration {
+	var image: UIImage?
+	var side: CGFloat
+	var title: String
+	var subtitle: String?
+	var action: String?
+	var pressed: () -> Void
+
+	func makeContentView() -> any UIView & UIContentView { HeroView(configuration: self) }
+	func updated(for state: any UIConfigurationState) -> Hero { self }
+}
+
+final class HeroView: UIView, UIContentView {
+	private let picture = Picture()
+	private let title = UILabel()
+	private let subtitle = UILabel()
+	private lazy var width = picture.widthAnchor.constraint(equalToConstant: 64)
+
+	var configuration: any UIContentConfiguration {
+		didSet { apply() }
+	}
+
+	init(configuration: Hero) {
+		self.configuration = configuration
+		super.init(frame: .zero)
+		title.font = .preferredFont(forTextStyle: .title2).bold
+		subtitle.font = .preferredFont(forTextStyle: .subheadline)
+		subtitle.textColor = .secondaryLabel
+		for label in [title, subtitle] {
+			label.textAlignment = .center
+			label.numberOfLines = 0
+			label.adjustsFontForContentSizeCategory = true
+		}
+		let column = UIStackView(arrangedSubviews: [picture, title, subtitle])
+		column.axis = .vertical
+		column.alignment = .center
+		column.spacing = 4
+		column.setCustomSpacing(12, after: picture)
+		column.translatesAutoresizingMaskIntoConstraints = false
+		addSubview(column)
+		NSLayoutConstraint.activate([
+			width,
+			picture.heightAnchor.constraint(equalTo: picture.widthAnchor),
+			column.topAnchor.constraint(equalTo: topAnchor, constant: 12),
+			column.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -12),
+			column.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Inset.side),
+			column.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Inset.side),
+		])
+		apply()
+	}
+
+	@available(*, unavailable)
+	required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+	private func apply() {
+		guard let hero = configuration as? Hero else { return }
+		picture.show(hero.image, action: hero.action, pressed: hero.pressed)
+		width.constant = hero.side
+		picture.isHidden = hero.image == nil
+		title.text = hero.title
+		subtitle.text = hero.subtitle
+		subtitle.isHidden = hero.subtitle == nil
+	}
+}
+
+/// A field of words in a row, the page's words until the person types, then theirs while they do,
+/// told as they change.
+struct Field: UIContentConfiguration {
+	var text: String
+	var placeholder: String
+	var plain: Bool
+	var edited: (String) -> Void
+	var returned: () -> Void
+
+	func makeContentView() -> any UIView & UIContentView { FieldView(configuration: self) }
+	func updated(for state: any UIConfigurationState) -> Field { self }
+}
+
+final class FieldView: UIView, UIContentView, UITextFieldDelegate {
+	private let field = UITextField()
+
+	var configuration: any UIContentConfiguration {
+		didSet { apply() }
+	}
+
+	init(configuration: Field) {
+		self.configuration = configuration
+		super.init(frame: .zero)
+		field.font = .preferredFont(forTextStyle: .body)
+		field.adjustsFontForContentSizeCategory = true
+		field.clearButtonMode = .whileEditing
+		field.returnKeyType = .done
+		field.delegate = self
+		field.translatesAutoresizingMaskIntoConstraints = false
+		addSubview(field)
+		NSLayoutConstraint.activate([
+			field.topAnchor.constraint(equalTo: topAnchor, constant: 10),
+			field.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -10),
+			field.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Inset.side),
+			field.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Inset.side),
+			field.heightAnchor.constraint(greaterThanOrEqualToConstant: 32),
+		])
+		field.addAction(
+			UIAction { [weak self] _ in
+				guard let self, let typed = self.configuration as? Field else { return }
+				typed.edited(self.field.text ?? "")
+			}, for: .editingChanged)
+		apply()
+	}
+
+	@available(*, unavailable)
+	required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+	private func apply() {
+		guard let typed = configuration as? Field else { return }
+		// The person's words while they type, as the page's echo of them comes a step behind.
+		if !field.isFirstResponder, field.text != typed.text { field.text = typed.text }
+		field.placeholder = typed.placeholder
+		field.autocapitalizationType = typed.plain ? .none : .words
+		field.autocorrectionType = typed.plain ? .no : .default
+		field.spellCheckingType = typed.plain ? .no : .default
+		field.textContentType = typed.plain ? .username : .name
+	}
+
+	func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+		(configuration as? Field)?.returned()
+		return false
+	}
+}
+
+/// A picture pressed alone where its row names an action for it, dimmed while it is held, else
+/// only shown.
+final class Picture: UIButton {
+	private var pressed: () -> Void = {}
+
+	init() {
+		super.init(frame: .zero)
+		contentHorizontalAlignment = .fill
+		contentVerticalAlignment = .fill
+		imageView?.contentMode = .scaleAspectFit
+		addAction(UIAction { [weak self] _ in self?.pressed() }, for: .primaryActionTriggered)
+	}
+
+	@available(*, unavailable)
+	required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+	func show(_ image: UIImage?, action: String?, pressed: @escaping () -> Void) {
+		setImage(image, for: .normal)
+		self.pressed = pressed
+		isUserInteractionEnabled = action != nil
+		isAccessibilityElement = action != nil
+		accessibilityLabel = action
+		accessibilityTraits = .button
+	}
+}
+
+/// A person's own row at the top of a screen, their face beside their name and a line under it,
+/// the face alone pressed where the row names an action for it.
+struct Person: UIContentConfiguration {
+	var image: UIImage?
+	var title: String
+	var subtitle: String?
+	var action: String?
+	var pressed: () -> Void
+
+	func makeContentView() -> any UIView & UIContentView { PersonView(configuration: self) }
+	func updated(for state: any UIConfigurationState) -> Person { self }
+}
+
+final class PersonView: UIView, UIContentView {
+	private let picture = Picture()
+	private let title = UILabel()
+	private let subtitle = UILabel()
+
+	var configuration: any UIContentConfiguration {
+		didSet { apply() }
+	}
+
+	init(configuration: Person) {
+		self.configuration = configuration
+		super.init(frame: .zero)
+		title.font = .preferredFont(forTextStyle: .title2).bold
+		subtitle.font = .preferredFont(forTextStyle: .subheadline)
+		subtitle.textColor = .secondaryLabel
+		for label in [title, subtitle] {
+			label.numberOfLines = 0
+			label.adjustsFontForContentSizeCategory = true
+		}
+		let words = UIStackView(arrangedSubviews: [title, subtitle])
+		words.axis = .vertical
+		words.spacing = 2
+		let row = UIStackView(arrangedSubviews: [picture, words])
+		row.alignment = .center
+		row.spacing = 14
+		row.translatesAutoresizingMaskIntoConstraints = false
+		addSubview(row)
+		NSLayoutConstraint.activate([
+			picture.widthAnchor.constraint(equalToConstant: 60),
+			picture.heightAnchor.constraint(equalToConstant: 60),
+			row.topAnchor.constraint(equalTo: topAnchor, constant: 12),
+			row.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -12),
+			row.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Inset.side),
+			row.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Inset.side),
+		])
+		apply()
+	}
+
+	@available(*, unavailable)
+	required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+	private func apply() {
+		guard let person = configuration as? Person else { return }
+		picture.show(person.image, action: person.action, pressed: person.pressed)
+		title.text = person.title
+		subtitle.text = person.subtitle
+		subtitle.isHidden = person.subtitle == nil
+	}
+}
+
+extension UIFont {
+	/// The same font in its bold weight.
+	var bold: UIFont {
+		fontDescriptor.withSymbolicTraits(.traitBold).map { UIFont(descriptor: $0, size: 0) } ?? self
+	}
+}

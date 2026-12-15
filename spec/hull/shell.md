@@ -2,7 +2,9 @@
 
 Hull is an iOS shell around a web app: one full screen WebView, and above it native chrome drawn in
 Liquid Glass, which a page asks for over a bridge. An app gives a `Configuration` and shows a
-`ShellController`; everything else is the page's.
+`ShellController`; everything else is the page's. **Hull's own version is `Hull.version`**, in
+`sources/version.swift`, raised by the workspace's `mise run bump` as Hull changes, so an app can
+say which Hull it was built with.
 
 **The shell is UIKit and WebKit alone, never SwiftUI**, by the author's word of 2026-12-15: its
 chrome, its pill and its stand-in for a page that could not load are UIKit's views, glass by
@@ -103,7 +105,8 @@ for none:
   system's own glass as the page sends one for the other, as an edit's Save stands where its search
   stood.
 - **A section** is an `id`, an optional `title` and `footer`, a `problem` said in red where the
-  footer would stand, and its `rows`.
+  footer would stand, an `align` of `center` for a footer in the middle, as an app's version at the
+  foot of its list, and its `rows`.
 - **A row** is an `id`, a `kind`, a `title`, and as its kind takes them a `subtitle` under the
   title, a `value` at its edge, an `icon`, the page's own drawing, with `iconDark` where the dark
   appearance draws it apart, a `tint`, a system color by its name for the tile under the icon,
