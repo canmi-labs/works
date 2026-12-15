@@ -126,20 +126,26 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 	/// What the person did on a screen the page described, by its id and the row's.
 	func emit(_ event: Screens.Event) {
 		switch event {
-		case .select(let screen, let row): send(["type": "select", "screen": screen, "row": row])
+		case .select(let screen, let row): send(["type": "select", "screen": screen] + Self.place(row))
 		case .toggle(let screen, let row, let on):
-			send(["type": "toggle", "screen": screen, "row": row, "on": on])
+			send(["type": "toggle", "screen": screen, "on": on] + Self.place(row))
 		case .back(let tab, let depth):
 			var event: [String: Any] = ["type": "back", "depth": depth]
 			if let tab { event["tab"] = tab }
 			send(event)
 		case .edit(let screen, let row, let text):
-			send(["type": "edit", "screen": screen, "row": row, "text": text])
+			send(["type": "edit", "screen": screen, "text": text] + Self.place(row))
 		case .button(let screen): send(["type": "button", "screen": screen])
-		case .picture(let screen, let row): send(["type": "picture", "screen": screen, "row": row])
+		case .picture(let screen, let row):
+			send(["type": "picture", "screen": screen] + Self.place(row))
 		case .search(let screen, let text):
 			send(["type": "search", "screen": screen, "text": text])
 		}
+	}
+
+	/// A row's place as an event names it, its section's id and its own.
+	private static func place(_ place: Screens.Place) -> [String: Any] {
+		["section": place.section, "row": place.row]
 	}
 
 	func emit(_ insets: Insets) {
@@ -159,5 +165,12 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 		case "heavy": UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
 		default: UIImpactFeedbackGenerator(style: .medium).impactOccurred()
 		}
+	}
+}
+
+extension Dictionary {
+	/// The pairs of both, the right's where they share a key.
+	fileprivate static func + (left: Self, right: Self) -> Self {
+		left.merging(right) { $1 }
 	}
 }

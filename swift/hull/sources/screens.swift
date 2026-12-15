@@ -103,17 +103,29 @@ final class Screens: NSObject, UINavigationControllerDelegate {
 		var pressed: Bool { ![.toggle, .value, .hero, .field, .profile].contains(kind) }
 	}
 
+	/// Where a row stands, its section's id and its own, as rows of two sections may share an id.
+	struct Place {
+		let section: String
+		let row: String
+
+		init(_ key: String) {
+			let parts = key.split(separator: "\u{1F}", maxSplits: 1, omittingEmptySubsequences: false)
+			section = String(parts.first ?? "")
+			row = String(parts.count > 1 ? parts[1] : "")
+		}
+	}
+
 	enum Event {
-		case select(screen: String, row: String)
-		case toggle(screen: String, row: String, on: Bool)
+		case select(screen: String, row: Place)
+		case toggle(screen: String, row: Place, on: Bool)
 		/// The person went back, by the button or the edge, the stack of `tab` now as deep as `depth`.
 		case back(tab: String?, depth: Int)
 		/// A field's words as they now stand.
-		case edit(screen: String, row: String, text: String)
+		case edit(screen: String, row: Place, text: String)
 		/// The bar's button pressed, confirmed first where it asks so.
 		case button(screen: String)
 		/// A person's or a head's picture pressed, where the row names an action for it.
-		case picture(screen: String, row: String)
+		case picture(screen: String, row: Place)
 		/// The words searched for as they now stand, empty once the search is put away.
 		case search(screen: String, text: String)
 	}
@@ -396,13 +408,13 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 		let cell = UICollectionView.CellRegistration<UICollectionViewListCell, String> {
 			[weak self] cell, _, key in
 			guard let self, let row = self.rows[key] else { return }
-			self.configure(cell, as: row)
+			self.configure(cell, as: row, at: key)
 		}
 		// A button's cell apart, as it reads as one button rather than a row of words.
 		let button = UICollectionView.CellRegistration<UICollectionViewListCell, String> {
 			[weak self] cell, _, key in
 			guard let self, let row = self.rows[key] else { return }
-			self.configure(cell, as: row)
+			self.configure(cell, as: row, at: key)
 			cell.isAccessibilityElement = true
 			cell.accessibilityLabel = row.title
 			cell.accessibilityTraits = .button
@@ -419,7 +431,7 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 			cell.contentConfiguration = Hero(
 				image: image, side: row.tint == nil ? 80 : 64, title: row.title, subtitle: row.subtitle,
 				action: row.pictureAction,
-				pressed: { [weak self] in self?.screens?.send(.picture(screen: screen, row: row.id)) })
+				pressed: { [weak self] in self?.screens?.send(.picture(screen: screen, row: .init(key))) })
 			cell.accessories = []
 		}
 		// A field's cell apart, its words the person's own while they type.
@@ -430,7 +442,7 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 			cell.contentConfiguration = Field(
 				text: row.value ?? "", placeholder: row.title, plain: row.typing == "plain",
 				edited: { [weak self] text in
-					self?.screens?.send(.edit(screen: screen, row: row.id, text: text))
+					self?.screens?.send(.edit(screen: screen, row: .init(key), text: text))
 				},
 				returned: { [weak self] in self?.pressButton() })
 			cell.accessories = []
@@ -489,7 +501,7 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 		list.collectionViewLayout.invalidateLayout()
 	}
 
-	private func configure(_ cell: UICollectionViewListCell, as row: Screens.Row) {
+	private func configure(_ cell: UICollectionViewListCell, as row: Screens.Row, at key: String) {
 		switch row.kind {
 		case .profile:
 			let screen = screen.id
@@ -497,7 +509,7 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 			cell.contentConfiguration = Person(
 				image: drawing(row) ?? face(), title: row.title, subtitle: row.subtitle,
 				action: row.pictureAction,
-				pressed: { [weak self] in self?.screens?.send(.picture(screen: screen, row: row.id)) })
+				pressed: { [weak self] in self?.screens?.send(.picture(screen: screen, row: .init(key))) })
 			cell.accessories = []
 		case .button:
 			var content = UIListContentConfiguration.cell()
@@ -548,7 +560,7 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 				let screen = screen.id
 				toggle.addAction(
 					UIAction { [weak self, weak toggle] _ in
-						self?.screens?.send(.toggle(screen: screen, row: row.id, on: toggle?.isOn ?? false))
+						self?.screens?.send(.toggle(screen: screen, row: .init(key), on: toggle?.isOn ?? false))
 					}, for: .valueChanged)
 				let accessory = UICellAccessory.CustomViewConfiguration(
 					customView: toggle, placement: .trailing())
@@ -621,13 +633,13 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 		else { return }
 		let screen = screen.id
 		guard let confirm = row.confirm else {
-			screens?.send(.select(screen: screen, row: row.id))
+			screens?.send(.select(screen: screen, row: .init(key)))
 			return
 		}
 		ask(
 			confirm, warning: row.warning, destructive: row.destructive,
 			from: collectionView.cellForItem(at: path)
-		) { [weak self] in self?.screens?.send(.select(screen: screen, row: row.id)) }
+		) { [weak self] in self?.screens?.send(.select(screen: screen, row: .init(key))) }
 	}
 
 	/// Asks once more in the system's own sheet, `then` told only once the action is confirmed.

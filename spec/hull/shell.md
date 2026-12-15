@@ -130,11 +130,11 @@ every one, hidden but whole while its tab is not chosen, and shows a tab's the m
 chooses it rather than once the page has followed, so a page sends a tab's screens before the tab
 is chosen.
 
-**What the person does is told back** by the screen's id and the row's: a tap with `select`, a
-switch with `toggle` and its state, a field's words with `edit` and its `text`, the bar's button
-with `button`, a picture with `picture`, a search with `search` and its `text`, empty once it is put
-away, and going back by the button or the edge with `back`, the `tab` and the depth its stack now
-stands at.
+**What the person does is told back** by the screen's id, the section's and the row's, as rows of
+two sections may share an id: a tap with `select`, a switch with `toggle` and its state, a field's
+words with `edit` and its `text`, the bar's button with `button`, a picture with `picture`, a search
+with `search` and its `text`, empty once it is put away, and going back by the button or the edge
+with `back`, the `tab` and the depth its stack now stands at.
 
 **A page the page asks to `open` is shown over it in Safari's own sheet**, the app's own hosts
 as well as any other, so the page stays where it was beneath it; a scheme but the web's opens in
