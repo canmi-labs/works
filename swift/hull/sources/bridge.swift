@@ -1,3 +1,4 @@
+import AuthenticationServices
 import UIKit
 import WebKit
 
@@ -20,10 +21,11 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 		case open(URL)
 		case authenticate(URL, scheme: String)
 		case haptic(String)
+		case alert(title: String, message: String?)
 		case outdated
 
 		enum CodingKeys: String, CodingKey {
-			case type, chrome, controls, screens, tab, url, scheme, style
+			case type, chrome, controls, screens, tab, url, scheme, style, title, message
 		}
 
 		init(from decoder: any Decoder) throws {
@@ -42,6 +44,10 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 					try container.decode(URL.self, forKey: .url),
 					scheme: try container.decode(String.self, forKey: .scheme))
 			case "haptic": self = .haptic(try container.decode(String.self, forKey: .style))
+			case "alert":
+				self = .alert(
+					title: try container.decode(String.self, forKey: .title),
+					message: try container.decodeIfPresent(String.self, forKey: .message))
 			case "outdated": self = .outdated
 			case let other:
 				throw DecodingError.dataCorruptedError(
@@ -59,6 +65,8 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 	var open: (URL) -> Void = { _ in }
 	/// Signs in through the system's sheet at a URL, answering with the address it came back to.
 	var authenticate: (URL, String) async throws -> URL = { _, _ in throw CancellationError() }
+	/// Tells the person something in the system's own alert, answering once they dismiss it.
+	var alert: (String, String?) async -> Void = { _, _ in }
 
 	init(chrome: Chrome, controls: Controls, screens: Screens, configuration: Configuration) {
 		self.chrome = chrome
@@ -95,10 +103,14 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 				do {
 					return (try await authenticate(url, scheme).absoluteString, nil)
 				} catch {
-					return (nil, "canceled")
+					// A person closing the sheet is a cancel, anything else said as it was.
+					let closed = (error as? ASWebAuthenticationSessionError)?.code == .canceledLogin
+					return (nil, closed || error is CancellationError ? "canceled" : "\(error)")
 				}
 			case .haptic(let style):
 				haptic(style)
+			case .alert(let title, let message):
+				await alert(title, message)
 			case .outdated:
 				chrome.outdate()
 			}

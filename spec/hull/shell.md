@@ -37,7 +37,8 @@ is kept, and in the browser where it is not. A swipe from the edge goes back, as
 
 The page posts to `window.webkit.messageHandlers.hull` a JSON string tagged by `type`, `chrome` with
 the whole chrome, `controls`, `screens`, `open` with a `url`, `authenticate` with a `url` and a
-`scheme`, `haptic` with a style or `outdated`, which the page sends once a call meets a server whose
+`scheme`, `haptic` with a style, `alert` with a `title` and a `message`, answered once the person dismisses
+the system's own alert, or `outdated`, which the page sends once a call meets a server whose
 contract it was built before and the shell says in the top pill for as long as the app runs, under
 `Offline` where both hold, and the shell answers through `window.hull.receive`, with `tab`,
 `action`, `press` and `insets`. **A message is taken only from the main frame of a host the

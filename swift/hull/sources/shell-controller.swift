@@ -109,6 +109,7 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 			guard let self else { throw CancellationError() }
 			return try await self.authenticate(at: url, scheme: scheme)
 		}
+		bridge.alert = { [weak self] title, message in await self?.alert(title, message) }
 		connection.changed = { [weak self] online in
 			self?.showStatus()
 			if online { self?.recover() }
@@ -253,6 +254,17 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 			// Held while it stands, as the system lets a session nothing holds go.
 			signing = session
 			if !session.start() { continuation.resume(throwing: CancellationError()) }
+		}
+	}
+
+	/// The system's alert over whatever stands on top, with one button that dismisses it.
+	private func alert(_ title: String, _ message: String?) async {
+		await withCheckedContinuation { continuation in
+			let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+			alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in continuation.resume() })
+			var top: UIViewController = self
+			while let shown = top.presentedViewController { top = shown }
+			top.present(alert, animated: true)
 		}
 	}
 

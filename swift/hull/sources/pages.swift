@@ -89,6 +89,9 @@ final class Pages: NSObject, WKURLSchemeHandler {
 		request.httpBodyStream = nil
 		request.setValue(forwarding.header, forHTTPHeaderField: "Origin")
 		request.setValue(nil, forHTTPHeaderField: "Referer")
+		// A forwarded call carries the app's own cookies, whatever WebKit's request said of them.
+		request.setValue(nil, forHTTPHeaderField: "Cookie")
+		request.httpShouldHandleCookies = true
 		let page = task.request.url ?? remote
 		let id = ObjectIdentifier(task)
 		running[id] = Task { [weak self] in
