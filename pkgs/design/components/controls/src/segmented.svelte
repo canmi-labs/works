@@ -171,8 +171,10 @@
 				<span
 					bind:this={names[option.value]}
 					data-open={option.value === rest}
-					{...framed('block w-max ps-1.5 whitespace-nowrap', styles.name)}>{option.label}</span
+					{...framed('block w-max ps-1.5 whitespace-nowrap', styles.name)}
 				>
+					{option.label}
+				</span>
 			</span>
 		</ToggleGroup.Item>
 	{/each}

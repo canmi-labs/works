@@ -32,7 +32,8 @@
 <DropdownMenu.Group {...framed(parted ? 'mt-1' : '', parted && styles.parted)}>
 	<DropdownMenu.GroupHeading
 		{...framed('flex flex-col gap-0.5 px-1.5 pt-1 -mb-0.5', styles.heading)}
-		>{@render heading()}</DropdownMenu.GroupHeading
 	>
+		{@render heading()}
+	</DropdownMenu.GroupHeading>
 	{@render children()}
 </DropdownMenu.Group>

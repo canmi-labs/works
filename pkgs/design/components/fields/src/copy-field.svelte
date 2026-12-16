@@ -56,9 +56,9 @@
 		{label}
 	</span>
 	<div {...framed('flex h-10 items-center gap-2 rounded-field border', styles.box)}>
-		<span aria-labelledby="{id}-label" {...framed('min-w-0 grow truncate', styles.value)}
-			>{value}</span
-		>
+		<span aria-labelledby="{id}-label" {...framed('min-w-0 grow truncate', styles.value)}>
+			{value}
+		</span>
 		<Button.Root
 			type="button"
 			aria-label={copying.done ? `${label} copied` : `Copy ${label.toLowerCase()}`}

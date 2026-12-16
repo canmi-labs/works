@@ -91,10 +91,12 @@
 		rel={external ? 'noopener' : undefined}
 		aria-label={label}
 		title={label}
-		class={kind}>{@render children()}</a
+		class={kind}
 	>
+		{@render children()}
+	</a>
 {:else}
-	<button {type} {...rest} aria-label={label} title={label} class={kind}
-		>{@render children()}</button
-	>
+	<button {type} {...rest} aria-label={label} title={label} class={kind}>
+		{@render children()}
+	</button>
 {/if}

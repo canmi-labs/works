@@ -40,8 +40,10 @@
 {#snippet written()}<a
 		{@attach selectable}
 		href="mailto:{address}"
-		class={stylex.attrs(styles.control).class}>{address}</a
-	>{/snippet}
+		class={stylex.attrs(styles.control).class}
+	>
+		{address}
+	</a>{/snippet}
 
 {#if missing || !report}
 	{WORDS.mistake} {@render written()}
@@ -50,8 +52,10 @@
 	<button
 		type="button"
 		{...framed('cursor-pointer', styles.button, styles.control)}
-		onclick={() => void report()}>{WORDS.report[1]}</button
+		onclick={() => void report()}
 	>
+		{WORDS.report[1]}
+	</button>
 	{WORDS.report[2]}
 	{@render written()}
 {/if}

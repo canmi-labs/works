@@ -144,7 +144,9 @@
 					box.frame,
 					styles.offered,
 					styles.offer,
-				)}>{@render vacant()}</span
-			>{/if}
+				)}
+			>
+				{@render vacant()}
+			</span>{/if}
 	</div>
 </div>

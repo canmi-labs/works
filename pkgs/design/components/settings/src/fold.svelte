@@ -148,9 +148,9 @@
 							</span>
 						{/snippet}
 						{#if !trailing}{@render chevron()}{/if}
-						<span class={['flex min-w-0 items-center gap-3', !trailing && 'grow']}
-							>{@render head()}</span
-						>
+						<span class={['flex min-w-0 items-center gap-3', !trailing && 'grow']}>
+							{@render head()}
+						</span>
 						{#if trailing}{@render chevron()}<span class="grow"></span>{/if}
 					</div>
 				{/snippet}

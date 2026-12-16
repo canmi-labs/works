@@ -175,8 +175,10 @@
 				{...framed(
 					'pointer-events-none absolute inset-0 flex items-center justify-center gap-2',
 					styles.offer,
-				)}>{@render vacant()}</span
-			>{/if}
+				)}
+			>
+				{@render vacant()}
+			</span>{/if}
 	</div>
 	{#if hint}<p id="{id}-hint" {...stylex.attrs(styles.hint)}>{hint}</p>{/if}
 	{#if problem}<p id="{id}-problem" role="alert" {...stylex.attrs(styles.problem)}>

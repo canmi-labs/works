@@ -1,6 +1,6 @@
 [package]
 name = "axum-governor"
-version = "2.1.5"
+version = "2.1.6"
 categories = ["network-programming", "web-programming"]
 edition = "2024"
 keywords = ["axum", "middleware", "ratelimit", "governor", "tower"]
@@ -19,7 +19,7 @@ test-utils = []
 [dependencies]
 axum = "0.8"
 dashmap = { version = "6", optional = true }
-forwarded-header-value = "0.1"
+forwarded-header-value = "0.2"
 governor = { version = "0.10", default-features = false, features = ["std"] }
 http = "1"
 ipnet = "2"

@@ -3,13 +3,13 @@
 	"private": true,
 	"type": "module",
 	"devDependencies": {
-		"@sveltejs/vite-plugin-svelte": "^7.3.1",
-		"@types/node": "^24.0.0",
-		"svelte": "^5.57.1",
-		"tsdown": "^0.23.0",
+		"@sveltejs/vite-plugin-svelte": "^7.3.3",
+		"@types/node": "^26.6.12",
+		"svelte": "^5.61.0",
+		"tsdown": "^0.23.10",
 		"typescript": "^7.0.2",
-		"verdaccio": "^6.10.4",
-		"vitest": "^5.0.3"
+		"verdaccio": "^7.2.0",
+		"vitest": "^5.1.2"
 	},
-	"packageManager": "pnpm@12.22.0"
+	"packageManager": "pnpm@12.29.0"
 }

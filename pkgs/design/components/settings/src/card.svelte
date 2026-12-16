@@ -438,8 +438,10 @@
 							variant="quiet"
 							size="small"
 							nested={shape}
-							onclick={oncancel}>{cancel}</Button
-						>{/if}<Button
+							onclick={oncancel}
+						>
+							{cancel}
+						</Button>{/if}<Button
 						type="submit"
 						variant={grave ? 'danger' : warning || caution ? 'warning' : 'primary'}
 						size="small"
@@ -452,16 +454,18 @@
 						}}
 					>
 						{warning ? 'Confirm' : submit}
-					</Button></span
-				>{:else if oncancel || action}<span class="flex shrink-0 items-center gap-2"
-					>{#if oncancel}<Button
+					</Button>
+				</span>{:else if oncancel || action}<span class="flex shrink-0 items-center gap-2">
+					{#if oncancel}<Button
 							type="button"
 							variant="quiet"
 							size="small"
 							nested={shape}
-							onclick={oncancel}>{cancel}</Button
-						>{/if}{#if action}{@render action()}{/if}</span
-				>{/if}
+							onclick={oncancel}
+						>
+							{cancel}
+						</Button>{/if}{#if action}{@render action()}{/if}
+				</span>{/if}
 		</footer>
 	</div>
 </form>

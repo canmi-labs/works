@@ -142,8 +142,9 @@
 		{@render column(copying.done ? CheckIcon : lead)}
 	{/if}
 	<span class="min-w-0 grow truncate">
-		{#if confirm}<ConfirmWords {armed} words={armedWords}>{@render children()}</ConfirmWords
-			>{:else}{@render children()}{/if}
+		{#if confirm}<ConfirmWords {armed} words={armedWords}>
+				{@render children()}
+			</ConfirmWords>{:else}{@render children()}{/if}
 	</span>
 	<!-- An empty right column takes no room, so a row ends as far past its words as it begins. -->
 	{#if trailing}
@@ -153,9 +154,9 @@
 	{/if}
 {/snippet}
 
-<span aria-live="polite" class="sr-only"
-	>{copying.done ? 'Copied.' : armed ? 'Choose again to confirm.' : ''}</span
->
+<span aria-live="polite" class="sr-only">
+	{copying.done ? 'Copied.' : armed ? 'Choose again to confirm.' : ''}
+</span>
 
 {#if sub}
 	<DropdownMenu.Sub>

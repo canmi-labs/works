@@ -69,9 +69,9 @@
 				styles.notice,
 			)}
 		>
-			<span {...framed('flex h-5 shrink-0 items-center', styles[notice.tone])}
-				><Icon icon={ICONS[notice.tone]} size={16} /></span
-			>
+			<span {...framed('flex h-5 shrink-0 items-center', styles[notice.tone])}>
+				<Icon icon={ICONS[notice.tone]} size={16} />
+			</span>
 			<p class="min-w-0 grow">{notice.words}</p>
 			<IconButton label="Close" size="xs" onclick={() => dismiss(notice.id)}>
 				<Icon icon={XIcon} size={14} />

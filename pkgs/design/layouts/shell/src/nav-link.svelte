@@ -132,10 +132,11 @@
 			current !== false && lifted && styles.handed,
 		)}
 	></span>
-	{#if mark}<span {...framed('flex shrink-0', styles.mark)}>{@render mark()}</span
-		>{:else if icon}<Icon {icon} size={18} stroke={1.75} />{/if}
+	{#if mark}<span {...framed('flex shrink-0', styles.mark)}>
+			{@render mark()}
+		</span>{:else if icon}<Icon {icon} size={18} stroke={1.75} />{/if}
 	<span class="min-w-0 grow truncate">{label}</span>
-	{#if deeper}<span aria-hidden="true" {...framed('flex shrink-0', styles.deeper)}
-			><Icon icon={ChevronRightIcon} size={14} /></span
-		>{/if}
+	{#if deeper}<span aria-hidden="true" {...framed('flex shrink-0', styles.deeper)}>
+			<Icon icon={ChevronRightIcon} size={14} />
+		</span>{/if}
 </a>

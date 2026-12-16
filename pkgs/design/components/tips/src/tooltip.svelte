@@ -80,8 +80,9 @@
 				)}
 			>
 				<span {@attach snug} {...framed('text-balance', styles.tip)}>{tip}</span>
-				{#if detail}<span {@attach snug} {...framed('text-balance', styles.detail)}>{detail}</span
-					>{/if}
+				{#if detail}<span {@attach snug} {...framed('text-balance', styles.detail)}>
+						{detail}
+					</span>{/if}
 				<!-- Drawn a unit up over the label's rule, so the point and the label read as one. -->
 				<Tooltip.Arrow>
 					<svg width="10" height="5" viewBox="0 0 10 5" class="block overflow-visible">

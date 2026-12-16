@@ -112,8 +112,10 @@
 			<span
 				bind:this={name}
 				data-open={rest}
-				{...framed('block w-max ps-1.5 whitespace-nowrap', styles.name)}>{label}</span
+				{...framed('block w-max ps-1.5 whitespace-nowrap', styles.name)}
 			>
+				{label}
+			</span>
 		</span>
 	</span>
 </Toggle.Root>

@@ -309,12 +309,12 @@
 									size={12}
 								/>{:else if !settled}
 								<!-- The order kept, drawn by the head's script before the table reads it. -->
-								<span {...stylex.attrs(styles.keptWay)} style="--shown: var(--sorted-down) flex"
-									><Icon icon={ChevronDownIcon} size={12} /></span
-								>
-								<span {...stylex.attrs(styles.keptWay)} style="--shown: var(--sorted-up) flex"
-									><Icon icon={ChevronUpIcon} size={12} /></span
-								>
+								<span {...stylex.attrs(styles.keptWay)} style="--shown: var(--sorted-down) flex">
+									<Icon icon={ChevronDownIcon} size={12} />
+								</span>
+								<span {...stylex.attrs(styles.keptWay)} style="--shown: var(--sorted-up) flex">
+									<Icon icon={ChevronUpIcon} size={12} />
+								</span>
 							{/if}
 						</button>
 					</div>

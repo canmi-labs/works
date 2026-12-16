@@ -330,13 +330,13 @@
 	},
 	"devDependencies": {
 		"@canmi/kit": "workspace:*",
-		"@stylexjs/stylex": "^0.19.1",
-		"@tabler/icons-svelte-runes": "^3.49.0",
-		"bits-ui": "^2.21.0",
+		"@stylexjs/stylex": "^0.19.2",
+		"@tabler/icons-svelte-runes": "^3.59.0",
+		"bits-ui": "^2.24.1",
 		"gsap": "^3.15.1",
-		"svelte": "^5.57.1",
-		"svelte2tsx": "^0.7.63",
-		"tsdown": "^0.23.0",
+		"svelte": "^5.61.0",
+		"svelte2tsx": "^0.7.65",
+		"tsdown": "^0.23.10",
 		"typescript": "^6.0.3"
 	},
 	"peerDependencies": {
