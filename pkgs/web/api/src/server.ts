@@ -151,7 +151,7 @@ export function route<
 		if (!contract.open && !routes.signedIn(context)) {
 			return envelope.failure(401, 'invalid_session');
 		}
-		const query = command ? {} : c.req.query();
+		const query = command ? {} : present(c.req.query());
 		const given = command ? await c.req.json().catch(() => undefined) : query;
 		const parsed = v.safeParse(contract.parameters, envelope.camelKeys(given));
 		if (!parsed.success) {
@@ -184,4 +184,11 @@ export function route<
 			return envelope.failure(error.status, error.code as K, error.words, error.data);
 		}
 	});
+}
+
+/** The parameters a query names, each with its value, as Hono reads none of them as missing. */
+function present(query: Record<string, string | undefined>): Record<string, string> {
+	const named: Record<string, string> = {};
+	for (const [key, value] of Object.entries(query)) if (value !== undefined) named[key] = value;
+	return named;
 }

@@ -1,6 +1,6 @@
 {
 	"name": "@canmi/response",
-	"version": "2.2.4",
+	"version": "2.2.5",
 	"description": "One response envelope, for TypeScript.",
 	"keywords": [
 		"api",
@@ -37,12 +37,12 @@
 		"prepare": "tsdown"
 	},
 	"devDependencies": {
-		"hono": "^4.13.12",
+		"hono": "^5.0.3",
 		"tsdown": "^0.23.0",
 		"typescript": "^7.0.2"
 	},
 	"peerDependencies": {
-		"hono": "^4.13.12"
+		"hono": "^4.13.12 || ^5.0.0"
 	},
 	"peerDependenciesMeta": {
 		"hono": {
