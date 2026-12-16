@@ -120,7 +120,8 @@ for none:
 - **A row's kind** is `link`, leading on with a chevron; `button`; `toggle`; `choice`, one of a
   list's options, checked where `on`; `field`, words the person types, as a name is written or,
   `typing` `plain`, as a handle is, its return pressing the bar's button; `value`, read and copied
-  from its menu but never pressed; `profile`, a person's own at the top, shown with its picture
+  from its menu but never pressed, standing beside its title on one line and cut in its middle
+  where the two do not fit, as an address is read by both ends, by the author's word of 2026-12-16; `profile`, a person's own at the top, shown with its picture
   alone pressed, as a row below leads on to the same; or `hero`, a screen's own head, its tile or
   picture large over its title and subtitle, centered on the screen's ground, the bar's title fading
   in only as the head scrolls under it, so the name is never said twice.

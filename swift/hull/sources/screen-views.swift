@@ -229,6 +229,65 @@ final class PersonView: UIView, UIContentView {
 	}
 }
 
+/// A value beside its title on one line, the title whole and the value cut in its middle where
+/// the two do not fit, as an address is read by both of its ends.
+struct Value: UIContentConfiguration {
+	var title: String
+	var value: String
+
+	func makeContentView() -> any UIView & UIContentView { ValueView(configuration: self) }
+	func updated(for state: any UIConfigurationState) -> Value { self }
+}
+
+final class ValueView: UIView, UIContentView {
+	private let title = UILabel()
+	private let value = UILabel()
+
+	var configuration: any UIContentConfiguration {
+		didSet { apply() }
+	}
+
+	init(configuration: Value) {
+		self.configuration = configuration
+		super.init(frame: .zero)
+		for label in [title, value] {
+			label.font = .preferredFont(forTextStyle: .body)
+			label.adjustsFontForContentSizeCategory = true
+			label.translatesAutoresizingMaskIntoConstraints = false
+			addSubview(label)
+		}
+		value.textColor = .secondaryLabel
+		value.textAlignment = .right
+		value.lineBreakMode = .byTruncatingMiddle
+		title.setContentCompressionResistancePriority(.required, for: .horizontal)
+		title.setContentHuggingPriority(.required, for: .horizontal)
+		value.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+		// As short as the words and the list's row height let it be, so its height is settled.
+		let fitted = heightAnchor.constraint(equalToConstant: 0)
+		fitted.priority = .fittingSizeLevel
+		NSLayoutConstraint.activate([
+			fitted,
+			title.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Inset.side),
+			title.centerYAnchor.constraint(equalTo: centerYAnchor),
+			value.leadingAnchor.constraint(greaterThanOrEqualTo: title.trailingAnchor, constant: 16),
+			value.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Inset.side),
+			value.firstBaselineAnchor.constraint(equalTo: title.firstBaselineAnchor),
+			title.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: 12),
+			heightAnchor.constraint(greaterThanOrEqualToConstant: 52),
+		])
+		apply()
+	}
+
+	@available(*, unavailable)
+	required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+	private func apply() {
+		guard let typed = configuration as? Value else { return }
+		title.text = typed.title
+		value.text = typed.value
+	}
+}
+
 extension UIFont {
 	/// The same font in its bold weight.
 	var bold: UIFont {

@@ -506,6 +506,7 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 	}
 
 	private func configure(_ cell: UICollectionViewListCell, as row: Screens.Row, at key: String) {
+		Self.alignSeparator(of: cell, to: nil)
 		switch row.kind {
 		case .profile:
 			let screen = screen.id
@@ -553,6 +554,15 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 			} else {
 				content.secondaryText = row.value
 			}
+			// A plain value stands beside its title on one line, cut in its middle where it is too long,
+			// its whole held for the copy a long press makes.
+			let plain = row.kind == .value && row.subtitle == nil && content.image == nil && mark == nil
+			if plain, let value = row.value {
+				Self.alignSeparator(of: cell, to: Inset.side)
+				cell.contentConfiguration = Value(title: row.title, value: value)
+				cell.accessories = []
+				return
+			}
 			cell.contentConfiguration = content
 			if row.kind == .value {
 				cell.accessories = trailing
@@ -579,6 +589,20 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 	private func drawing(_ row: Screens.Row) -> UIImage? {
 		let dark = traitCollection.userInterfaceStyle == .dark
 		return ((dark ? row.iconDark : nil) ?? row.icon).flatMap { screens?.drawing($0) }
+	}
+
+	/// The cell's separator from `inset` past its leading edge, as a custom row's words stand, or
+	/// the list's own where none is given.
+	private static func alignSeparator(of cell: UICollectionViewListCell, to inset: CGFloat?) {
+		let name = "separator-inset"
+		var held = cell.constraints.first { $0.identifier == name }
+		if held == nil, inset != nil {
+			held = cell.separatorLayoutGuide.leadingAnchor.constraint(
+				equalTo: cell.contentView.leadingAnchor)
+			held?.identifier = name
+		}
+		held?.constant = inset ?? 0
+		held?.isActive = inset != nil
 	}
 
 	/// `value` led by `mark`, sized to the words and centered on their capitals.
