@@ -361,7 +361,8 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 		setup.userContentController.addScriptMessageHandler(
 			bridge, contentWorld: .page, name: Bridge.name)
 		if let pages = configuration.pages {
-			setup.setURLSchemeHandler(Pages(directory: pages), forURLScheme: Pages.scheme)
+			let handler = Pages(directory: pages, forwarding: configuration.forwarding)
+			setup.setURLSchemeHandler(handler, forURLScheme: Pages.scheme)
 		}
 		let webView = WKWebView(frame: .zero, configuration: setup)
 		#if DEBUG

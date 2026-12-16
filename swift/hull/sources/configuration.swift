@@ -10,26 +10,35 @@ public struct Configuration: Sendable {
 	public let agent: String
 	/// A directory of the app's own pages built into it, served at `hull://app/`, none for the web.
 	public let pages: URL?
+	/// The paths of the built pages' origin asked of a server online, none for the web.
+	public let forwarding: Forwarding?
 
 	public init(start: URL, hosts: Set<String> = [], agent: String) {
-		self.init(start: start, hosts: hosts, agent: agent, pages: nil)
+		self.init(start: start, hosts: hosts, agent: agent, pages: nil, forwarding: nil)
 	}
 
-	/// Opens the app's own pages built into it, the directory `pages` of its bundle.
-	public init(pages: URL, hosts: Set<String> = [], agent: String) {
-		self.init(start: Pages.start, hosts: hosts, agent: agent, pages: pages)
+	/// Opens the app's own pages built into it, the directory `pages` of its bundle, the calls
+	/// `forwarding` names asked of its server.
+	public init(
+		pages: URL, forwarding: Forwarding? = nil, hosts: Set<String> = [], agent: String
+	) {
+		self.init(
+			start: Pages.start, hosts: hosts, agent: agent, pages: pages, forwarding: forwarding)
 	}
 
-	private init(start: URL, hosts: Set<String>, agent: String, pages: URL?) {
+	private init(
+		start: URL, hosts: Set<String>, agent: String, pages: URL?, forwarding: Forwarding?
+	) {
 		self.start = start
 		self.hosts = hosts.union([start.host()].compactMap { $0 })
 		self.agent = agent
 		self.pages = pages
+		self.forwarding = forwarding
 	}
 
 	/// The same configuration opening `start`, its host kept as well, its built pages left aside.
 	func starting(at start: URL) -> Configuration {
-		Configuration(start: start, hosts: hosts, agent: agent, pages: nil)
+		Configuration(start: start, hosts: hosts, agent: agent, pages: nil, forwarding: nil)
 	}
 
 	func keeps(_ url: URL) -> Bool {

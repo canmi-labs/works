@@ -153,8 +153,12 @@ the app it names.
 
 **An app may carry its own pages built into it**, `Configuration(pages:)` naming a directory of its
 bundle, which the shell serves at `hull://app/` and opens there, every address naming no file
-answered by its `index.html`, as a single-page app's host falls back; its calls to a server are the
-page's own to address, as its origin is the shell's scheme.
+answered by its `index.html`, as a single-page app's host falls back. **A call it makes to its own
+origin under a path `Forwarding` names goes on to a server online**, `Configuration(pages:forwarding:)`,
+asked natively by `URLSession` with the server's own origin as `Origin` and no `Referer`, the
+answer handed back as the page's own, so the page asks its relative paths as if served by that
+server, which needs no cross-origin rule; the cookies stay in the app's own store and never reach
+the page.
 
 **The page has the screen's safe area from its first paint**: the shell loads the first page once
 its view stands in its window and sets `--hull-safe-top`, `--hull-safe-right`, `--hull-safe-bottom`
