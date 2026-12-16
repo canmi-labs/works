@@ -80,7 +80,8 @@ final class HeroView: UIView, UIContentView {
 struct Field: UIContentConfiguration {
 	var text: String
 	var placeholder: String
-	var plain: Bool
+	/// `plain` for a handle typed as is, `code` for a one-time code's digits, else a name.
+	var typing: String?
 	var edited: (String) -> Void
 	var returned: () -> Void
 
@@ -125,13 +126,23 @@ final class FieldView: UIView, UIContentView, UITextFieldDelegate {
 
 	private func apply() {
 		guard let typed = configuration as? Field else { return }
-		// The person's words while they type, as the page's echo of them comes a step behind.
-		if !field.isFirstResponder, field.text != typed.text { field.text = typed.text }
+		// The person's words while they type, as the page's echo of them comes a step behind, but for
+		// a code the page empties, as a refused one is taken back.
+		let emptied = typed.typing == "code" && typed.text.isEmpty
+		if !field.isFirstResponder || emptied, field.text != typed.text { field.text = typed.text }
 		field.placeholder = typed.placeholder
-		field.autocapitalizationType = typed.plain ? .none : .words
-		field.autocorrectionType = typed.plain ? .no : .default
-		field.spellCheckingType = typed.plain ? .no : .default
-		field.textContentType = typed.plain ? .username : .name
+		let written = typed.typing == nil
+		field.autocapitalizationType = written ? .words : .none
+		field.autocorrectionType = written ? .default : .no
+		field.spellCheckingType = written ? .default : .no
+		// A code's digits on the number pad, which offers the code a message or a password holds.
+		field.keyboardType = typed.typing == "code" ? .numberPad : .default
+		field.textContentType =
+			switch typed.typing {
+			case "code": .oneTimeCode
+			case "plain": .username
+			default: .name
+			}
 	}
 
 	func textFieldShouldReturn(_ textField: UITextField) -> Bool {

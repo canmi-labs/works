@@ -119,7 +119,8 @@ for none:
   value, else a picture stood as drawn, as a person's face.
 - **A row's kind** is `link`, leading on with a chevron; `button`; `toggle`; `choice`, one of a
   list's options, checked where `on`; `field`, words the person types, as a name is written or,
-  `typing` `plain`, as a handle is, its return pressing the bar's button; `value`, read and copied
+  `typing` `plain`, as a handle is, or `code`, a one-time code's digits on the number pad, which
+  offers the code a message or a password manager holds, its return pressing the bar's button; `value`, read and copied
   from its menu but never pressed, standing beside its title on one line and cut in its middle
   where the two do not fit, as an address is read by both ends, by the author's word of 2026-12-16; `profile`, a person's own at the top, shown with its picture
   alone pressed, as a row below leads on to the same; or `hero`, a screen's own head, its tile or
@@ -135,8 +136,16 @@ stands at the system's height from its first drawing, 52 points with a 28 point 
 bare while its icon is still coming and a figure standing in for a person's picture. A row the shell
 lays out itself, a person's, a head or a field, stands 20 points in from its edges as the system's
 own rows do, fixed rather than the margins a cell hands down, which differ between devices. A
-field's words are the person's while they type, the page's echo of them never written back, and the
-first field of a screen is typed into as it shows. A screen that leaves puts its search away first.
+field's words are the person's while they type, the page's echo of them never written back but for
+a code's field the page empties, as a refused code is taken back, and the first field of a screen is
+typed into as it shows. A screen that leaves puts its search away first.
+
+**One screen stands in the system's sheet over everything where the page posts `sheet`**, by the
+author's word of 2026-12-16, as an act asks something of the person before it goes on: the same
+`screen` drawn in a navigation of its own with Cancel at its leading edge, updated in place while its
+id stands, another standing in its stead, and a `sheet` with no screen putting it away with nothing
+told. The person putting it away, by Cancel or by pulling it down, is told with `dismiss` and the
+screen's id; its rows are told as a stack's are.
 
 **Each tab keeps its stack, as the system's own bar of tabs keeps its controllers**: the shell holds
 every one, hidden but whole while its tab is not chosen, and shows a tab's the moment the person

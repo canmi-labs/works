@@ -3,7 +3,9 @@ import UIKit
 /// Screens the page describes and UIKit draws as the system's own, grouped lists in a navigation
 /// stack for each tab, the page sending a whole stack and the shell pushing and popping to it.
 @MainActor
-final class Screens: NSObject, UINavigationControllerDelegate {
+final class Screens: NSObject, UINavigationControllerDelegate,
+	UIAdaptivePresentationControllerDelegate
+{
 	struct Screen: Decodable, Equatable {
 		let id: String
 		let title: String
@@ -71,7 +73,8 @@ final class Screens: NSObject, UINavigationControllerDelegate {
 		let confirm: String?
 		/// What the sheet says above the action, where it asks more than the action's words.
 		let warning: String?
-		/// How a field takes words, `plain` for a handle typed as is, else as a name is written.
+		/// How a field takes words, `plain` for a handle typed as is, `code` for a one-time code's
+		/// digits, else as a name is written.
 		let typing: String?
 		/// The action pressing a person's or a head's picture takes, said to VoiceOver, none where the
 		/// picture is only shown.
@@ -130,6 +133,8 @@ final class Screens: NSObject, UINavigationControllerDelegate {
 		case picture(screen: String, row: Place)
 		/// The words searched for as they now stand, empty once the search is put away.
 		case search(screen: String, text: String)
+		/// The sheet's screen put away by the person, by its Cancel or by pulling it down.
+		case dismiss(screen: String)
 	}
 
 	/// One stack, kept whole with its navigation while its tab is not the one chosen.
@@ -148,6 +153,8 @@ final class Screens: NSObject, UINavigationControllerDelegate {
 	/// The tab chosen, whose stack is the one shown.
 	private var tab: String?
 	private var drawings: [String: UIImage] = [:]
+	/// The screen standing in the system's sheet, none while the page asks none.
+	private var sheet: (navigation: UINavigationController, controller: ScreenController)?
 
 	override init() {
 		super.init()
@@ -195,6 +202,44 @@ final class Screens: NSObject, UINavigationControllerDelegate {
 	}
 
 	private var shown: Stack? { stacks[tab ?? ""] }
+
+	/// The screen the page asks in the system's sheet, the one standing updated in place, another
+	/// standing in its stead, none putting it away with nothing told.
+	func present(_ screen: Screen?) {
+		if let screen, let held = sheet, held.controller.screen.id == screen.id {
+			held.controller.show(screen)
+			return
+		}
+		putAway()
+		guard let screen else { return }
+		let controller = ScreenController(screen: screen, screens: self)
+		let id = screen.id
+		controller.navigationItem.leftBarButtonItem = UIBarButtonItem(
+			systemItem: .cancel,
+			primaryAction: UIAction { [weak self] _ in
+				self?.putAway()
+				self?.send(.dismiss(screen: id))
+			})
+		let navigation = UINavigationController(rootViewController: controller)
+		navigation.presentationController?.delegate = self
+		sheet = (navigation, controller)
+		container.present(navigation, animated: true)
+	}
+
+	/// The sheet taken down by the page or by its Cancel, its own motion played.
+	private func putAway() {
+		guard let held = sheet else { return }
+		sheet = nil
+		held.navigation.dismiss(animated: true)
+	}
+
+	func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+		// Pulled down by the person, the page told as Cancel tells it.
+		guard let held = sheet, held.navigation.presentationController === presentationController
+		else { return }
+		sheet = nil
+		send(.dismiss(screen: held.controller.screen.id))
+	}
 
 	private func make(_ key: String) -> Stack {
 		let held = Stack()
@@ -443,7 +488,7 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 			guard let self, let row = self.rows[key] else { return }
 			let screen = self.screen.id
 			cell.contentConfiguration = Field(
-				text: row.value ?? "", placeholder: row.title, plain: row.typing == "plain",
+				text: row.value ?? "", placeholder: row.title, typing: row.typing,
 				edited: { [weak self] text in
 					self?.screens?.send(.edit(screen: screen, row: .init(key), text: text))
 				},

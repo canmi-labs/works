@@ -18,6 +18,8 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 		case controls([Controls.Control])
 		/// A stack of screens, for the tab it names or for a page under no tabs.
 		case screens([Screens.Screen], tab: String?)
+		/// A screen in the system's sheet over everything, none to put it away.
+		case sheet(Screens.Screen?)
 		case open(URL)
 		case authenticate(URL, scheme: String)
 		case haptic(String)
@@ -25,7 +27,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 		case outdated
 
 		enum CodingKeys: String, CodingKey {
-			case type, chrome, controls, screens, tab, url, scheme, style, title, message
+			case type, chrome, controls, screens, screen, tab, url, scheme, style, title, message
 		}
 
 		init(from decoder: any Decoder) throws {
@@ -38,6 +40,8 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 				self = .screens(
 					try container.decode([Screens.Screen].self, forKey: .screens),
 					tab: try container.decodeIfPresent(String.self, forKey: .tab))
+			case "sheet":
+				self = .sheet(try container.decodeIfPresent(Screens.Screen.self, forKey: .screen))
 			case "open": self = .open(try container.decode(URL.self, forKey: .url))
 			case "authenticate":
 				self = .authenticate(
@@ -96,6 +100,8 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 				controls.apply(set)
 			case .screens(let stack, let tab):
 				screens.apply(stack, tab: tab)
+			case .sheet(let screen):
+				screens.present(screen)
 			case .open(let url):
 				open(url)
 			case .authenticate(let url, let scheme):
@@ -152,6 +158,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 			send(["type": "picture", "screen": screen] + Self.place(row))
 		case .search(let screen, let text):
 			send(["type": "search", "screen": screen, "text": text])
+		case .dismiss(let screen): send(["type": "dismiss", "screen": screen])
 		}
 	}
 
