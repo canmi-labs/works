@@ -117,7 +117,8 @@ for none:
   `destructive`, `on`, a `confirm` with its `warning`, and a `pictureAction`, the action pressing a
   person's or a head's picture takes, said to VoiceOver. An icon with no tint is a mark beside a
   value, else a picture stood as drawn, as a person's face.
-- **A row's kind** is `link`, leading on with a chevron; `button`; `toggle`; `choice`, one of a
+- **A row's kind** is `link`, leading on with a chevron; `button`, its words alone in the middle,
+  or with an `icon` leading with it and its words and `subtitle` beside it, as a choice of ways in; `toggle`; `choice`, one of a
   list's options, checked where `on`; `field`, words the person types, as a name is written or,
   `typing` `plain`, as a handle is, or `code`, a one-time code's digits on the number pad, which
   offers the code a message or a password manager holds, its return pressing the bar's button; `value`, read and copied
@@ -142,9 +143,11 @@ typed into as it shows. A screen that leaves puts its search away first.
 
 **One screen stands in the system's sheet over everything where the page posts `sheet`**, by the
 author's word of 2026-12-16, as an act asks something of the person before it goes on: the same
-`screen` drawn in a navigation of its own with Cancel at its leading edge, updated in place while its
+`screen` drawn in a navigation of its own, its close in the trailing corner as the system's own
+asking sheets place it, or its cancel at the leading edge where the screen's `button` takes that
+corner, as tall as its rows on the system's floating glass, updated in place while its
 id stands, another standing in its stead, and a `sheet` with no screen putting it away with nothing
-told. The person putting it away, by Cancel or by pulling it down, is told with `dismiss` and the
+told. The person putting it away, by its close or by pulling it down, is told with `dismiss` and the
 screen's id; its rows are told as a stack's are.
 
 **Each tab keeps its stack, as the system's own bar of tabs keeps its controllers**: the shell holds
@@ -157,6 +160,11 @@ two sections may share an id: a tap with `select`, a switch with `toggle` and it
 words with `edit` and its `text`, the bar's button with `button`, a picture with `picture`, a search
 with `search` and its `text`, empty once it is put away, and going back by the button or the edge
 with `back`, the `tab` and the depth its stack now stands at.
+
+**A page asks which addresses an app on the device would open with `openable` and its `urls`**,
+answered with those it would, by the author's word of 2026-12-16, so it offers to open only an app
+that is there; the system answers only for a scheme the app declares among its
+`LSApplicationQueriesSchemes`.
 
 **A page the page asks to `open` is shown over it in Safari's own sheet**, the app's own hosts
 as well as any other, so the page stays where it was beneath it; a scheme but the web's opens in

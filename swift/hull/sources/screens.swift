@@ -212,16 +212,21 @@ final class Screens: NSObject, UINavigationControllerDelegate,
 		}
 		putAway()
 		guard let screen else { return }
-		let controller = ScreenController(screen: screen, screens: self)
 		let id = screen.id
-		controller.navigationItem.leftBarButtonItem = UIBarButtonItem(
-			systemItem: .cancel,
-			primaryAction: UIAction { [weak self] _ in
+		let controller = ScreenController(
+			screen: screen, screens: self,
+			close: { [weak self] in
 				self?.putAway()
 				self?.send(.dismiss(screen: id))
 			})
 		let navigation = UINavigationController(rootViewController: controller)
 		navigation.presentationController?.delegate = self
+		// As tall as its rows, so it floats as the system's smaller sheets of glass do.
+		navigation.sheetPresentationController?.detents = [
+			.custom(identifier: .init("fitted")) { [weak controller] context in
+				controller?.fittedHeight(within: context.maximumDetentValue)
+			}
+		]
 		sheet = (navigation, controller)
 		container.present(navigation, animated: true)
 	}
@@ -321,11 +326,27 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 	/// The rows by their key, a section's id and the row's, as the source names its items.
 	private var rows: [String: Screens.Row] = [:]
 
-	init(screen: Screens.Screen, screens: Screens) {
+	/// What putting the sheet away does, where it stands in the system's sheet, on the sheet's own
+	/// glass and as tall as its rows.
+	private let close: (() -> Void)?
+	private var sheeted: Bool { close != nil }
+	/// The height its rows and bar last asked of the sheet, judged again as they change.
+	private var fitted: CGFloat = 0
+
+	init(screen: Screens.Screen, screens: Screens, close: (() -> Void)? = nil) {
 		self.screen = screen
 		self.screens = screens
+		self.close = close
 		super.init(nibName: nil, bundle: nil)
 		title(screen)
+	}
+
+	/// The height the sheet stands at to hold the bar and every row, no taller than it may be.
+	func fittedHeight(within most: CGFloat) -> CGFloat {
+		guard isViewLoaded else { return most / 2 }
+		list.layoutIfNeeded()
+		let rows = list.collectionViewLayout.collectionViewContentSize.height
+		return min(most, rows + list.adjustedContentInset.top + 12)
 	}
 
 	private static func heading(_ screen: Screens.Screen) -> UINavigationItem.LargeTitleDisplayMode {
@@ -386,6 +407,12 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 	override func viewDidLayoutSubviews() {
 		super.viewDidLayoutSubviews()
 		revealTitle()
+		// A sheet follows its rows, as a refusal coming or going changes how tall they stand.
+		guard sheeted, let sheet = navigationController?.sheetPresentationController else { return }
+		let height = list.collectionViewLayout.collectionViewContentSize.height
+		guard abs(height - fitted) > 0.5 else { return }
+		fitted = height
+		sheet.animateChanges { sheet.invalidateDetents() }
 	}
 
 	@available(*, unavailable)
@@ -393,10 +420,12 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 
 	override func viewDidLoad() {
 		super.viewDidLoad()
-		view.backgroundColor = .systemGroupedBackground
+		// A sheet's ground is the system's glass, which shows only through a clear view.
+		let ground: UIColor = sheeted ? .clear : .systemGroupedBackground
+		view.backgroundColor = ground
 		list = UICollectionView(frame: view.bounds, collectionViewLayout: layout())
 		list.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-		list.backgroundColor = .systemGroupedBackground
+		list.backgroundColor = ground
 		list.delegate = self
 		view.addSubview(list)
 		source = makeSource()
@@ -562,10 +591,24 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 				pressed: { [weak self] in self?.screens?.send(.picture(screen: screen, row: .init(key))) })
 			cell.accessories = []
 		case .button:
-			var content = UIListContentConfiguration.cell()
+			// With an icon it leads with its picture and its words beside it, as a choice of ways in,
+			// else its words alone in the middle.
+			var content = row.subtitle == nil ? UIListContentConfiguration.cell() : .subtitleCell()
 			content.text = row.title
-			content.textProperties.alignment = .center
 			content.textProperties.color = row.destructive ? .systemRed : .tintColor
+			let picture = row.tint == nil ? drawing(row) : nil
+			content.image = picture ?? tile(row)
+			if content.image == nil {
+				content.textProperties.alignment = .center
+			} else {
+				content.secondaryText = row.subtitle
+				content.secondaryTextProperties.color = .secondaryLabel
+				content.imageProperties.maximumSize = CGSize(width: 28, height: 28)
+				content.imageProperties.reservedLayoutSize = CGSize(width: 28, height: 28)
+				content.imageToTextPadding = 14
+				content.directionalLayoutMargins.top = row.subtitle == nil ? 12 : 10
+				content.directionalLayoutMargins.bottom = row.subtitle == nil ? 12 : 10
+			}
 			cell.contentConfiguration = content
 			cell.accessories = []
 		case .hero, .field:
@@ -733,6 +776,7 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 	/// into the other in the system's own glass, as an edit's Save stands where its search stood.
 	private func trailing(_ screen: Screens.Screen) {
 		let animated = view.window != nil
+		defer { closing(screen, animated: animated) }
 		if let button = screen.button {
 			navigationItem.searchController?.isActive = false
 			let item =
@@ -765,6 +809,21 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 		navigationItem.hidesSearchBarWhenScrolling = false
 		navigationItem.setRightBarButtonItems(
 			[navigationItem.searchBarPlacementBarButtonItem], animated: animated)
+	}
+
+	/// A sheet's way out, its close in the trailing corner as the system's own asking sheets place
+	/// it, or its cancel at the leading edge where the screen's button takes that corner.
+	private func closing(_ screen: Screens.Screen, animated: Bool) {
+		guard let close else { return }
+		let item = UIBarButtonItem(
+			systemItem: screen.button == nil ? .close : .cancel,
+			primaryAction: UIAction { _ in close() })
+		if screen.button == nil {
+			navigationItem.setLeftBarButton(nil, animated: animated)
+			navigationItem.setRightBarButtonItems([item], animated: animated)
+		} else {
+			navigationItem.setLeftBarButton(item, animated: animated)
+		}
 	}
 
 	/// The screen's button and its search, kept while the other stands in their place.

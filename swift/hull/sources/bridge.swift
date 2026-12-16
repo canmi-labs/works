@@ -24,10 +24,12 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 		case authenticate(URL, scheme: String)
 		case haptic(String)
 		case alert(title: String, message: String?)
+		/// Which of these addresses an app on this device would open, as the page offers only those.
+		case openable([URL])
 		case outdated
 
 		enum CodingKeys: String, CodingKey {
-			case type, chrome, controls, screens, screen, tab, url, scheme, style, title, message
+			case type, chrome, controls, screens, screen, tab, url, urls, scheme, style, title, message
 		}
 
 		init(from decoder: any Decoder) throws {
@@ -52,6 +54,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 				self = .alert(
 					title: try container.decode(String.self, forKey: .title),
 					message: try container.decodeIfPresent(String.self, forKey: .message))
+			case "openable": self = .openable(try container.decode([URL].self, forKey: .urls))
 			case "outdated": self = .outdated
 			case let other:
 				throw DecodingError.dataCorruptedError(
@@ -117,6 +120,9 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 				haptic(style)
 			case .alert(let title, let message):
 				await alert(title, message)
+			case .openable(let urls):
+				// Only a scheme the app declares among LSApplicationQueriesSchemes is answered true.
+				return (urls.filter { UIApplication.shared.canOpenURL($0) }.map(\.absoluteString), nil)
 			case .outdated:
 				chrome.outdate()
 			}
