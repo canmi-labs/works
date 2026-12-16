@@ -2,10 +2,10 @@ import AuthenticationServices
 import UIKit
 import WebKit
 
-/// The channel between the page and the shell, messageHandlers.hull on the page.
+/// The channel between the page and the shell, messageHandlers.shell on the page.
 @MainActor
 final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
-	static let name = "hull"
+	static let name = "shell"
 
 	struct Insets: Equatable {
 		let top: Double
@@ -166,7 +166,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 
 	private func send(_ event: [String: Any]) {
 		webView?.callAsyncJavaScript(
-			"window.hull?.receive(event)", arguments: ["event": event], in: nil, in: .page,
+			"window.shell?.receive(event)", arguments: ["event": event], in: nil, in: .page,
 			completionHandler: nil)
 	}
 

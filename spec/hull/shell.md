@@ -4,7 +4,10 @@ Hull is an iOS shell around a web app: one full screen WebView, and above it nat
 Liquid Glass, which a page asks for over a bridge. An app gives a `Configuration` and shows a
 `ShellController`; everything else is the page's. **Hull's own version is `Hull.version`**, in
 `sources/version.swift`, raised by the workspace's `mise run bump` as Hull changes, so an app can
-say which Hull it was built with.
+say which Hull it was built with. **Its name stands only where it represents the shell**, its
+module, `Hull.version` and the token an app puts in its user agent, by the author's word of
+2026-12-16: inside, the bridge, the scheme, the page's properties and the variable are named for
+what they do, `shell` and `app://pages/`, the workspace's `docs/naming.md`.
 
 **The shell is UIKit and WebKit alone, never SwiftUI**, by the author's word of 2026-12-15: its
 chrome, its pill and its stand-in for a page that could not load are UIKit's views, glass by
@@ -35,12 +38,12 @@ is kept, and in the browser where it is not. A swipe from the edge goes back, as
 
 ## The bridge listens to the app's own pages alone
 
-The page posts to `window.webkit.messageHandlers.hull` a JSON string tagged by `type`, `chrome` with
+The page posts to `window.webkit.messageHandlers.shell` a JSON string tagged by `type`, `chrome` with
 the whole chrome, `controls`, `screens`, `open` with a `url`, `authenticate` with a `url` and a
 `scheme`, `haptic` with a style, `alert` with a `title` and a `message`, answered once the person dismisses
 the system's own alert, or `outdated`, which the page sends once a call meets a server whose
 contract it was built before and the shell says in the top pill for as long as the app runs, under
-`Offline` where both hold, and the shell answers through `window.hull.receive`, with `tab`,
+`Offline` where both hold, and the shell answers through `window.shell.receive`, with `tab`,
 `action`, `press` and `insets`. **A message is taken only from the main frame of a host the
 configuration keeps**, so a page a redirect wandered to drives nothing. The chrome the page sends
 replaces what was there, and `insets` says how much of the page the chrome covers, so its content
@@ -153,7 +156,7 @@ the app it names.
 `Configuration.agent`, so the first paint can already leave out what the native chrome replaces.
 
 **An app may carry its own pages built into it**, `Configuration(pages:)` naming a directory of its
-bundle, which the shell serves at `hull://app/` and opens there, every address naming no file
+bundle, which the shell serves at `app://pages/` and opens there, every address naming no file
 answered by its `index.html`, as a single-page app's host falls back. **A call it makes to its own
 origin under a path `Forwarding` names goes on to a server online**, `Configuration(pages:forwarding:)`,
 asked natively by `URLSession` with the server's own origin as `Origin` and no `Referer`, the
@@ -162,13 +165,13 @@ server, which needs no cross-origin rule; the cookies stay in the app's own stor
 the page.
 
 **The page has the screen's safe area from its first paint**: the shell loads the first page once
-its view stands in its window and sets `--hull-safe-top`, `--hull-safe-right`, `--hull-safe-bottom`
-and `--hull-safe-left` on the page's root before the page's own scripts run, again as the safe area
+its view stands in its window and sets `--shell-safe-top`, `--shell-safe-right`, `--shell-safe-bottom`
+and `--shell-safe-left` on the page's root before the page's own scripts run, again as the safe area
 changes, as WebKit gives `env(safe-area-inset-*)` only after a first paint, so a page built into
-the app would otherwise move once it shows; a page reads `var(--hull-safe-top,
+the app would otherwise move once it shows; a page reads `var(--shell-safe-top,
 env(safe-area-inset-top))`, a browser's own inset where there is no shell. **The page sends its
 first controls only after it has painted**, two frames on, so no native button stands on the
 screen before the page it lies on.
 
-**`HULL_URL` in the environment replaces the start page**, its host kept as well, so a development
-build opens a dev server on `localhost`; the simulator passes it as `SIMCTL_CHILD_HULL_URL`.
+**`SHELL_URL` in the environment replaces the start page**, its host kept as well, so a development
+build opens a dev server on `localhost`; the simulator passes it as `SIMCTL_CHILD_SHELL_URL`.

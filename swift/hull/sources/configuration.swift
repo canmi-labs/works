@@ -2,13 +2,13 @@ import Foundation
 
 /// What an app tells the shell, the page it opens and the hosts it keeps inside.
 public struct Configuration: Sendable {
-	/// The page the shell opens, which HULL_URL replaces during development.
+	/// The page the shell opens, which SHELL_URL replaces during development.
 	public let start: URL
 	/// The hosts a tapped link stays in the shell for, each with its subdomains.
 	public let hosts: Set<String>
 	/// Appended to the user agent, so a server can tell the shell from a browser.
 	public let agent: String
-	/// A directory of the app's own pages built into it, served at `hull://app/`, none for the web.
+	/// A directory of the app's own pages built into it, served at `app://pages/`, none for the web.
 	public let pages: URL?
 	/// The paths of the built pages' origin asked of a server online, none for the web.
 	public let forwarding: Forwarding?

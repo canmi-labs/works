@@ -33,12 +33,12 @@ public struct Forwarding: Sendable {
 	}
 }
 
-/// An app's own pages built into it, served at `hull://app/` from a directory of its bundle, every
+/// An app's own pages built into it, served at `app://pages/` from a directory of its bundle, every
 /// address that names no file answered by its `index.html`, as a single-page app's host falls back.
 final class Pages: NSObject, WKURLSchemeHandler {
 	/// The scheme the pages are served under, and the host they stand at.
-	nonisolated static let scheme = "hull"
-	nonisolated static let start = URL(string: "\(scheme)://app/")!
+	nonisolated static let scheme = "app"
+	nonisolated static let start = URL(string: "\(scheme)://pages/")!
 
 	/// The session forwarded calls go through, keeping every cookie a server sets in the app's store.
 	private static let session: URLSession = {

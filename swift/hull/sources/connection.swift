@@ -14,7 +14,7 @@ final class Connection {
 			let online = path.status == .satisfied
 			Task { @MainActor in self?.update(online) }
 		}
-		monitor.start(queue: DispatchQueue(label: "hull.connection"))
+		monitor.start(queue: DispatchQueue(label: "shell.connection"))
 	}
 
 	private func update(_ online: Bool) {

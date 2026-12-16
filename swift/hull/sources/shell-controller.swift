@@ -33,7 +33,7 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 
 	public init(configuration: Configuration) {
 		let environment = ProcessInfo.processInfo.environment
-		if let value = environment["HULL_URL"], let url = URL(string: value) {
+		if let value = environment["SHELL_URL"], let url = URL(string: value) {
 			self.configuration = configuration.starting(at: url)
 		} else {
 			self.configuration = configuration
@@ -133,14 +133,14 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 		webView.evaluateJavaScript(Self.safeArea(view.safeAreaInsets))
 	}
 
-	/// The screen's safe area as `--hull-safe-top` and its sides on the page's root, set before the
+	/// The screen's safe area as `--shell-safe-top` and its sides on the page's root, set before the
 	/// page's own scripts, as WebKit gives `env(safe-area-inset-*)` only after a first paint.
 	private static func safeArea(_ insets: UIEdgeInsets) -> String {
 		let sides = [
 			"top": insets.top, "right": insets.right, "bottom": insets.bottom, "left": insets.left,
 		]
 		return sides.map { side, length in
-			"document.documentElement.style.setProperty('--hull-safe-\(side)', '\(length)px');"
+			"document.documentElement.style.setProperty('--shell-safe-\(side)', '\(length)px');"
 		}.joined()
 	}
 
@@ -300,7 +300,7 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 	private func detail(_ error: NSError) -> String? {
 		#if DEBUG
 			let said = "\(error.domain) \(error.code): \(error.localizedDescription)"
-			print("hull: the page could not load, \(said)")
+			print("shell: the page could not load, \(said)")
 			return said
 		#else
 			return nil
