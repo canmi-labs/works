@@ -94,8 +94,8 @@ final class Pages: NSObject, WKURLSchemeHandler {
 	private func forward(_ task: any WKURLSchemeTask, to remote: URL, from forwarding: Forwarding) {
 		var request = task.request
 		request.url = remote
-		request.httpBody = body(of: task.request)
-		request.httpBodyStream = nil
+		// Set once, as clearing a request's body stream clears its body as well.
+		if task.request.httpBody == nil { request.httpBody = body(of: task.request) }
 		request.setValue(forwarding.header, forHTTPHeaderField: "Origin")
 		request.setValue(nil, forHTTPHeaderField: "Referer")
 		// A forwarded call carries the app's own cookies, whatever WebKit's request said of them.
@@ -141,7 +141,8 @@ final class Pages: NSObject, WKURLSchemeHandler {
 		defer { stream.close() }
 		var data = Data()
 		var buffer = [UInt8](repeating: 0, count: 16 * 1024)
-		while stream.hasBytesAvailable {
+		// Read to its end, as a stream not yet ready says it has no bytes available.
+		while true {
 			let read = stream.read(&buffer, maxLength: buffer.count)
 			if read <= 0 { break }
 			data.append(buffer, count: read)
