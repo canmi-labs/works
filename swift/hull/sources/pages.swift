@@ -40,6 +40,15 @@ final class Pages: NSObject, WKURLSchemeHandler {
 	nonisolated static let scheme = "hull"
 	nonisolated static let start = URL(string: "\(scheme)://app/")!
 
+	/// The session forwarded calls go through, keeping every cookie a server sets in the app's store.
+	private static let session: URLSession = {
+		let setup = URLSessionConfiguration.default
+		setup.httpCookieStorage = .shared
+		setup.httpCookieAcceptPolicy = .always
+		setup.httpShouldSetCookies = true
+		return URLSession(configuration: setup)
+	}()
+
 	private let directory: URL
 	private let forwarding: Forwarding?
 	/// The forwarded calls under way, each dropped when WebKit stops its task.
@@ -92,12 +101,14 @@ final class Pages: NSObject, WKURLSchemeHandler {
 		// A forwarded call carries the app's own cookies, whatever WebKit's request said of them.
 		request.setValue(nil, forHTTPHeaderField: "Cookie")
 		request.httpShouldHandleCookies = true
+		// The page's own document is the shell's scheme, whose domain no server's cookie matches.
+		request.mainDocumentURL = remote
 		let page = task.request.url ?? remote
 		let id = ObjectIdentifier(task)
 		running[id] = Task { [weak self] in
 			let answer: (Data, URLResponse)?
 			var failure: (any Error)?
-			do { answer = try await URLSession.shared.data(for: request) } catch {
+			do { answer = try await Self.session.data(for: request) } catch {
 				answer = nil
 				failure = error
 			}

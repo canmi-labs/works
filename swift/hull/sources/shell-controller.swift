@@ -259,6 +259,10 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 
 	/// The system's alert over whatever stands on top, with one button that dismisses it.
 	private func alert(_ title: String, _ message: String?) async {
+		// A sheet still leaving, the sign-in's as it closes, would take the alert down with it.
+		for _ in 0..<40 where presentedViewController != nil {
+			try? await Task.sleep(for: .milliseconds(50))
+		}
 		await withCheckedContinuation { continuation in
 			let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
 			alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in continuation.resume() })
