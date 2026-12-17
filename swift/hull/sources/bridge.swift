@@ -23,13 +23,25 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 		case open(URL)
 		case authenticate(URL, scheme: String)
 		case haptic(String)
+		/// Puts words on the system's pasteboard, as a key the person pastes into another app.
+		case copy(String)
 		case alert(title: String, message: String?)
 		/// Which of these addresses an app on this device would open, as the page offers only those.
 		case openable([URL])
+		/// The biometry this device has enrolled and its model, as a page offers its keys.
+		case biometry
+		/// This device's own identifier, kept across the app's reinstalls on this device alone.
+		case deviceIdentifier
+		/// A key of this device's own made, its public half read, signed with or let go, by its tag.
+		case keyCreate(tag: String)
+		case keyPublic(tag: String)
+		case keySign(tag: String, data: Data, reason: String)
+		case keyDelete(tag: String)
 		case outdated
 
 		enum CodingKeys: String, CodingKey {
-			case type, chrome, controls, screens, screen, tab, url, urls, scheme, style, title, message
+			case type, chrome, controls, screens, screen, tab, url, urls, scheme, style, title, message, tag
+			case data, reason, text
 		}
 
 		init(from decoder: any Decoder) throws {
@@ -50,11 +62,27 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 					try container.decode(URL.self, forKey: .url),
 					scheme: try container.decode(String.self, forKey: .scheme))
 			case "haptic": self = .haptic(try container.decode(String.self, forKey: .style))
+			case "copy": self = .copy(try container.decode(String.self, forKey: .text))
 			case "alert":
 				self = .alert(
 					title: try container.decode(String.self, forKey: .title),
 					message: try container.decodeIfPresent(String.self, forKey: .message))
 			case "openable": self = .openable(try container.decode([URL].self, forKey: .urls))
+			case "biometry": self = .biometry
+			case "deviceIdentifier": self = .deviceIdentifier
+			case "keyCreate": self = .keyCreate(tag: try container.decode(String.self, forKey: .tag))
+			case "keyPublic": self = .keyPublic(tag: try container.decode(String.self, forKey: .tag))
+			case "keySign":
+				// The bytes signed come as base64, as a message carries text alone.
+				guard let data = Data(base64Encoded: try container.decode(String.self, forKey: .data))
+				else {
+					throw DecodingError.dataCorruptedError(
+						forKey: .data, in: container, debugDescription: "data is not base64")
+				}
+				self = .keySign(
+					tag: try container.decode(String.self, forKey: .tag), data: data,
+					reason: try container.decode(String.self, forKey: .reason))
+			case "keyDelete": self = .keyDelete(tag: try container.decode(String.self, forKey: .tag))
 			case "outdated": self = .outdated
 			case let other:
 				throw DecodingError.dataCorruptedError(
@@ -118,11 +146,33 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 				}
 			case .haptic(let style):
 				haptic(style)
+			case .copy(let text):
+				UIPasteboard.general.string = text
 			case .alert(let title, let message):
 				await alert(title, message)
 			case .openable(let urls):
 				// Only a scheme the app declares among LSApplicationQueriesSchemes is answered true.
 				return (urls.filter { UIApplication.shared.canOpenURL($0) }.map(\.absoluteString), nil)
+			case .biometry:
+				return (DeviceKeys.biometry(), nil)
+			case .deviceIdentifier:
+				return (DeviceKeys.identifier(), nil)
+			case .keyCreate(let tag):
+				do {
+					return (try DeviceKeys.create(tag: tag).base64EncodedString(), nil)
+				} catch {
+					return (nil, error.said)
+				}
+			case .keyPublic(let tag):
+				return (DeviceKeys.publicKey(tag: tag)?.base64EncodedString(), nil)
+			case .keySign(let tag, let data, let reason):
+				do {
+					return (try await DeviceKeys.sign(tag: tag, data: data, reason: reason).base64EncodedString(), nil)
+				} catch {
+					return (nil, error.said)
+				}
+			case .keyDelete(let tag):
+				DeviceKeys.delete(tag: tag)
 			case .outdated:
 				chrome.outdate()
 			}

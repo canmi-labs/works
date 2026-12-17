@@ -40,8 +40,9 @@ is kept, and in the browser where it is not. A swipe from the edge goes back, as
 
 The page posts to `window.webkit.messageHandlers.shell` a JSON string tagged by `type`, `chrome` with
 the whole chrome, `controls`, `screens`, `open` with a `url`, `authenticate` with a `url` and a
-`scheme`, `haptic` with a style, `alert` with a `title` and a `message`, answered once the person dismisses
-the system's own alert, or `outdated`, which the page sends once a call meets a server whose
+`scheme`, `haptic` with a style, `copy` with the `text` it puts on the system's pasteboard,
+`alert` with a `title` and a `message`, answered once the person dismisses the system's own alert,
+or `outdated`, which the page sends once a call meets a server whose
 contract it was built before and the shell says in the top pill for as long as the app runs, under
 `Offline` where both hold, and the shell answers through `window.shell.receive`, with `tab`,
 `action`, `press` and `insets`. **A message is taken only from the main frame of a host the
@@ -114,10 +115,14 @@ for none:
 - **A row** is an `id`, a `kind`, a `title`, and as its kind takes them a `subtitle` under the
   title, a `value` at its edge, an `icon`, the page's own drawing, with `iconDark` where the dark
   appearance draws it apart, a `tint`, a system color by its name for the tile under the icon,
-  `destructive`, `on`, a `confirm` with its `warning`, and a `pictureAction`, the action pressing a
-  person's or a head's picture takes, said to VoiceOver. An icon with no tint is a mark beside a
-  value, else a picture stood as drawn, as a person's face.
-- **A row's kind** is `link`, leading on with a chevron; `button`, its words alone in the middle,
+  `destructive`, `muted`, a button's words in gray as one whose act waits on something else,
+  still pressed, `on`, a `confirm` with its `warning`, and a `pictureAction`, the action pressing a
+  person's or a head's picture takes, said to VoiceOver, and an `action`, the words of a capsule
+  button at a link's trailing edge in place of its chevron, red where `destructive`, which alone
+  presses the row, asked once more where it has `confirm`, as Connect beside an account. An icon
+  with no tint is a mark beside a value, else a picture stood as drawn, as a person's face.
+- **A row's kind** is `link`, leading on with a chevron; `button`, its words alone in the middle
+  where it is its section's one row and leading among others, by the author's word of 2026-12-17,
   or with an `icon` leading with it and its words and `subtitle` beside it, as a choice of ways in; `toggle`; `choice`, one of a
   list's options, checked where `on`; `field`, words the person types, as a name is written or,
   `typing` `plain`, as a handle is, or `code`, a one-time code's digits on the number pad, which
@@ -165,6 +170,23 @@ with `back`, the `tab` and the depth its stack now stands at.
 answered with those it would, by the author's word of 2026-12-16, so it offers to open only an app
 that is there; the system answers only for a scheme the app declares among its
 `LSApplicationQueriesSchemes`.
+
+**A page keeps keys of this device's own, each used only behind the person's face or finger**, by
+the author's word of 2026-12-16, so its server can be proved to that the person holding the device
+is the one who set it up. `biometry` answers what the device has enrolled, `faceID`, `touchID` or
+`none`, and its model as people know it, as iPhone 17 Pro, its hardware identifier named by
+DeviceKit, the system's plain iPhone where DeviceKit knows none, by the author's word of
+2026-12-17. `deviceIdentifier` answers an identifier of the
+device's own, made once and kept in its keychain on it alone, standing across the app's reinstalls
+and never carried to another device, which names the device and never proves it. `keyCreate` makes the key its `tag` names, one it named
+before let go, and answers its public half, P-256 as X9.63 bytes in base64; `keyPublic` answers that
+half while the device holds the key, none else; `keySign` asks the person's face with `reason`, the
+passcode never offered, and answers the `data` it was given, base64, signed as ECDSA over SHA-256 in
+DER; `keyDelete` lets the key go. A key lives in the Secure Enclave, its private half never leaving
+it, and stops answering once the enrolled faces or fingers change; a refusal answers `canceled`
+where the person put the asking away, `invalidated` where the key no longer answers, and `missing`
+where there is none. The simulator, which has no enclave, keeps the key in the keychain behind the
+same biometry, so its flows can be tried there.
 
 **A page the page asks to `open` is shown over it in Safari's own sheet**, the app's own hosts
 as well as any other, so the page stays where it was beneath it; a scheme but the web's opens in

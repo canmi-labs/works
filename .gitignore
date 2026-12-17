@@ -11,5 +11,6 @@ dist/
 .env
 *.local
 
-# What xcodebuild writes beside a Swift package.
+# What xcodebuild writes beside a Swift package, and the pins it resolves, which an app keeps.
 .swiftpm/
+/Package.resolved

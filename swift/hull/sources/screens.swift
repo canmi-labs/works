@@ -68,6 +68,8 @@ final class Screens: NSObject, UINavigationControllerDelegate,
 		/// The tile under the icon, a system color by its name, the icon drawn white on it.
 		let tint: String?
 		let destructive: Bool
+		/// A button's words in gray, as one whose act waits on something else, still pressed.
+		let muted: Bool
 		let on: Bool
 		/// The words of the action the person confirms in the system's sheet before a press is sent.
 		let confirm: String?
@@ -79,10 +81,13 @@ final class Screens: NSObject, UINavigationControllerDelegate,
 		/// The action pressing a person's or a head's picture takes, said to VoiceOver, none where the
 		/// picture is only shown.
 		let pictureAction: String?
+		/// The words of a button at its trailing edge, which a press of it sends in place of the row's,
+		/// as Connect beside an account.
+		let action: String?
 
 		enum CodingKeys: String, CodingKey {
-			case id, kind, title, subtitle, value, icon, iconDark, tint, destructive, on, confirm
-			case warning, typing, pictureAction
+			case id, kind, title, subtitle, value, icon, iconDark, tint, destructive, muted, on, confirm
+			case warning, typing, pictureAction, action
 		}
 
 		init(from decoder: any Decoder) throws {
@@ -96,16 +101,19 @@ final class Screens: NSObject, UINavigationControllerDelegate,
 			iconDark = try container.decodeIfPresent(String.self, forKey: .iconDark)
 			tint = try container.decodeIfPresent(String.self, forKey: .tint)
 			destructive = try container.decodeIfPresent(Bool.self, forKey: .destructive) ?? false
+			muted = try container.decodeIfPresent(Bool.self, forKey: .muted) ?? false
 			on = try container.decodeIfPresent(Bool.self, forKey: .on) ?? false
 			confirm = try container.decodeIfPresent(String.self, forKey: .confirm)
 			warning = try container.decodeIfPresent(String.self, forKey: .warning)
 			typing = try container.decodeIfPresent(String.self, forKey: .typing)
 			pictureAction = try container.decodeIfPresent(String.self, forKey: .pictureAction)
+			action = try container.decodeIfPresent(String.self, forKey: .action)
 		}
 
 		/// Whether a press of the whole row reaches the page, as a switch and a field take their own,
 		/// a person's and a head's are shown with their picture alone pressed, and a value is read.
-		var pressed: Bool { ![.toggle, .value, .hero, .field, .profile].contains(kind) }
+		/// One with a button of its own is pressed by it alone.
+		var pressed: Bool { ![.toggle, .value, .hero, .field, .profile].contains(kind) && action == nil }
 	}
 
 	/// Where a row stands, its section's id and its own, as rows of two sections may share an id.
@@ -407,8 +415,14 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 	override func viewDidLayoutSubviews() {
 		super.viewDidLayoutSubviews()
 		revealTitle()
-		// A sheet follows its rows, as a refusal coming or going changes how tall they stand.
-		guard sheeted, let sheet = navigationController?.sheetPresentationController else { return }
+		fitSheet()
+	}
+
+	/// A sheet as tall as its rows again, as a row or a refusal coming or going changes them.
+	private func fitSheet() {
+		guard sheeted, isViewLoaded, let sheet = navigationController?.sheetPresentationController
+		else { return }
+		list.layoutIfNeeded()
 		let height = list.collectionViewLayout.collectionViewContentSize.height
 		guard abs(height - fitted) > 0.5 else { return }
 		fitted = height
@@ -465,7 +479,10 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 		snapshot.reconfigureItems(changed.filter { snapshot.itemIdentifiers.contains($0) })
 		// Only rows coming or going move, a check or a value changing in place at once.
 		let moved = snapshot.itemIdentifiers != source.snapshot().itemIdentifiers
-		source.apply(snapshot, animatingDifferences: animated && moved)
+		// Rows applied stand at their heights only after, which the sheet is fitted to then.
+		source.apply(snapshot, animatingDifferences: animated && moved) { [weak self] in
+			self?.fitSheet()
+		}
 		if again { rewordSections() }
 	}
 
@@ -592,14 +609,16 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 			cell.accessories = []
 		case .button:
 			// With an icon it leads with its picture and its words beside it, as a choice of ways in,
-			// else its words alone in the middle.
+			// else its words in the middle where it stands alone in its section and leading among rows.
 			var content = row.subtitle == nil ? UIListContentConfiguration.cell() : .subtitleCell()
 			content.text = row.title
-			content.textProperties.color = row.destructive ? .systemRed : .tintColor
+			content.textProperties.color =
+				row.destructive ? .systemRed : row.muted ? .secondaryLabel : .tintColor
 			let picture = row.tint == nil ? drawing(row) : nil
 			content.image = picture ?? tile(row)
 			if content.image == nil {
-				content.textProperties.alignment = .center
+				let section = screen.sections.first { $0.id == Screens.Place(key).section }
+				if section?.rows.count == 1 { content.textProperties.alignment = .center }
 			} else {
 				content.secondaryText = row.subtitle
 				content.secondaryTextProperties.color = .secondaryLabel
@@ -667,10 +686,32 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 				let accessory = UICellAccessory.CustomViewConfiguration(
 					customView: toggle, placement: .trailing())
 				cell.accessories = [.customView(configuration: accessory)]
+			} else if row.action != nil {
+				cell.accessories = trailing + [button(row, at: key)]
 			} else {
 				cell.accessories = trailing + [.disclosureIndicator()]
 			}
 		}
+	}
+
+	/// The row's own button at its trailing edge, a capsule of the tint or of red where it is
+	/// destructive, asked once more where the row has `confirm`.
+	private func button(_ row: Screens.Row, at key: String) -> UICellAccessory {
+		var look = UIButton.Configuration.tinted()
+		look.title = row.action
+		look.cornerStyle = .capsule
+		look.buttonSize = .small
+		if row.destructive {
+			look.baseForegroundColor = .systemRed
+			look.baseBackgroundColor = .systemRed
+		}
+		let button = UIButton(configuration: look)
+		button.addAction(
+			UIAction { [weak self, weak button] _ in self?.press(row, at: key, from: button) },
+			for: .touchUpInside)
+		let accessory = UICellAccessory.CustomViewConfiguration(
+			customView: button, placement: .trailing())
+		return .customView(configuration: accessory)
 	}
 
 	/// The row's drawing for this appearance, its dark one where the appearance is dark.
@@ -747,15 +788,21 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 		collectionView.deselectItem(at: path, animated: true)
 		guard let key = source.itemIdentifier(for: path), let row = rows[key], row.pressed
 		else { return }
+		press(row, at: key, from: collectionView.cellForItem(at: path))
+	}
+
+	/// Tells the page `row` was pressed, once confirmed in the system's sheet where it asks it.
+	private func press(
+		_ row: Screens.Row, at key: String, from source: UIPopoverPresentationControllerSourceItem?
+	) {
 		let screen = screen.id
 		guard let confirm = row.confirm else {
 			screens?.send(.select(screen: screen, row: .init(key)))
 			return
 		}
-		ask(
-			confirm, warning: row.warning, destructive: row.destructive,
-			from: collectionView.cellForItem(at: path)
-		) { [weak self] in self?.screens?.send(.select(screen: screen, row: .init(key))) }
+		ask(confirm, warning: row.warning, destructive: row.destructive, from: source) { [weak self] in
+			self?.screens?.send(.select(screen: screen, row: .init(key)))
+		}
 	}
 
 	/// Asks once more in the system's own sheet, `then` told only once the action is confirmed.

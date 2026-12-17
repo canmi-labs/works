@@ -8,7 +8,13 @@ let package = Package(
 	products: [
 		.library(name: "Hull", targets: ["Hull"])
 	],
+	dependencies: [
+		// A device's model named from its hardware identifier, as iPhone 17 Pro.
+		.package(url: "https://github.com/devicekit/DeviceKit.git", from: "5.10.0")
+	],
 	targets: [
-		.target(name: "Hull", path: "swift/hull/sources")
+		.target(
+			name: "Hull", dependencies: [.product(name: "DeviceKit", package: "DeviceKit")],
+			path: "swift/hull/sources")
 	]
 )
