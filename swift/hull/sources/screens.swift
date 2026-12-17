@@ -422,7 +422,8 @@ final class Screens: NSObject, UINavigationControllerDelegate,
 }
 
 extension Array {
-	fileprivate subscript(safe index: Int) -> Element? {
+	/// The element at `index`, none past either end, as the screens and their lists read sections.
+	subscript(safe index: Int) -> Element? {
 		indices.contains(index) ? self[index] : nil
 	}
 }
