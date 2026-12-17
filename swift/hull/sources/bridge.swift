@@ -10,6 +10,8 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 	struct Insets: Equatable {
 		let top: Double
 		let bottom: Double
+		/// How much the rail of tabs covers at the trailing edge, the safe area where none stands.
+		let right: Double
 	}
 
 	/// What the page sends, a JSON string tagged by its type.
@@ -20,7 +22,8 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 		case screens([Screens.Screen], tab: String?)
 		/// A screen in the system's sheet over everything, none to put it away.
 		case sheet(Screens.Screen?)
-		case open(URL)
+		/// A page over the app in Safari's sheet, or in the default browser where it is `away`.
+		case open(URL, away: Bool)
 		case authenticate(URL, scheme: String)
 		case haptic(String)
 		/// Puts words on the system's pasteboard, as a key the person pastes into another app.
@@ -41,7 +44,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 
 		enum CodingKeys: String, CodingKey {
 			case type, chrome, controls, screens, screen, tab, url, urls, scheme, style, title, message, tag
-			case data, reason, text
+			case data, reason, text, away
 		}
 
 		init(from decoder: any Decoder) throws {
@@ -56,7 +59,10 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 					tab: try container.decodeIfPresent(String.self, forKey: .tab))
 			case "sheet":
 				self = .sheet(try container.decodeIfPresent(Screens.Screen.self, forKey: .screen))
-			case "open": self = .open(try container.decode(URL.self, forKey: .url))
+			case "open":
+				self = .open(
+					try container.decode(URL.self, forKey: .url),
+					away: try container.decodeIfPresent(Bool.self, forKey: .away) ?? false)
 			case "authenticate":
 				self = .authenticate(
 					try container.decode(URL.self, forKey: .url),
@@ -97,7 +103,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 	private let configuration: Configuration
 	weak var webView: WKWebView?
 	/// Shows a page the page asked for over it, the shell's own sheet.
-	var open: (URL) -> Void = { _ in }
+	var open: (URL, Bool) -> Void = { _, _ in }
 	/// Signs in through the system's sheet at a URL, answering with the address it came back to.
 	var authenticate: (URL, String) async throws -> URL = { _, _ in throw CancellationError() }
 	/// Tells the person something in the system's own alert, answering once they dismiss it.
@@ -133,8 +139,8 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 				screens.apply(stack, tab: tab)
 			case .sheet(let screen):
 				screens.present(screen)
-			case .open(let url):
-				open(url)
+			case .open(let url, let away):
+				open(url, away)
 			case .authenticate(let url, let scheme):
 				// The answer is the address the sign-in came back to, the page reading what it carries.
 				do {
@@ -224,7 +230,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 	}
 
 	func emit(_ insets: Insets) {
-		send(["type": "insets", "top": insets.top, "bottom": insets.bottom])
+		send(["type": "insets", "top": insets.top, "bottom": insets.bottom, "right": insets.right])
 	}
 
 	private func send(_ event: [String: Any]) {

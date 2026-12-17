@@ -39,7 +39,8 @@ is kept, and in the browser where it is not. A swipe from the edge goes back, as
 ## The bridge listens to the app's own pages alone
 
 The page posts to `window.webkit.messageHandlers.shell` a JSON string tagged by `type`, `chrome` with
-the whole chrome, `controls`, `screens`, `open` with a `url`, `authenticate` with a `url` and a
+the whole chrome, `controls`, `screens`, `open` with a `url`, in Safari's sheet or, `away`, in the
+default browser, `authenticate` with a `url` and a
 `scheme`, `haptic` with a style, `copy` with the `text` it puts on the system's pasteboard,
 `alert` with a `title` and a `message`, answered once the person dismisses the system's own alert,
 or `outdated`, which the page sends once a call meets a server whose
@@ -51,10 +52,22 @@ replaces what was there, and `insets` says how much of the page the chrome cover
 pads clear of the glass. **The chrome is a bar of `tabs`, each an `id` and a `title`, the `selected`
 one's id, and one `action`**, a tab or the action drawn by its `icon`, the page's own drawing as a
 control's is, at 25 points for a tab, or by a system `symbol` where it gives none; a tap answers
-with `tab` or `action` and the id. **The tabs are the system's own `UITabBar`**, by the author's
-word of 2026-12-14, so its size, its selection and its place at the screen's foot are the system's
-apps' own, never one drawn to look like them; the action stands in glass over it, or over the safe
-area where no tab is named.
+with `tab` or `action` and the id. **The tabs are the system's own `UITabBarController`'s**, by
+the author's word of 2026-12-14 and of 2026-12-17, so their size, their selection and their place
+are the system apps' own, never drawn to look like them: its bar along the screen's foot, or upright
+down the trailing edge beside the status bar where the system stands its bars upright, as iPhone
+Duo does from iOS 27.1 for a tab bar controller alone, its capsule and its chosen tab's ground the
+system's, which no parameter shapes. Each tab is an empty place over the page, which alone draws,
+held in a view that lets every touch through to the page but those on the bar; the screens' lists
+end clear of the bar, and `insets` tells the page its width as `right` where it stands upright, the
+page setting `--shell-chrome-right`. The action stands in glass over the bar along the foot, or
+over the safe area where the bar stands upright or no tab is named.
+**An icon of a screen's trailing corner stands in the upright bar where the system shows one**, by
+the author's word of 2026-12-17, its sheet's close set `verticalPreferred`, so on iPhone Duo it
+stands under the way back down the trailing edge and in the corner elsewhere; the search there is a
+button of the screen's own set the same way, as the system's own search button keeps to the corner,
+the bar holding the search only while it stands open. A button of words, as Save, is left where the
+system places it.
 
 ## A native control stands where the page laid out its place
 
@@ -155,7 +168,18 @@ id stands, another standing in its stead, and a `sheet` with no screen putting i
 told. The person putting it away, by its close or by pulling it down, is told with `dismiss` and the
 screen's id; its rows are told as a stack's are.
 
-**Each tab keeps its stack, as the system's own bar of tabs keeps its controllers**: the shell holds
+**A tab's stack stands in the system's split**, by the author's word of 2026-12-17: on a screen
+wider than tall and wide enough, as iPhone Duo unfolded and held sideways, its first screen stands
+in the column at the leading edge as the list, drawn as the system's sidebar as its own Settings
+draws it, on the plain ground in the light and #141416 in the dark, by the author's word, a step under the
+system's own #1C1C1E, its rows leading on with no chevron and the row whose id is the screen's beside it
+chosen as the sidebar chooses one, and the rest beside it, a ground of its own standing there while nothing past the first is open, the way
+back in that column leading only as far as its first, and a screen beside the list leaving
+out a head that says the person at the list's top by the same name and address, as Profile beside
+the person; on a narrow one the whole stack stands in one
+column as before, as on iPhone Duo unfolded and held upright, the screen open filling it, the
+system's `UISplitViewController` moving between the two as the screen folds, unfolds or turns,
+and the page sending the same stack either way. **Each tab keeps its stack, as the system's own bar of tabs keeps its controllers**: the shell holds
 every one, hidden but whole while its tab is not chosen, and shows a tab's the moment the person
 chooses it rather than once the page has followed, so a page sends a tab's screens before the tab
 is chosen.

@@ -5,7 +5,7 @@ import WebKit
 
 /// A full screen WebView with the glass chrome floating above it, the one view an app shows.
 public final class ShellController: UIViewController, WKNavigationDelegate, WKUIDelegate,
-	UITabBarDelegate
+	UITabBarControllerDelegate
 {
 	private let configuration: Configuration
 	private let chrome = Chrome()
@@ -16,8 +16,15 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 		chrome: chrome, controls: controls, screens: screens, configuration: configuration)
 	private lazy var webView = makeWebView()
 	private lazy var action = ActionButton(chrome: chrome)
-	/// The system's own bar of tabs, as the page's chrome names them, hidden while it names none.
-	private let tabBar = UITabBar()
+	/// The system's own tabs, as the page's chrome names them, hidden while it names none: its bar
+	/// along the foot, or down the trailing edge where the system stands its bars upright, as on
+	/// iPhone Duo, each tab an empty place over the page, which alone draws.
+	private let tabs = UITabBarController()
+	/// Each tab's place by its id, kept while the chrome names the tab.
+	private var places: [String: UIViewController] = [:]
+	/// What holds the tabs over the page, letting every touch but the bar's through to it.
+	private let over = Passthrough()
+	private var tabBar: UITabBar { tabs.tabBar }
 	/// The action's foot, on the bar of tabs while it stands and on the safe area while it does not.
 	private var actionOverBar: NSLayoutConstraint?
 	private var actionOverSafeArea: NSLayoutConstraint?
@@ -72,15 +79,24 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 		held.didMove(toParent: self)
 		screens.send = { [weak bridge] event in bridge?.emit(event) }
 
-		tabBar.translatesAutoresizingMaskIntoConstraints = false
-		tabBar.delegate = self
-		tabBar.isHidden = true
-		view.addSubview(tabBar)
-		NSLayoutConstraint.activate([
-			tabBar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-			tabBar.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-			tabBar.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-		])
+		over.frame = view.bounds
+		over.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+		view.addSubview(over)
+		// Its frame set before it stands, as an unfolded iPhone Duo otherwise shows no upright bar.
+		tabs.view.frame = over.bounds
+		tabs.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+		tabs.view.backgroundColor = .clear
+		tabs.delegate = self
+		tabs.isTabBarHidden = true
+		addChild(tabs)
+		over.addSubview(tabs.view)
+		tabs.didMove(toParent: self)
+		// Every touch on the bar reaches it, wherever the system draws it, upright or along the foot,
+		// and one on the empty places and the containers holding them falls through to the page.
+		over.passes = { [weak self] hit in
+			guard let self, !tabs.isTabBarHidden, hit !== tabs.view else { return false }
+			return !places.values.contains { $0.isViewLoaded && $0.view.isDescendant(of: hit) }
+		}
 
 		view.addSubview(action)
 		action.centerXAnchor.constraint(equalTo: view.centerXAnchor).isActive = true
@@ -104,7 +120,9 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 		chrome.send = { [weak bridge] event in bridge?.emit(event) }
 		controls.host = webView.scrollView
 		controls.send = { [weak bridge] id, link in bridge?.press(id, link: link) }
-		bridge.open = { [weak self] url in self?.show(url) }
+		bridge.open = { [weak self] url, away in
+			if away { UIApplication.shared.open(url) } else { self?.show(url) }
+		}
 		bridge.authenticate = { [weak self] url, scheme in
 			guard let self else { throw CancellationError() }
 			return try await self.authenticate(at: url, scheme: scheme)
@@ -154,12 +172,25 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 				forMainFrameOnly: true))
 	}
 
+	/// Whether the system stands the bar of tabs upright down the trailing edge, as iPhone Duo.
+	private var upright: Bool {
+		!tabs.isTabBarHidden && tabBar.frame.height > tabBar.frame.width
+	}
+
+	/// The bar's frame in this view's own coordinates.
+	private var barFrame: CGRect { tabBar.convert(tabBar.bounds, to: view) }
+
 	public override func viewDidLayoutSubviews() {
 		super.viewDidLayoutSubviews()
-		// The screens' lists end clear of the bar of tabs, scrolling under its glass as the system's.
+		placeAction()
+		// The screens' lists end clear of the bar of tabs, scrolling under its glass as the system's,
+		// along the foot or beside it where it stands upright.
+		let frame = barFrame
 		let bar =
-			tabBar.isHidden ? 0 : view.bounds.maxY - tabBar.frame.minY - view.safeAreaInsets.bottom
-		let inset = UIEdgeInsets(top: 0, left: 0, bottom: max(bar, 0), right: 0)
+			tabs.isTabBarHidden || upright
+			? 0 : view.bounds.maxY - frame.minY - view.safeAreaInsets.bottom
+		let side = upright ? view.bounds.maxX - frame.minX - view.safeAreaInsets.right : 0
+		let inset = UIEdgeInsets(top: 0, left: 0, bottom: max(bar, 0), right: max(side, 0))
 		if screens.container.additionalSafeAreaInsets != inset {
 			screens.container.additionalSafeAreaInsets = inset
 		}
@@ -324,35 +355,50 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 	/// The system's bar as the page's chrome names its tabs, kept as it is where they are the same.
 	private func drawTabs() {
 		let named = chrome.tabs
-		let shown = tabBar.items ?? []
-		let same =
-			shown.count == named.count
-			&& zip(shown, named).allSatisfy { item, tab in
-				item.title == tab.title && item.accessibilityIdentifier == tab.id + (tab.icon ?? "")
-			}
+		let shown: [String] = (tabs.viewControllers ?? []).map { place in
+			let item: UITabBarItem = place.tabBarItem
+			return (item.title ?? "") + "\u{1F}" + (item.accessibilityIdentifier ?? "")
+		}
+		let wanted: [String] = named.map { tab in
+			tab.title + "\u{1F}" + tab.id + (tab.icon ?? "")
+		}
+		let same = shown == wanted
 		if !same {
-			let items = named.map { tab in
+			places = places.filter { id, _ in named.contains { $0.id == id } }
+			let held = named.map { tab in
+				let place = places[tab.id] ?? TabPlace()
+				places[tab.id] = place
 				let image =
 					tab.icon.flatMap(chrome.drawing) ?? tab.symbol.flatMap(UIImage.init(systemName:))
-				let item = UITabBarItem(title: tab.title, image: image, selectedImage: nil)
-				item.accessibilityIdentifier = tab.id + (tab.icon ?? "")
-				return item
+				place.tabBarItem = UITabBarItem(title: tab.title, image: image, selectedImage: nil)
+				place.tabBarItem.accessibilityIdentifier = tab.id + (tab.icon ?? "")
+				return place
 			}
-			tabBar.setItems(items, animated: false)
+			tabs.setViewControllers(held, animated: false)
 		}
 		let selected = named.firstIndex { $0.id == chrome.selected }
-		tabBar.selectedItem = selected.flatMap { tabBar.items?[$0] }
-		let standing = !named.isEmpty
-		tabBar.isHidden = !standing
-		actionOverSafeArea?.isActive = !standing
-		actionOverBar?.isActive = standing
+		if let selected, tabs.selectedIndex != selected { tabs.selectedIndex = selected }
+		tabs.isTabBarHidden = named.isEmpty
+		placeAction()
 		view.setNeedsLayout()
 	}
 
-	public func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) {
-		guard let at = tabBar.items?.firstIndex(of: item), chrome.tabs.indices.contains(at) else {
-			return
+	/// The action on the bar along the foot, and on the safe area where the bar stands upright or
+	/// none stands.
+	private func placeAction() {
+		let onBar = !tabs.isTabBarHidden && !upright
+		if actionOverBar?.isActive != onBar {
+			actionOverSafeArea?.isActive = !onBar
+			actionOverBar?.isActive = onBar
 		}
+	}
+
+	public func tabBarController(
+		_ tabBarController: UITabBarController, didSelect viewController: UIViewController
+	) {
+		guard let at = tabBarController.viewControllers?.firstIndex(of: viewController),
+			chrome.tabs.indices.contains(at)
+		else { return }
 		chrome.select(chrome.tabs[at].id)
 	}
 
@@ -360,11 +406,12 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 	private func pushInsets() {
 		// How much the chrome covers, from the bar of tabs or the action, whichever stands higher.
 		let covered = [
-			tabBar.isHidden ? nil : tabBar.frame.minY,
+			tabs.isTabBarHidden || upright ? nil : barFrame.minY,
 			action.isHidden ? nil : action.frame.minY,
 		].compactMap { $0 }.min()
 		let bottom = covered.map { view.bounds.maxY - $0 } ?? view.safeAreaInsets.bottom
-		let insets = Bridge.Insets(top: view.safeAreaInsets.top, bottom: bottom)
+		let right = upright ? view.bounds.maxX - barFrame.minX : view.safeAreaInsets.right
+		let insets = Bridge.Insets(top: view.safeAreaInsets.top, bottom: bottom, right: right)
 		guard insets != sent else { return }
 		sent = insets
 		bridge.emit(insets)
@@ -401,5 +448,24 @@ extension ShellController: ASWebAuthenticationPresentationContextProviding {
 	{
 		// A sign-in begins only from a page on screen, so the shell's window is there.
 		MainActor.assumeIsolated { view.window! }
+	}
+}
+
+/// A tab's place under the bar, empty, as the page under it draws every tab's content.
+private final class TabPlace: UIViewController {
+	override func viewDidLoad() {
+		super.viewDidLoad()
+		view.backgroundColor = .clear
+		view.isUserInteractionEnabled = false
+	}
+}
+
+/// A view letting every touch through to what stands under it but those `passes` keeps.
+private final class Passthrough: UIView {
+	var passes: (UIView) -> Bool = { _ in false }
+
+	override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+		guard let hit = super.hitTest(point, with: event), passes(hit) else { return nil }
+		return hit
 	}
 }
