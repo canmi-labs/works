@@ -438,7 +438,12 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 				cell.accessories = []
 				return
 			}
-			cell.contentConfiguration = content
+			cell.contentConfiguration =
+				row.progress.map {
+					Meter(
+						title: row.title, subtitle: row.subtitle, value: row.value, progress: Float($0),
+						late: row.late)
+				} ?? content
 			if row.kind == .value {
 				cell.accessories = trailing
 			} else if row.kind == .choice {

@@ -299,6 +299,79 @@ final class ValueView: UIView, UIContentView {
 	}
 }
 
+/// A row's words over a bar of how much of a span is left, as a token's life to its roll, its
+/// value at the trailing edge of its title and the bar in orange where it ran out late.
+struct Meter: UIContentConfiguration {
+	var title: String
+	var subtitle: String?
+	var value: String?
+	var progress: Float
+	var late: Bool
+
+	func makeContentView() -> any UIView & UIContentView { MeterView(configuration: self) }
+	func updated(for state: any UIConfigurationState) -> Meter { self }
+}
+
+final class MeterView: UIView, UIContentView {
+	private let title = UILabel()
+	private let value = UILabel()
+	private let subtitle = UILabel()
+	private let bar = UIProgressView(progressViewStyle: .default)
+
+	var configuration: any UIContentConfiguration {
+		didSet { apply() }
+	}
+
+	init(configuration: Meter) {
+		self.configuration = configuration
+		super.init(frame: .zero)
+		title.font = .preferredFont(forTextStyle: .body)
+		value.font = .preferredFont(forTextStyle: .subheadline)
+		subtitle.font = .preferredFont(forTextStyle: .subheadline)
+		for label in [title, value, subtitle] {
+			label.adjustsFontForContentSizeCategory = true
+			label.translatesAutoresizingMaskIntoConstraints = false
+			addSubview(label)
+		}
+		value.textAlignment = .right
+		subtitle.textColor = .secondaryLabel
+		subtitle.numberOfLines = 0
+		bar.translatesAutoresizingMaskIntoConstraints = false
+		addSubview(bar)
+		title.setContentCompressionResistancePriority(.required, for: .horizontal)
+		value.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+		NSLayoutConstraint.activate([
+			title.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Inset.side),
+			title.topAnchor.constraint(equalTo: topAnchor, constant: 11),
+			value.leadingAnchor.constraint(greaterThanOrEqualTo: title.trailingAnchor, constant: 12),
+			value.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Inset.side),
+			value.firstBaselineAnchor.constraint(equalTo: title.firstBaselineAnchor),
+			subtitle.leadingAnchor.constraint(equalTo: title.leadingAnchor),
+			subtitle.trailingAnchor.constraint(equalTo: value.trailingAnchor),
+			subtitle.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 2),
+			bar.leadingAnchor.constraint(equalTo: title.leadingAnchor),
+			bar.trailingAnchor.constraint(equalTo: value.trailingAnchor),
+			bar.topAnchor.constraint(equalTo: subtitle.bottomAnchor, constant: 8),
+			bar.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -12),
+		])
+		apply()
+	}
+
+	@available(*, unavailable)
+	required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+	private func apply() {
+		guard let typed = configuration as? Meter else { return }
+		title.text = typed.title
+		value.text = typed.value
+		subtitle.text = typed.subtitle
+		value.textColor = typed.late ? .systemOrange : .secondaryLabel
+		bar.progressTintColor = typed.late ? .systemOrange : nil
+		bar.progress = max(0, min(1, typed.progress))
+		bar.accessibilityLabel = typed.value
+	}
+}
+
 extension UIFont {
 	/// The same font in its bold weight.
 	var bold: UIFont {

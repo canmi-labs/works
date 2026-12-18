@@ -84,10 +84,14 @@ final class Screens: NSObject, UINavigationControllerDelegate,
 		/// The words of a button at its trailing edge, which a press of it sends in place of the row's,
 		/// as Connect beside an account.
 		let action: String?
+		/// How much of a span is left, from 1 to 0, drawn as a bar under the row's words.
+		let progress: Double?
+		/// Whether the bar's span ran out before what it counts to was done, the bar in orange.
+		let late: Bool
 
 		enum CodingKeys: String, CodingKey {
 			case id, kind, title, subtitle, value, icon, iconDark, tint, destructive, muted, on, confirm
-			case warning, typing, pictureAction, action
+			case warning, typing, pictureAction, action, progress, late
 		}
 
 		init(from decoder: any Decoder) throws {
@@ -108,6 +112,8 @@ final class Screens: NSObject, UINavigationControllerDelegate,
 			typing = try container.decodeIfPresent(String.self, forKey: .typing)
 			pictureAction = try container.decodeIfPresent(String.self, forKey: .pictureAction)
 			action = try container.decodeIfPresent(String.self, forKey: .action)
+			progress = try container.decodeIfPresent(Double.self, forKey: .progress)
+			late = try container.decodeIfPresent(Bool.self, forKey: .late) ?? false
 		}
 
 		/// Whether a press of the whole row reaches the page, as a switch and a field take their own,
