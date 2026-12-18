@@ -173,7 +173,8 @@ wider than tall and wide enough, as iPhone Duo unfolded and held sideways, its f
 in the column at the leading edge as the list, drawn as the system's sidebar as its own Settings
 draws it, on the plain ground in the light and #141416 in the dark, by the author's word, a step under the
 system's own #1C1C1E, its rows leading on with no chevron and the row whose id is the screen's beside it
-chosen as the sidebar chooses one, and the rest beside it, a ground of its own standing there while nothing past the first is open, the way
+chosen as the sidebar chooses one, a row pressed that led nowhere let go once the page sends its
+screens again unchanged, and the rest beside it, a ground of its own standing there while nothing past the first is open, the way
 back in that column leading only as far as its first, and a screen beside the list leaving
 out a head that says the person at the list's top by the same name and address, as Profile beside
 the person; on a narrow one the whole stack stands in one

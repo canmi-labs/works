@@ -208,7 +208,8 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 
 	/// The screen as the page sends it again, its changed rows drawn anew in place.
 	func show(_ screen: Screens.Screen) {
-		guard screen != given else { return }
+		// The same screen sent again only chooses its row once more, as a page whose row led nowhere.
+		guard screen != given else { return choose() }
 		given = screen
 		self.screen = Self.trimmed(screen, listing: listing)
 		title(self.screen)
