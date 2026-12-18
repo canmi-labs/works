@@ -420,7 +420,8 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 			if let subtitle = row.subtitle {
 				content.secondaryText = subtitle
 				content.secondaryTextProperties.color = .secondaryLabel
-				if let value = row.value {
+				// A bar's row says its value over the bar, never at the edge as well.
+				if let value = row.value, row.progress == nil {
 					trailing.append(.label(text: value, options: .init(tintColor: .secondaryLabel)))
 				}
 			} else if let mark, let value = row.value {

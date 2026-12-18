@@ -2,5 +2,5 @@
 /// which Hull it was built with.
 public enum Hull {
 	public static let name = "hull"
-	public static let version = "0.1.48"
+	public static let version = "0.1.49"
 }
