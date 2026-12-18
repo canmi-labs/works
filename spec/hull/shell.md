@@ -138,7 +138,9 @@ for none:
   presses the row, asked once more where it has `confirm`, as Connect beside an account, and a
   `progress`, from 1 to 0, how much of a span is left, its words then standing over a native
   `UIProgressView` with its value at the title's edge, both orange where `late`, as a token's life
-  to its roll, by the author's word of 2026-12-18. An icon
+  to its roll, by the author's word of 2026-12-18, one that leads on and says a value drawing its
+  chevron beside the bar, in line with the list's own, so the value keeps the edge. A section may
+  stand an `icon`, with `iconDark` apart, before its title, as the service its rows belong to. An icon
   with no tint is a mark beside a value, else a picture stood as drawn, as a person's face. A
   toggle's switch is kept for its row, so one flicked slides on as the screen is sent again and one
   the page turns slides to its place.

@@ -307,6 +307,8 @@ struct Meter: UIContentConfiguration {
 	var value: String?
 	var progress: Float
 	var late: Bool
+	/// Whether it leads on, its chevron then beside the bar so the value keeps the edge.
+	var leads: Bool
 
 	func makeContentView() -> any UIView & UIContentView { MeterView(configuration: self) }
 	func updated(for state: any UIConfigurationState) -> Meter { self }
@@ -317,6 +319,14 @@ final class MeterView: UIView, UIContentView {
 	private let value = UILabel()
 	private let subtitle = UILabel()
 	private let bar = UIProgressView(progressViewStyle: .default)
+	/// The list's own chevron, drawn here beside the bar where the row leads on.
+	private let chevron = UIImageView(
+		image: UIImage(
+			systemName: "chevron.forward",
+			withConfiguration: UIImage.SymbolConfiguration(textStyle: .footnote, scale: .medium)
+				.applying(UIImage.SymbolConfiguration(weight: .semibold))))
+	private var barToEdge: NSLayoutConstraint!
+	private var barToChevron: NSLayoutConstraint!
 
 	var configuration: any UIContentConfiguration {
 		didSet { apply() }
@@ -338,6 +348,11 @@ final class MeterView: UIView, UIContentView {
 		subtitle.numberOfLines = 0
 		bar.translatesAutoresizingMaskIntoConstraints = false
 		addSubview(bar)
+		chevron.tintColor = .tertiaryLabel
+		chevron.translatesAutoresizingMaskIntoConstraints = false
+		addSubview(chevron)
+		barToEdge = bar.trailingAnchor.constraint(equalTo: value.trailingAnchor)
+		barToChevron = bar.trailingAnchor.constraint(equalTo: chevron.leadingAnchor, constant: -10)
 		title.setContentCompressionResistancePriority(.required, for: .horizontal)
 		value.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 		NSLayoutConstraint.activate([
@@ -350,8 +365,10 @@ final class MeterView: UIView, UIContentView {
 			subtitle.trailingAnchor.constraint(equalTo: value.trailingAnchor),
 			subtitle.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 2),
 			bar.leadingAnchor.constraint(equalTo: title.leadingAnchor),
-			bar.trailingAnchor.constraint(equalTo: value.trailingAnchor),
 			bar.topAnchor.constraint(equalTo: subtitle.bottomAnchor, constant: 8),
+			// In line with the list's own chevrons, which stand a little in from the words' edge.
+			chevron.trailingAnchor.constraint(equalTo: value.trailingAnchor, constant: -3),
+			chevron.centerYAnchor.constraint(equalTo: bar.centerYAnchor),
 			bar.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -12),
 		])
 		apply()
@@ -368,6 +385,9 @@ final class MeterView: UIView, UIContentView {
 		value.textColor = typed.late ? .systemOrange : .secondaryLabel
 		bar.progressTintColor = typed.late ? .systemOrange : nil
 		bar.progress = max(0, min(1, typed.progress))
+		chevron.isHidden = !typed.leads
+		barToChevron.isActive = typed.leads
+		barToEdge.isActive = !typed.leads
 		bar.accessibilityLabel = typed.value
 	}
 }

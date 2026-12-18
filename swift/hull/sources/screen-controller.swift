@@ -338,6 +338,14 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 		guard kind == UICollectionView.elementKindSectionFooter else {
 			var content = UIListContentConfiguration.header()
 			content.text = section?.title
+			let dark = traitCollection.userInterfaceStyle == .dark
+			let icon = (dark ? section?.iconDark : nil) ?? section?.icon
+			if let image = icon.flatMap({ screens?.drawing($0) }) {
+				content.image = image
+				content.imageProperties.maximumSize = CGSize(width: 18, height: 18)
+				content.imageProperties.reservedLayoutSize = CGSize(width: 18, height: 18)
+				content.imageToTextPadding = 6
+			}
 			view.contentConfiguration = content
 			return
 		}
@@ -439,11 +447,14 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 				cell.accessories = []
 				return
 			}
+			// A bar's row saying a value leads on by a chevron of its own beside the bar, so the value
+			// stands at the edge, as one saying none keeps the list's own in the middle.
+			let leads = row.progress != nil && row.value != nil && row.kind == .link && !sidebar
 			cell.contentConfiguration =
 				row.progress.map {
 					Meter(
 						title: row.title, subtitle: row.subtitle, value: row.value, progress: Float($0),
-						late: row.late)
+						late: row.late, leads: leads)
 				} ?? content
 			if row.kind == .value {
 				cell.accessories = trailing
@@ -462,7 +473,7 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 				cell.accessories = trailing + [button(row, at: key)]
 			} else {
 				// As the list beside a screen, a row leads on with no chevron.
-				cell.accessories = trailing + (sidebar ? [] : [.disclosureIndicator()])
+				cell.accessories = trailing + (sidebar || leads ? [] : [.disclosureIndicator()])
 			}
 		}
 	}

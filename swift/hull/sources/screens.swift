@@ -35,6 +35,10 @@ final class Screens: NSObject, UINavigationControllerDelegate,
 		let problem: String?
 		/// `center` for a footer standing in the middle, as an app's version at the foot of its list.
 		let align: String?
+		/// The page's drawing before the title, as the service a group of rows belongs to, with the
+		/// dark appearance's apart where it differs.
+		let icon: String?
+		let iconDark: String?
 		var rows: [Row]
 	}
 
