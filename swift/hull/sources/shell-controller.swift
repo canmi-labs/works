@@ -128,6 +128,10 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 			return try await self.authenticate(at: url, scheme: scheme)
 		}
 		bridge.alert = { [weak self] title, message in await self?.alert(title, message) }
+		bridge.appearance = { [weak self] style in
+			UserDefaults.standard.set(style, forKey: Self.appearanceKey)
+			self?.appear()
+		}
 		connection.changed = { [weak self] online in
 			self?.showStatus()
 			if online { self?.recover() }
@@ -140,8 +144,23 @@ public final class ShellController: UIViewController, WKNavigationDelegate, WKUI
 		super.viewIsAppearing(animated)
 		guard !began else { return }
 		began = true
+		appear()
 		keepSafeArea()
 		load()
+	}
+
+	/// Where the appearance the page last chose is kept, so the next launch stands in it at once.
+	private static let appearanceKey = "hull.appearance"
+
+	/// Stands the window in the appearance kept, the device's own where none is.
+	private func appear() {
+		let style: UIUserInterfaceStyle =
+			switch UserDefaults.standard.string(forKey: Self.appearanceKey) {
+			case "light": .light
+			case "dark": .dark
+			default: .unspecified
+			}
+		view.window?.overrideUserInterfaceStyle = style
 	}
 
 	public override func viewSafeAreaInsetsDidChange() {

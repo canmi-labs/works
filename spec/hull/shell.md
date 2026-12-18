@@ -43,6 +43,9 @@ the whole chrome, `controls`, `screens`, `open` with a `url`, in Safari's sheet 
 default browser, `authenticate` with a `url` and a
 `scheme`, `haptic` with a style, `copy` with the `text` it puts on the system's pasteboard,
 `alert` with a `title` and a `message`, answered once the person dismisses the system's own alert,
+`appearance` with a `style`, `light`, `dark` or `system`, which the window stands in and the shell
+keeps so the next launch stands in it before the page loads, `motion` with `reduce`, which pushes
+and pops the shell's own screens without their motion, by the author's word of 2026-12-18,
 or `outdated`, which the page sends once a call meets a server whose
 contract it was built before and the shell says in the top pill for as long as the app runs, under
 `Offline` where both hold, and the shell answers through `window.shell.receive`, with `tab`,

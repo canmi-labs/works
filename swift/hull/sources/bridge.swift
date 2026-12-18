@@ -41,10 +41,14 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 		case keySign(tag: String, data: Data, reason: String)
 		case keyDelete(tag: String)
 		case outdated
+		/// The appearance the app stands in, `light`, `dark` or `system` to follow the device.
+		case appearance(String)
+		/// Whether the shell's own screens move less, moving between them without their motion.
+		case motion(reduce: Bool)
 
 		enum CodingKeys: String, CodingKey {
 			case type, chrome, controls, screens, screen, tab, url, urls, scheme, style, title, message, tag
-			case data, reason, text, away
+			case data, reason, text, away, reduce
 		}
 
 		init(from decoder: any Decoder) throws {
@@ -90,6 +94,8 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 					reason: try container.decode(String.self, forKey: .reason))
 			case "keyDelete": self = .keyDelete(tag: try container.decode(String.self, forKey: .tag))
 			case "outdated": self = .outdated
+			case "appearance": self = .appearance(try container.decode(String.self, forKey: .style))
+			case "motion": self = .motion(reduce: try container.decode(Bool.self, forKey: .reduce))
 			case let other:
 				throw DecodingError.dataCorruptedError(
 					forKey: .type, in: container, debugDescription: "unknown message type \(other)")
@@ -108,6 +114,8 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 	var authenticate: (URL, String) async throws -> URL = { _, _ in throw CancellationError() }
 	/// Tells the person something in the system's own alert, answering once they dismiss it.
 	var alert: (String, String?) async -> Void = { _, _ in }
+	/// Stands the app in the appearance the page chose.
+	var appearance: (String) -> Void = { _ in }
 
 	init(chrome: Chrome, controls: Controls, screens: Screens, configuration: Configuration) {
 		self.chrome = chrome
@@ -181,6 +189,10 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 				DeviceKeys.delete(tag: tag)
 			case .outdated:
 				chrome.outdate()
+			case .appearance(let style):
+				appearance(style)
+			case .motion(let reduce):
+				screens.reduceMotion = reduce
 			}
 			return (nil, nil)
 		} catch {

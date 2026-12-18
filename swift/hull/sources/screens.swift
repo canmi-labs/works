@@ -171,6 +171,8 @@ final class Screens: NSObject, UINavigationControllerDelegate,
 	/// has none.
 	let container = Holder()
 	var send: (Event) -> Void = { _ in }
+	/// Whether the page asks the screens move less, each pushed or popped at once.
+	var reduceMotion = false
 	/// Each tab's stack by the tab's id, a page under no tabs keeping its own under the empty one.
 	private var stacks: [String: Stack] = [:]
 	/// The tab chosen, whose stack is the one shown.
@@ -218,7 +220,8 @@ final class Screens: NSObject, UINavigationControllerDelegate,
 		}
 		let made = stack.dropFirst(kept).map { ScreenController(screen: $0, screens: self) }
 		let next = Array(held.controllers.prefix(kept)) + made
-		let animated = !held.controllers.isEmpty && held === shown && !container.view.isHidden
+		let animated =
+			!reduceMotion && !held.controllers.isEmpty && held === shown && !container.view.isHidden
 		// Only a screen come or gone moves the stack, as setting it again ends a push in flight.
 		let moved =
 			next.count != held.controllers.count || zip(next, held.controllers).contains { $0 !== $1 }
