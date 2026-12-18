@@ -120,7 +120,10 @@ for none:
 
 - **A screen** is an `id`, a `title`, large unless its `heading` is `inline`, its `sections`, an
   optional `button` at the bar's trailing edge, a `title`, `enabled`, and a `confirm` with its
-  `warning` the system's sheet asks before the press is sent, and an optional `search`, the words
+  `warning` the system's sheet asks before the press is sent, the system's spinner standing in its
+  place and taking no press while it is `busy`, by the author's word of 2026-12-18, and an optional
+  `refreshable`, the system's pull to read again, told to the page as `refresh` and its spinner let
+  go once the page sends it no longer `refreshing`, and an optional `search`, the words
   the system's own search shows while empty, a button in the bar's corner until it is pressed. The
   button stands in that corner where the screen has both, and each turns into the other in the
   system's own glass as the page sends one for the other, as an edit's Save stands where its search
@@ -199,7 +202,8 @@ is chosen.
 **What the person does is told back** by the screen's id, the section's and the row's, as rows of
 two sections may share an id: a tap with `select`, a switch with `toggle` and its state, a field's
 words with `edit` and its `text`, the bar's button with `button`, a picture with `picture`, a search
-with `search` and its `text`, empty once it is put away, and going back by the button or the edge
+with `search` and its `text`, empty once it is put away, a pull with `refresh`, and going back by
+the button or the edge
 with `back`, the `tab` and the depth its stack now stands at.
 
 **A page asks which addresses an app on the device would open with `openable` and its `urls`**,

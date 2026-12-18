@@ -203,6 +203,7 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 		view.addSubview(list)
 		source = makeSource()
 		draw(animated: false)
+		pullable()
 		// The tiles are drawn in the appearance's own colors, again as it changes.
 		registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: Self, _) in
 			self.draw(animated: false, again: true)
@@ -219,7 +220,25 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 		if isViewLoaded {
 			draw(animated: true, again: true)
 			revealTitle()
+			pullable()
 		}
+	}
+
+	/// The system's pull to read again where the screen is refreshable, its spinner let go once the
+	/// page says it is done.
+	private func pullable() {
+		guard screen.refreshable == true else {
+			list.refreshControl = nil
+			return
+		}
+		let control = list.refreshControl ?? UIRefreshControl()
+		if list.refreshControl == nil {
+			let id = screen.id
+			control.addAction(
+				UIAction { [weak self] _ in self?.screens?.send(.refresh(screen: id)) }, for: .valueChanged)
+			list.refreshControl = control
+		}
+		if screen.refreshing != true, control.isRefreshing { control.endRefreshing() }
 	}
 
 	private static func key(_ section: Screens.Section, _ row: Screens.Row) -> String {
@@ -621,6 +640,14 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 	private func trailing(_ screen: Screens.Screen) {
 		let animated = view.window != nil
 		defer { closing(screen, animated: animated) }
+		if let button = screen.button, button.busy == true {
+			navigationItem.searchController?.isActive = false
+			let spinner = UIActivityIndicatorView(style: .medium)
+			spinner.startAnimating()
+			navigationItem.setRightBarButtonItems([UIBarButtonItem(customView: spinner)], animated: false)
+			navigationItem.searchController = nil
+			return
+		}
 		if let button = screen.button {
 			navigationItem.searchController?.isActive = false
 			let item =

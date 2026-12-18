@@ -233,6 +233,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 		case .search(let screen, let text):
 			send(["type": "search", "screen": screen, "text": text])
 		case .dismiss(let screen): send(["type": "dismiss", "screen": screen])
+		case .refresh(let screen): send(["type": "refresh", "screen": screen])
 		}
 	}
 

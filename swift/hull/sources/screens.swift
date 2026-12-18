@@ -16,6 +16,10 @@ final class Screens: NSObject, UINavigationControllerDelegate,
 		/// The words a search of the screen's rows shows while nothing is typed, none where it has
 		/// no search.
 		let search: String?
+		/// Whether it is pulled down to be read again, the page told and the system's spinner turning
+		/// until it says `refreshing` no more.
+		let refreshable: Bool?
+		let refreshing: Bool?
 		var sections: [Section]
 	}
 
@@ -25,6 +29,8 @@ final class Screens: NSObject, UINavigationControllerDelegate,
 		/// The action the system's sheet asks before a press is sent, with words of its own above it.
 		let confirm: String?
 		let warning: String?
+		/// Whether its act is under way, the system's spinner standing in its place, taking no press.
+		let busy: Bool?
 	}
 
 	struct Section: Decodable, Equatable {
@@ -153,6 +159,8 @@ final class Screens: NSObject, UINavigationControllerDelegate,
 		case search(screen: String, text: String)
 		/// The sheet's screen put away by the person, by its Cancel or by pulling it down.
 		case dismiss(screen: String)
+		/// The screen pulled down to be read again.
+		case refresh(screen: String)
 	}
 
 	/// One stack, kept whole while its tab is not the one chosen, in the system's split: on a wide
