@@ -11,6 +11,9 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 	private var source: UICollectionViewDiffableDataSource<String, String>!
 	/// The rows by their key, a section's id and the row's, as the source names its items.
 	private var rows: [String: Screens.Row] = [:]
+	/// Each toggle row's switch by the row's key, kept so a switch pressed slides on as the page
+	/// sends the screen again, and one the page turns slides to its new place.
+	private var switches: [String: UISwitch] = [:]
 
 	/// What putting the sheet away does, where it stands in the system's sheet, on the sheet's own
 	/// glass and as tall as its rows.
@@ -233,6 +236,7 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 			for (key, row) in zip(keys, section.rows) { rows[key] = row }
 			snapshot.appendItems(keys, toSection: section.id)
 		}
+		switches = switches.filter { rows[$0.key] != nil }
 		let changed = rows.filter { again || before[$0.key] != $0.value }.map(\.key)
 		snapshot.reconfigureItems(changed.filter { snapshot.itemIdentifiers.contains($0) })
 		// Only rows coming or going move, a check or a value changing in place at once.
@@ -440,16 +444,14 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 			} else if row.kind == .choice {
 				cell.accessories = trailing + (row.on ? [.checkmark()] : [])
 			} else if row.kind == .toggle {
-				let toggle = UISwitch()
-				toggle.isOn = row.on
-				let screen = screen.id
-				toggle.addAction(
-					UIAction { [weak self, weak toggle] _ in
-						self?.screens?.send(.toggle(screen: screen, row: .init(key), on: toggle?.isOn ?? false))
-					}, for: .valueChanged)
-				let accessory = UICellAccessory.CustomViewConfiguration(
-					customView: toggle, placement: .trailing())
-				cell.accessories = [.customView(configuration: accessory)]
+				let toggle = switches[key] ?? makeSwitch(at: key)
+				if toggle.isOn != row.on { toggle.setOn(row.on, animated: true) }
+				// Set again only where it stands elsewhere, as setting it ends its slide.
+				if !toggle.isDescendant(of: cell) {
+					let accessory = UICellAccessory.CustomViewConfiguration(
+						customView: toggle, placement: .trailing())
+					cell.accessories = [.customView(configuration: accessory)]
+				}
 			} else if row.action != nil {
 				cell.accessories = trailing + [button(row, at: key)]
 			} else {
@@ -457,6 +459,18 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 				cell.accessories = trailing + (sidebar ? [] : [.disclosureIndicator()])
 			}
 		}
+	}
+
+	/// A toggle row's switch, telling the page each turn the person gives it.
+	private func makeSwitch(at key: String) -> UISwitch {
+		let toggle = UISwitch()
+		let screen = screen.id
+		toggle.addAction(
+			UIAction { [weak self, weak toggle] _ in
+				self?.screens?.send(.toggle(screen: screen, row: .init(key), on: toggle?.isOn ?? false))
+			}, for: .valueChanged)
+		switches[key] = toggle
+		return toggle
 	}
 
 	/// The row's own button at its trailing edge, a capsule of the tint or of red where it is
