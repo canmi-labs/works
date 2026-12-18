@@ -135,8 +135,13 @@ for none:
   still pressed, `on`, a `confirm` with its `warning`, and a `pictureAction`, the action pressing a
   person's or a head's picture takes, said to VoiceOver, and an `action`, the words of a capsule
   button at a link's trailing edge in place of its chevron, red where `destructive`, which alone
-  presses the row, asked once more where it has `confirm`, as Connect beside an account. An icon
-  with no tint is a mark beside a value, else a picture stood as drawn, as a person's face.
+  presses the row, asked once more where it has `confirm`, as Connect beside an account, and a
+  `progress`, from 1 to 0, how much of a span is left, its words then standing over a native
+  `UIProgressView` with its value at the title's edge, both orange where `late`, as a token's life
+  to its roll, by the author's word of 2026-12-18. An icon
+  with no tint is a mark beside a value, else a picture stood as drawn, as a person's face. A
+  toggle's switch is kept for its row, so one flicked slides on as the screen is sent again and one
+  the page turns slides to its place.
 - **A row's kind** is `link`, leading on with a chevron; `button`, its words alone in the middle
   where it is its section's one row and leading among others, by the author's word of 2026-12-17,
   or with an `icon` leading with it and its words and `subtitle` beside it, as a choice of ways in; `toggle`; `choice`, one of a
