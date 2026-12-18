@@ -447,8 +447,8 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 				cell.accessories = []
 				return
 			}
-			// A bar's row saying a value leads on by a chevron of its own beside the bar, so the value
-			// stands at the edge, as one saying none keeps the list's own in the middle.
+			// A bar's row saying a value leads on by its own chevron at its second line's end, so the
+			// value stands at the edge, as one saying none keeps the list's own in the middle.
 			let leads = row.progress != nil && row.value != nil && row.kind == .link && !sidebar
 			cell.contentConfiguration =
 				row.progress.map {
