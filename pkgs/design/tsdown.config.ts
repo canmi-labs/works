@@ -44,6 +44,7 @@ export default defineConfig({
 		'scale/src/scale.stylex.ts',
 		'styles/src/early.ts',
 		'styles/src/framed.ts',
+		'styles/src/scrolling.ts',
 		'styles/src/selecting.ts',
 		'styles/src/spacing.ts',
 	],

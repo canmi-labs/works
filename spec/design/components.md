@@ -89,11 +89,19 @@ fade, so two never stand at once.
 
 **`@canmi/design/components/zone-choice.svelte` is the one way a reader picks a timezone**, found by
 typing, each zone beside its time of day on a 24 hour clock, UTC and the device's own suggested
-first and the rest under their regions, the groups and the search `@canmi/kit/state/zones`. Its list
-keeps the app's own scrollbar, which bits-ui's viewport would hide, as it goes on for hundreds. It
+first and the rest under their regions, the groups and the search `@canmi/kit/state/zones`. It
 takes the zones offered and binds the one picked; whether dates follow the device is the app's
 switch beside it. Moved from the console on 2026-12-10. An app of another design language draws its own field
 in its own parts and shares `state/zones` alone, by the author's word on 2026-12-10.
+
+## A list that scrolls inside a panel
+
+**A list inside a panel shows how far it goes on by `scrolling.panel` of
+`@canmi/design/styles/scrolling`**, by the author's word on 2026-12-19: a slim bar on the panel's
+edge, always drawn, in a room of its own the rows' washes stop short of, its ends clear of the round
+corners. The list stands its inset within the panel at both ends, and `scrolling.cut` cuts a row
+passing either end in the row's own rounded shape, so its wash closes as it goes and never meets the
+panel's edge. A timezone choice and the console's organization switch draw it.
 
 ## An error page
 

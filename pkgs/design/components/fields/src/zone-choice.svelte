@@ -6,6 +6,7 @@
 	import Icon from '../../icon/src/icon.svelte';
 	import { framed } from '../../../styles/src/framed.js';
 	import { fontSize, pointer } from '../../../scale/src/scale.stylex.js';
+	import { scrolling } from '../../../styles/src/scrolling.js';
 	import { WINDOW_INSET } from '../../../styles/src/spacing.js';
 	import { box } from './box.js';
 	import { deviceZone, everyMinute, zoneClock, zoneGroups } from '@canmi/kit/state/zones';
@@ -21,9 +22,10 @@
 	let focused = $state(false);
 	let anchor: HTMLElement | null = $state(null);
 	let device: string | undefined = $state();
+	/** Whether the pointer moved last, rather than a key. */
+	let pointing = false;
 	/** The minute shown, the server's own at the first paint, as it shares the browser's clock. */
 	let now = $state(Date.now());
-	let pointing = false;
 
 	// Asked after hydration, as the server knows nothing of this device.
 	$effect(() => {
@@ -40,12 +42,19 @@
 		pointing = false;
 	}
 
-	/** bits-ui scrolls to every highlighted row, so a row the pointer reaches is left where it is. */
+	/**
+	 * bits-ui scrolls the list to whichever row is highlighted by setting its `scrollTop`, the
+	 * pointer's too, so that is let through for the keys alone and a row pointed at stays in place.
+	 */
 	function followsKeys(node: HTMLElement) {
-		const scroll = node.scrollIntoView.bind(node);
-		node.scrollIntoView = (options) => {
-			if (!pointing) scroll(options);
-		};
+		const own = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollTop');
+		Object.defineProperty(node, 'scrollTop', {
+			configurable: true,
+			get: () => own?.get?.call(node),
+			set: (top: number) => {
+				if (!pointing) own?.set?.call(node, top);
+			},
+		});
 	}
 
 	const styles = stylex.create({
@@ -135,10 +144,9 @@
 	<Combobox.Portal>
 		<Combobox.Content
 			customAnchor={anchor}
-			onpointermove={() => (pointing = true)}
 			sideOffset={6}
 			collisionPadding={WINDOW_INSET}
-			{...framed('z-40 flex flex-col overflow-hidden rounded-panel border p-1', styles.panel)}
+			{...framed('z-40 flex flex-col overflow-hidden rounded-panel border py-1 pl-1', styles.panel)}
 		>
 			<!-- bits-ui hides its viewport's scrollbar by its attribute, so it is left off here. -->
 			<Combobox.Viewport>
@@ -149,7 +157,14 @@
 							style: '--outer-radius: var(--radius-panel); --inset: 0.3125rem',
 						})}
 						data-combobox-viewport={undefined}
-						{...framed('min-h-0 overscroll-contain rounded-nested-squircle')}
+						onpointermovecapture={() => (pointing = true)}
+						{@attach followsKeys}
+						{...framed(
+							'min-h-0 overscroll-contain',
+							scrolling.panel,
+							scrolling.kept,
+							scrolling.cut,
+						)}
 					>
 						{#each groups as group (group.heading)}
 							<Combobox.Group>
@@ -162,9 +177,8 @@
 									<Combobox.Item
 										value={zone}
 										label={zone}
-										{@attach followsKeys}
 										{...framed(
-											'flex cursor-pointer items-center justify-between gap-3 rounded-nested-squircle px-3 py-2',
+											'flex cursor-pointer items-center justify-between gap-3 rounded-nested-squircle py-2 pr-2 pl-3',
 											styles.item,
 										)}
 									>

@@ -322,6 +322,10 @@
 		"./styles/interaction.css": "./dist/styles/src/interaction.css",
 		"./styles/mono.css": "./dist/styles/src/mono.css",
 		"./styles/palette.css": "./dist/styles/src/palette.css",
+		"./styles/scrolling": {
+			"types": "./dist/styles/src/scrolling.d.ts",
+			"default": "./dist/styles/src/scrolling.js"
+		},
 		"./styles/selecting": {
 			"types": "./dist/styles/src/selecting.d.ts",
 			"default": "./dist/styles/src/selecting.js"
