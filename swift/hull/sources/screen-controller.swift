@@ -214,12 +214,19 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 	func show(_ screen: Screens.Screen) {
 		// The same screen sent again only chooses its row once more, as a page whose row led nowhere.
 		guard screen != given else { return choose() }
+		// A screen whose rows stand as they were, its refresh or its button's spinner alone changed,
+		// leaves its rows undrawn, so a list being pulled or a save turning never shudders.
+		let rowsKept =
+			screen.sections == given.sections && screen.title == given.title
+			&& screen.heading == given.heading
 		given = screen
 		self.screen = Self.trimmed(screen, listing: listing)
 		title(self.screen)
 		if isViewLoaded {
-			draw(animated: true, again: true)
-			revealTitle()
+			if !rowsKept {
+				draw(animated: true, again: true)
+				revealTitle()
+			}
 			pullable()
 		}
 	}
@@ -238,7 +245,36 @@ final class ScreenController: UIViewController, UICollectionViewDelegate, UISear
 				UIAction { [weak self] _ in self?.screens?.send(.refresh(screen: id)) }, for: .valueChanged)
 			list.refreshControl = control
 		}
-		if screen.refreshing != true, control.isRefreshing { control.endRefreshing() }
+		ending = screen.refreshing != true && control.isRefreshing
+		endRefresh()
+	}
+
+	/// Whether the page is done reading again while the spinner still turns.
+	private var ending = false
+	/// When the person let go of the list, the spinner turning on a moment after it.
+	private var released = Date.distantPast
+	/// How long the spinner turns once let go, so a reading done at once still shows it settle.
+	private static let settling: TimeInterval = 0.6
+
+	/// Lets the spinner go once the page is done, never while the person still holds the list, and
+	/// a moment after they let go, the list then sliding back as the system's own does.
+	private func endRefresh() {
+		guard ending, let control = list.refreshControl, control.isRefreshing else {
+			ending = false
+			return
+		}
+		guard !list.isDragging else { return }
+		let rest = max(0, Self.settling - Date().timeIntervalSince(released))
+		DispatchQueue.main.asyncAfter(deadline: .now() + rest) { [weak self] in
+			guard let self, self.ending, !self.list.isDragging else { return }
+			self.ending = false
+			control.endRefreshing()
+		}
+	}
+
+	func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
+		released = Date()
+		endRefresh()
 	}
 
 	private static func key(_ section: Screens.Section, _ row: Screens.Row) -> String {

@@ -123,7 +123,9 @@ for none:
   `warning` the system's sheet asks before the press is sent, the system's spinner standing in its
   place and taking no press while it is `busy`, by the author's word of 2026-12-18, and an optional
   `refreshable`, the system's pull to read again, told to the page as `refresh` and its spinner let
-  go once the page sends it no longer `refreshing`, and an optional `search`, the words
+  go once the page sends it no longer `refreshing`, never while the list is held and a moment after
+  it is let go, so a reading done at once still settles as the system's own does, a screen whose
+  rows stand as they were leaving them undrawn, and an optional `search`, the words
   the system's own search shows while empty, a button in the bar's corner until it is pressed. The
   button stands in that corner where the screen has both, and each turns into the other in the
   system's own glass as the page sends one for the other, as an edit's Save stands where its search
