@@ -115,6 +115,11 @@ TypeScript while the shell holds no app's own. Every color is the system's, so a
 appearance with no palette of the page's. This is the contract a shell for another platform keeps
 too.
 
+**What the page sends never cuts a motion the person began**, by the author's word of 2026-12-19:
+the page answers at once where the system would wait on a network, so the shell keeps every motion
+to its end, a switch flicked sliding on as the screen comes again, a pull's spinner let go only
+once released and settled, and a screen whose rows stand as they were left undrawn.
+
 The page posts `screens`, the whole stack from its root, for the `tab` it names or, under no tabs,
 for none:
 
