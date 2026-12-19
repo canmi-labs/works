@@ -6,6 +6,7 @@
 	 * under it. See lib's spec/design/components.md, "A link to a page".
 	 */
 	import * as stylex from '@stylexjs/stylex';
+	import { mergeProps } from 'bits-ui';
 	import type { Snippet } from 'svelte';
 	import type { HTMLAnchorAttributes } from 'svelte/elements';
 	import {
@@ -20,6 +21,8 @@
 	import ChevronRightIcon from '@tabler/icons-svelte-runes/icons/chevron-right';
 	import Icon from '../../../components/icon/src/icon.svelte';
 	import type { IconComponent } from '../../../components/icon/src/optics.js';
+	import Tooltip from '../../../components/tips/src/tooltip.svelte';
+	import { folding, readRail } from './folding.js';
 
 	let {
 		href,
@@ -42,6 +45,9 @@
 		/** Its list draws its selection, ./nav-selection.svelte, its own wash the pointer's alone. */
 		lifted?: boolean;
 	} & Omit<HTMLAnchorAttributes, 'href' | 'class'> = $props();
+
+	/** Whether the sidebar around is its icons alone, where the page's name is told by a tooltip. */
+	const rail = readRail();
 
 	const styles = stylex.create({
 		/**
@@ -113,30 +119,41 @@
 	});
 </script>
 
-<a
-	{href}
-	{...rest}
-	aria-current={current || undefined}
-	{@attach selectable}
-	{...framed(
-		'relative isolate flex h-9.5 items-center gap-2.5 px-3',
-		styles.link,
-		current !== false && (lifted ? styles.lifted : styles.current),
-	)}
->
-	<span
-		aria-hidden="true"
-		{...framed(
-			'absolute -z-1 inset-y-0.5 inset-x-0 rounded-control',
-			styles.wash,
-			current !== false && lifted && styles.handed,
-		)}
-	></span>
-	{#if mark}<span {...framed('flex shrink-0', styles.mark)}>
-			{@render mark()}
-		</span>{:else if icon}<Icon {icon} size={18} stroke={1.75} />{/if}
-	<span class="min-w-0 grow truncate">{label}</span>
-	{#if deeper}<span aria-hidden="true" {...framed('flex shrink-0', styles.deeper)}>
-			<Icon icon={ChevronRightIcon} size={14} />
-		</span>{/if}
-</a>
+<Tooltip tip={label} side="right" instant disabled={!rail()}>
+	{#snippet held(props)}
+		<a
+			{...mergeProps(props, rest)}
+			{href}
+			aria-current={current || undefined}
+			{@attach selectable}
+			{...framed(
+				'relative isolate flex h-9.5 items-center gap-2.5 px-3',
+				styles.link,
+				current !== false && (lifted ? styles.lifted : styles.current),
+			)}
+		>
+			<span
+				aria-hidden="true"
+				{...framed(
+					'absolute -z-1 inset-y-0.5 inset-x-0 rounded-control',
+					styles.wash,
+					current !== false && lifted && styles.handed,
+				)}
+			></span>
+			<span {...framed('flex shrink-0', folding.icon)}>
+				{#if mark}
+					<span {...framed('flex', styles.mark)}>{@render mark()}</span>
+				{:else if icon}
+					<Icon {icon} size={18} stroke={1.75} />
+				{/if}
+			</span>
+			<span {...framed('min-w-0 grow truncate', folding.words)}>{label}</span>
+			{#if deeper}<span
+					aria-hidden="true"
+					{...framed('flex shrink-0', styles.deeper, folding.words)}
+				>
+					<Icon icon={ChevronRightIcon} size={14} />
+				</span>{/if}
+		</a>
+	{/snippet}
+</Tooltip>

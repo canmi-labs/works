@@ -58,6 +58,22 @@ loading bar's `navigating`, a getter saying whether a move is under way, as Svel
 `navigating.to` says. Design imports no framework, [styles.md](styles.md), "Design builds on kit,
 and on no framework".
 
+## The sidebar folds to its icons
+
+**Where the app gives `onfold`, a button at the sidebar head's end folds it to a strip of its
+icons**, by the author's word on 2026-12-19, `chevron-left-pipe`, which turns over to point back as
+it folds. `folded` is the app's to keep, so the server draws the sidebar as it was left. Folded, the
+strip is 3.6875rem wide, so the wash under a page's icon is a square, 34px, by the author's word:
+its icons move 4px in with its edge and never up or down. **Folding is one movement, by the author's
+word**: the edge, the page beside it, the icons, the words' fading and what the app stands there are
+all drawn from the one value `--folded`, `pursue` of `@canmi/kit/motion`, so they begin and end
+together, and a press midway turns them all from where they stand. None of them has a transition of
+its own. A group's name, `nav-heading.svelte`, gives its place to a short rule of the same height,
+and a page's name is told by a tooltip to its right. The head's own content leaves the fold button
+alone there, and a key that reaches it, as finding's shortcut, unfolds the sidebar around it. What
+the app stands in the sidebar follows by `layouts/folding`, which reads `--folded`. The drawer of a
+narrow screen is always whole.
+
 ## A narrow screen keeps the page first and the sidebar in a drawer
 
 Below 48rem the shell stands the top bar first and the page under it, by the author's word: the bar

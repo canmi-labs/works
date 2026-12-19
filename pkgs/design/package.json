@@ -261,6 +261,10 @@
 			"svelte": "./dist/layouts/shell/src/back-link.svelte",
 			"default": "./dist/layouts/shell/src/back-link.svelte"
 		},
+		"./layouts/folding": {
+			"types": "./dist/layouts/shell/src/folding.d.ts",
+			"default": "./dist/layouts/shell/src/folding.js"
+		},
 		"./layouts/loading-bar.svelte": {
 			"types": "./dist/layouts/shell/src/loading-bar.svelte.d.ts",
 			"svelte": "./dist/layouts/shell/src/loading-bar.svelte",
@@ -271,6 +275,11 @@
 			"default": "./dist/layouts/shell/src/morph.js"
 		},
 		"./layouts/move.css": "./dist/layouts/shell/src/move.css",
+		"./layouts/nav-heading.svelte": {
+			"types": "./dist/layouts/shell/src/nav-heading.svelte.d.ts",
+			"svelte": "./dist/layouts/shell/src/nav-heading.svelte",
+			"default": "./dist/layouts/shell/src/nav-heading.svelte"
+		},
 		"./layouts/nav-link.svelte": {
 			"types": "./dist/layouts/shell/src/nav-link.svelte.d.ts",
 			"svelte": "./dist/layouts/shell/src/nav-link.svelte",

@@ -71,6 +71,9 @@ its point drawn in the same two colors over the label's rule, and never in the w
 into a ground. It names what it holds, in as few words as say it, and never by the browser's own
 `title`. `info.svelte` is a tooltip on an info mark, for a note beside a label.
 
+**Beside an icon, `side="right"`, it is a step smaller**, by the author's word on 2026-12-19: the
+caption's size, a `chip` corner and 24px tall, its point touching the icon's wash.
+
 ## Compact things that answer a pointer share their gaps
 
 **Where small things that answer a pointer stand side by side, the gap between two is split into

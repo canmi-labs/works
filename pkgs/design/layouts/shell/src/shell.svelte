@@ -6,9 +6,13 @@
 	 */
 	import * as stylex from '@stylexjs/stylex';
 	import MenuIcon from '@tabler/icons-svelte-runes/icons/menu-2';
+	import FoldIcon from '@tabler/icons-svelte-runes/icons/chevron-left-pipe';
+	import { pursue } from '@canmi/kit/motion';
 	import type { Snippet } from 'svelte';
+	import { untrack } from 'svelte';
 	import IconButton from '../../../components/icon/src/icon-button.svelte';
 	import { framed } from '../../../styles/src/framed.js';
+	import { folding, tellRail } from './folding.js';
 
 	let {
 		label,
@@ -26,6 +30,8 @@
 		onscroll,
 		onpagesscroll,
 		afterNavigate,
+		folded = false,
+		onfold,
 	}: {
 		/** The sidebar's name, for assistive technology. */
 		label: string;
@@ -56,6 +62,10 @@
 		onpagesscroll?: (event: Event) => void;
 		/** Calls back after each move to another page, as SvelteKit's `afterNavigate`, which it is. */
 		afterNavigate: (callback: () => void) => void;
+		/** Whether a wide screen's sidebar stands folded to its icons, kept by the app. */
+		folded?: boolean;
+		/** Asks the app to fold or unfold it, its button at the head's end only where given. */
+		onfold?: (folded: boolean) => void;
 	} = $props();
 
 	/** How near the list's right edge the pointer draws its scrollbar, and whether it is there. */
@@ -65,6 +75,8 @@
 	/** Whether the screen is wide, and on a narrow one whether the sidebar is drawn over the page. */
 	let wide = $state(true);
 	let drawn = $state(false);
+	// A narrow screen's drawer is always whole, whatever a wide one's sidebar is.
+	tellRail(() => folded && wide);
 	afterNavigate(() => (drawn = false));
 	$effect(() => {
 		const query = matchMedia('(min-width: 48rem)');
@@ -93,13 +105,63 @@
 		document.documentElement.style.overflow = drawn ? 'hidden' : '';
 	});
 
+	/** How wide the sidebar stands, and folded, a page's wash in it as wide as it is tall, 34px. */
+	const WIDTH_REM = 15;
+	const RAIL_REM = 3.6875;
+
+	let aside = $state<HTMLElement>();
+	let header = $state<HTMLElement>();
+	/**
+	 * How far it is folded, the one value the sidebar, the bar and the page all move by. At rest the
+	 * styles hold their places and nothing is written on them.
+	 */
+	const fold = pursue(
+		untrack(() => Number(folded)),
+		(value) => {
+			const left = `${WIDTH_REM - (WIDTH_REM - RAIL_REM) * value}rem`;
+			aside?.style.setProperty('--folded', `${value}`);
+			aside?.setAttribute('data-folding', '');
+			if (header && !spans) header.style.left = left;
+			if (main) main.style.left = left;
+		},
+		() => {
+			aside?.style.removeProperty('--folded');
+			aside?.removeAttribute('data-folding');
+			if (header) header.style.left = '';
+			if (main) main.style.left = '';
+		},
+	);
+	$effect(() => {
+		const to = Number(folded);
+		// A narrow screen's drawer is whole, so a change there has nothing to move.
+		if (wide) untrack(() => fold.send(to));
+		else untrack(() => fold.put(to));
+	});
+	$effect(() => fold.stop);
+
 	const styles = stylex.create({
+		/** The sidebar folded, read by everything in it through ./folding.ts. */
+		folded: { '--folded': { default: '0', '@media (min-width: 48rem)': '1' } },
+		/** What stands beside the sidebar, beside it folded. */
+		beside: { left: { default: null, '@media (min-width: 48rem)': '3.6875rem' } },
+		/** The head's inset, and folded the fold button's in the sidebar's middle. */
+		head: {
+			paddingInlineStart: 'calc((1 - var(--folded, 0)) * 0.75rem)',
+			paddingInlineEnd: 'calc(0.75rem + var(--folded, 0) * 0.0625rem)',
+		},
+		/** The fold icon, turned over to point the other way as it folds. */
+		turns: { transform: 'scaleX(calc(1 - 2 * var(--folded, 0)))' },
+		/** The app's own head while folded, unseen and out of the pointer's way, a key still in it. */
+		away: { pointerEvents: 'none' },
 		sidebar: {
 			// On the bar's surface, the two bars one layer above the page.
 			backgroundColor: 'var(--background-surface)',
 			borderColor: 'var(--border-subtle)',
 			// Narrow, a drawer off the left edge until drawn, sliding in where the reader moves.
-			width: { default: 'min(18rem, 85vw)', '@media (min-width: 48rem)': '15rem' },
+			width: {
+				default: 'min(18rem, 85vw)',
+				'@media (min-width: 48rem)': 'calc(15rem - var(--folded, 0) * 11.3125rem)',
+			},
 			transform: { default: 'translateX(-100%)', '@media (min-width: 48rem)': 'none' },
 			transitionProperty: 'transform',
 			transitionDuration: { default: '220ms', ':is([data-motion=reduce] *)': '0s' },
@@ -130,6 +192,8 @@
 			transitionProperty: 'scrollbar-color',
 			transitionDuration: '160ms',
 		},
+		/** Folded, the list scrolls with no scrollbar, which would take its width. */
+		navFolded: { scrollbarWidth: { default: null, '@media (min-width: 48rem)': 'none' } },
 		/** The pointer near the list's edge, where its scrollbar is looked for, drawing it. */
 		near: { scrollbarColor: 'var(--border-strong) transparent' },
 		/** With no head over them, the pages stand off the sidebar's top by its inset. */
@@ -171,19 +235,43 @@
 
 {#snippet sidebar()}
 	<aside
+		bind:this={aside}
 		aria-label={label}
 		{...framed(
-			'flex flex-col border-r fixed inset-y-0 left-0 z-50 md:z-30',
+			'flex flex-col border-r fixed inset-y-0 left-0 z-50 overflow-x-clip md:z-30',
 			styles.sidebar,
+			folded && styles.folded,
 			drawn && styles.drawn,
 			spans && below,
 		)}
 		inert={!wide && !drawn}
 	>
-		{#if head}
+		{#if head || onfold}
 			<!-- Narrow, the drawer's head is the bar's left place, which the bar leaves out there. -->
-			<div {...framed('flex shrink-0 items-center px-3', tall)}>
-				<div class="hidden w-full md:contents">{@render head()}</div>
+			<div {...framed('flex shrink-0 items-center', tall, styles.head)}>
+				<!-- A key reaching it folded, as finding's own, unfolds the sidebar around it. -->
+				<div
+					onfocusin={() => folded && onfold?.(false)}
+					{...framed(
+						'hidden min-w-0 flex-1 items-center md:flex',
+						folding.words,
+						folded && styles.away,
+					)}
+				>
+					{@render head?.()}
+				</div>
+				{#if onfold}
+					<span class="ml-2 hidden shrink-0 md:flex">
+						<IconButton
+							label={folded ? 'Unfold the sidebar' : 'Fold the sidebar'}
+							onclick={() => onfold?.(!folded)}
+						>
+							<span {...framed('flex', styles.turns)}>
+								<FoldIcon size={18} aria-hidden="true" />
+							</span>
+						</IconButton>
+					</span>
+				{/if}
 				<div class="flex min-w-0 items-center px-3 md:hidden">{@render start?.()}</div>
 			</div>
 		{/if}
@@ -198,8 +286,9 @@
 			{...framed(
 				'relative flex-1 overflow-x-hidden overflow-y-auto',
 				styles.nav,
-				!head && styles.navAlone,
+				!head && !onfold && styles.navAlone,
 				near && styles.near,
+				folded && styles.navFolded,
 			)}
 		>
 			{@render nav()}
@@ -210,10 +299,12 @@
 
 {#snippet bar()}
 	<header
+		bind:this={header}
 		{...framed(
 			'grid items-center gap-x-4 gap-y-0 border-b sticky z-30 md:fixed',
 			styles.bar,
 			tall,
+			folded && styles.beside,
 			spans && styles.barSpans,
 		)}
 	>
@@ -264,7 +355,12 @@
 	inert={drawn}
 	bind:this={main}
 	{onscroll}
-	{...framed('static md:fixed md:overflow-y-auto md:overscroll-contain', styles.main, below)}
+	{...framed(
+		'static md:fixed md:overflow-y-auto md:overscroll-contain',
+		styles.main,
+		folded && styles.beside,
+		below,
+	)}
 >
 	<!-- The page holds its own inset, src/lib/design/page.svelte, so the frame gives none. -->
 	<div class="flex min-h-full flex-col">{@render children()}</div>

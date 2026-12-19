@@ -63,6 +63,67 @@ export function spring(step: (progress: number) => void, done = () => {}): () =>
 	return () => tween.kill();
 }
 
+/** How stiff the pull of `pursue` is, in radians a second, near its end in a quarter second. */
+const PULL = 30;
+
+/**
+ * Where a thing at `place` moving at `speed` a second stands `seconds` later and how fast it goes,
+ * drawn to `to` by a critically damped spring, the quickest that comes to rest without swinging.
+ */
+export function drawn(place: number, speed: number, to: number, seconds: number) {
+	const away = place - to;
+	const push = speed + PULL * away;
+	const decay = Math.exp(-PULL * seconds);
+	return {
+		place: to + (away + push * seconds) * decay,
+		speed: (speed - PULL * push * seconds) * decay,
+	};
+}
+
+/**
+ * One value from 0 to 1 that many things are drawn from, so they start, move and end as one. Sent
+ * elsewhere midway it turns from where it stands at the speed it had. `step` draws it, and `rest`
+ * runs once it stands where it was last sent, at once where less motion is asked.
+ */
+export function pursue(at: number, step: (value: number) => void, rest = () => {}) {
+	let place = at;
+	let speed = 0;
+	let to = at;
+	let moving = false;
+	const stop = () => {
+		gsap.ticker.remove(tick);
+		moving = false;
+		speed = 0;
+	};
+	const land = () => {
+		stop();
+		place = to;
+		rest();
+	};
+	const tick = (_time: number, elapsed: number) => {
+		({ place, speed } = drawn(place, speed, to, Math.min(elapsed / 1000, 0.05)));
+		if (Math.abs(place - to) < 0.001 && Math.abs(speed) < 0.05) land();
+		else step(Math.min(1, Math.max(0, place)));
+	};
+	return {
+		/** Sends it to `next`, its first frame drawn now so nothing shows the end before it moves. */
+		send(next: number): void {
+			if (next === to) return;
+			to = next;
+			if (stilled()) return land();
+			step(Math.min(1, Math.max(0, place)));
+			if (!moving) gsap.ticker.add(tick);
+			moving = true;
+		},
+		/** Puts it at `next` with no motion. */
+		put(next: number): void {
+			to = next;
+			land();
+		},
+		stop,
+	};
+}
+
 /** A label shown by fading in a beat after its room opens, or hidden by fading at once. */
 export function fade(node: HTMLElement, shown: boolean): void {
 	if (stilled()) {

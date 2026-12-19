@@ -14,6 +14,9 @@
 		tip,
 		detail,
 		instant = false,
+		side = 'top',
+		disabled = false,
+		held,
 		children,
 		...rest
 	}: {
@@ -26,8 +29,21 @@
 		 * moment it leaves, so a pointer passing along shows one label and never two at once.
 		 */
 		instant?: boolean;
-		children: Snippet;
+		/** Which side of what holds it the label stands on, `right` a step smaller, beside an icon. */
+		side?: 'top' | 'right';
+		/** Saying nothing for now, as what holds it shows its name itself. */
+		disabled?: boolean;
+		/** What holds it where that is no button, as a link, given the props it spreads on it. */
+		held?: Snippet<[Record<string, unknown>]>;
+		/** What its own button holds. */
+		children?: Snippet;
 	} & Omit<Tooltip.TriggerProps, 'children' | 'child'> = $props();
+
+	/** What a holder of its own spreads, less what is a button's alone. */
+	function spread(props: Record<string, unknown>): Record<string, unknown> {
+		const { type: _type, disabled: _disabled, ...others } = props;
+		return others;
+	}
 
 	/**
 	 * Words wrapped in balanced lines and drawn as wide as the widest, as a balanced wrap keeps the
@@ -53,6 +69,8 @@
 			fontSize: fontSize.label,
 			boxShadow: '0 4px 12px rgb(0 0 0 / 0.12), 0 1px 3px rgb(0 0 0 / 0.08)',
 		},
+		/** Beside an icon of a folded sidebar, where the name alone is said. */
+		small: { fontSize: fontSize.caption },
 		tip: { fontWeight: fontWeight.medium },
 		detail: { color: 'var(--foreground-muted)' },
 		/** Its point, the surface filling it and the rule along its two sides. */
@@ -68,15 +86,22 @@
 	skipDelayDuration={instant ? 0 : 300}
 	disableHoverableContent={instant}
 >
-	<Tooltip.Root>
-		<Tooltip.Trigger type="button" {...rest}>{@render children()}</Tooltip.Trigger>
+	<Tooltip.Root {disabled}>
+		{#if held}
+			<Tooltip.Trigger {...rest}>
+				{#snippet child({ props })}{@render held(spread(props))}{/snippet}
+			</Tooltip.Trigger>
+		{:else}
+			<Tooltip.Trigger type="button" {...rest}>{@render children?.()}</Tooltip.Trigger>
+		{/if}
 		<Tooltip.Portal>
 			<Tooltip.Content
-				side="top"
-				sideOffset={4}
+				{side}
+				sideOffset={side === 'right' ? 0 : 4}
 				{...framed(
-					'z-50 flex max-w-112 flex-col items-center rounded-control border px-2 py-1 text-center',
+					`z-50 flex max-w-112 flex-col items-center border text-center ${side === 'right' ? 'rounded-chip px-1.5 py-0.5' : 'rounded-control px-2 py-1'}`,
 					styles.label,
+					side === 'right' && styles.small,
 				)}
 			>
 				<span {@attach snug} {...framed('text-balance', styles.tip)}>{tip}</span>

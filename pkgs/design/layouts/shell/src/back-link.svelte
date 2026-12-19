@@ -10,6 +10,7 @@
 	import { duration, fontSize, fontWeight, pointer } from '../../../scale/src/scale.stylex.js';
 	import { framed } from '../../../styles/src/framed.js';
 	import { selectable } from '../../../styles/src/selecting.js';
+	import { folding } from './folding.js';
 
 	let { href, label }: { href: string; label: string } = $props();
 
@@ -33,8 +34,8 @@
 	{@attach selectable}
 	{...framed('flex h-7 items-center gap-2.5 mb-2 px-3 rounded-control', styles.link)}
 >
-	<span class="flex w-4.5 shrink-0 justify-center">
+	<span {...framed('flex w-4.5 shrink-0 justify-center', folding.icon)}>
 		<Icon icon={ChevronLeftIcon} size={14} />
 	</span>
-	{label}
+	<span {...framed('min-w-0 grow truncate', folding.words)}>{label}</span>
 </a>
