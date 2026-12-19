@@ -89,7 +89,8 @@ fade, so two never stand at once.
 
 **`@canmi/design/components/zone-choice.svelte` is the one way a reader picks a timezone**, found by
 typing, each zone beside its time of day on a 24 hour clock, UTC and the device's own suggested
-first and the rest under their regions, the groups and the search `@canmi/kit/state/zones`. It
+first and the rest under their regions, the groups and the search `@canmi/kit/state/zones`. Its list
+keeps the app's own scrollbar, which bits-ui's viewport would hide, as it goes on for hundreds. It
 takes the zones offered and binds the one picked; whether dates follow the device is the app's
 switch beside it. Moved from the console on 2026-12-10. An app of another design language draws its own field
 in its own parts and shares `state/zones` alone, by the author's word on 2026-12-10.

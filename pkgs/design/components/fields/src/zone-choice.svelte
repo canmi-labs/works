@@ -2,7 +2,7 @@
 	/** A timezone found by typing, each beside its time of day, UTC and this device's first. */
 	import * as stylex from '@stylexjs/stylex';
 	import SelectorIcon from '@tabler/icons-svelte-runes/icons/selector';
-	import { Combobox } from 'bits-ui';
+	import { Combobox, mergeProps } from 'bits-ui';
 	import Icon from '../../icon/src/icon.svelte';
 	import { framed } from '../../../styles/src/framed.js';
 	import { fontSize, pointer } from '../../../scale/src/scale.stylex.js';
@@ -138,40 +138,48 @@
 			onpointermove={() => (pointing = true)}
 			sideOffset={6}
 			collisionPadding={WINDOW_INSET}
-			{...framed('z-40 overflow-y-auto rounded-panel border p-1', styles.panel)}
+			{...framed('z-40 flex flex-col overflow-hidden rounded-panel border p-1', styles.panel)}
 		>
-			<!-- A row and the list share one corner, concentric with the panel past its padding. -->
-			<Combobox.Viewport
-				{...framed('rounded-nested-squircle')}
-				style="--outer-radius: var(--radius-panel); --inset: 0.3125rem"
-			>
-				{#each groups as group (group.heading)}
-					<Combobox.Group>
-						{#if group.heading}
-							<Combobox.GroupHeading {...framed('px-3 pt-2 pb-1', styles.heading)}>
-								{group.heading}
-							</Combobox.GroupHeading>
-						{/if}
-						{#each group.zones as zone (zone)}
-							<Combobox.Item
-								value={zone}
-								label={zone}
-								{@attach followsKeys}
-								{...framed(
-									'flex cursor-pointer items-center justify-between gap-3 rounded-nested-squircle px-3 py-2',
-									styles.item,
-								)}
-							>
-								<span class="min-w-0 truncate">{zone}</span>
-								<span {...framed('shrink-0', styles.clock)}>{zoneClock(zone, now)}</span>
-							</Combobox.Item>
+			<!-- bits-ui hides its viewport's scrollbar by its attribute, so it is left off here. -->
+			<Combobox.Viewport>
+				{#snippet child({ props })}
+					<!-- A row and the list share one corner, concentric with the panel past its padding. -->
+					<div
+						{...mergeProps(props, {
+							style: '--outer-radius: var(--radius-panel); --inset: 0.3125rem',
+						})}
+						data-combobox-viewport={undefined}
+						{...framed('min-h-0 overscroll-contain rounded-nested-squircle')}
+					>
+						{#each groups as group (group.heading)}
+							<Combobox.Group>
+								{#if group.heading}
+									<Combobox.GroupHeading {...framed('px-3 pt-2 pb-1', styles.heading)}>
+										{group.heading}
+									</Combobox.GroupHeading>
+								{/if}
+								{#each group.zones as zone (zone)}
+									<Combobox.Item
+										value={zone}
+										label={zone}
+										{@attach followsKeys}
+										{...framed(
+											'flex cursor-pointer items-center justify-between gap-3 rounded-nested-squircle px-3 py-2',
+											styles.item,
+										)}
+									>
+										<span class="min-w-0 truncate">{zone}</span>
+										<span {...framed('shrink-0', styles.clock)}>{zoneClock(zone, now)}</span>
+									</Combobox.Item>
+								{/each}
+							</Combobox.Group>
+						{:else}
+							<p {...framed('px-3 py-2', styles.words)}>
+								Nothing matches. Timezones are named for a large city, such as Asia/Shanghai.
+							</p>
 						{/each}
-					</Combobox.Group>
-				{:else}
-					<p {...framed('px-3 py-2', styles.words)}>
-						Nothing matches. Timezones are named for a large city, such as Asia/Shanghai.
-					</p>
-				{/each}
+					</div>
+				{/snippet}
 			</Combobox.Viewport>
 		</Combobox.Content>
 	</Combobox.Portal>
