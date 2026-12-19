@@ -73,11 +73,10 @@
 		small: { fontSize: fontSize.caption },
 		tip: { fontWeight: fontWeight.medium },
 		detail: { color: 'var(--foreground-muted)' },
-		/** Its point, the surface filling it and the rule along its two sides. */
-		point: {
-			fill: 'var(--background-surface)',
-			stroke: 'var(--border-default)',
-		},
+		/** Its point's ground, laid over the label's rule where the two meet. */
+		ground: { fill: 'var(--background-surface)' },
+		/** The rule turning out along the point, a band that never lies over the label's own. */
+		rule: { fill: 'var(--border-default)' },
 	});
 </script>
 
@@ -95,23 +94,31 @@
 			<Tooltip.Trigger type="button" {...rest}>{@render children?.()}</Tooltip.Trigger>
 		{/if}
 		<Tooltip.Portal>
-			<Tooltip.Content
-				{side}
-				sideOffset={side === 'right' ? 0 : 4}
-				{...framed(
-					`z-50 flex max-w-112 flex-col items-center border text-center ${side === 'right' ? 'rounded-chip px-1.5 py-0.5' : 'rounded-control px-2 py-1'}`,
-					styles.label,
-					side === 'right' && styles.small,
-				)}
-			>
-				<span {@attach snug} {...framed('text-balance', styles.tip)}>{tip}</span>
-				{#if detail}<span {@attach snug} {...framed('text-balance', styles.detail)}>
-						{detail}
-					</span>{/if}
-				<!-- Drawn a unit up over the label's rule, so the point and the label read as one. -->
+			<!-- The label stands in a box with no rule, as the point is placed from the box's edge. -->
+			<Tooltip.Content {side} sideOffset={side === 'right' ? 0 : 4} class="z-50">
+				<div
+					{...framed(
+						`flex max-w-112 flex-col items-center border text-center ${side === 'right' ? 'rounded-chip px-1.5 py-0.5' : 'rounded-control px-2 py-1'}`,
+						styles.label,
+						side === 'right' && styles.small,
+					)}
+				>
+					<span {@attach snug} {...framed('text-balance', styles.tip)}>{tip}</span>
+					{#if detail}<span {@attach snug} {...framed('text-balance', styles.detail)}>
+							{detail}
+						</span>{/if}
+				</div>
+				<!-- Its base at 0 on the label's edge, the rule's inner side at -1, its tip at 4. -->
 				<Tooltip.Arrow>
-					<svg width="10" height="5" viewBox="0 0 10 5" class="block overflow-visible">
-						<path d="M0 -1 L5 4 L10 -1" {...stylex.attrs(styles.point)} />
+					<svg width="10" height="4" viewBox="0 0 10 4" class="block overflow-visible">
+						<path
+							d="M.793 -1 L.379 0 L3.939 3.561 A1.5 1.5 0 0 0 6.061 3.561 L9.621 0 L9.207 -1 Z"
+							{...stylex.attrs(styles.ground)}
+						/>
+						<path
+							d="M.793 -1 L.379 0 L3.939 3.561 A1.5 1.5 0 0 0 6.061 3.561 L9.621 0 L9.207 -1 L5.354 2.853 A.5 .5 0 0 1 4.646 2.853 Z"
+							{...stylex.attrs(styles.rule)}
+						/>
 					</svg>
 				</Tooltip.Arrow>
 			</Tooltip.Content>
