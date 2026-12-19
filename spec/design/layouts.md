@@ -69,7 +69,8 @@ word**: the edge, the page beside it, the icons, the words' fading and what the 
 all drawn from the one value `--folded`, `pursue` of `@canmi/kit/motion`, so they begin and end
 together, and a press midway turns them all from where they stand. None of them has a transition of
 its own. A group's name, `nav-heading.svelte`, gives its place to a short rule of the same height,
-and a page's name is told by a tooltip to its right. The head's own content leaves the fold button
+and the way back, `back-link.svelte`, its chevron to `arrow-back` at an icon's size over the same
+square wash, by the author's word. A page's name, a group's at its rule and the way back's are told by a tooltip to the right. The head's own content leaves the fold button
 alone there, and a key that reaches it, as finding's shortcut, unfolds the sidebar around it. What
 the app stands in the sidebar follows by `layouts/folding`, which reads `--folded`. The drawer of a
 narrow screen is always whole.
