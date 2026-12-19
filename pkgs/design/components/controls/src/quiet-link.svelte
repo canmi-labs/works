@@ -23,7 +23,7 @@
 		label?: string;
 		/** A name's ink and weight, as a card's title is. */
 		strong?: boolean;
-		/** Pulled out by its own inset, its words where plain words stand and its wash past them. */
+		/** Its words where plain words stand, its wash a line high and just past them at the sides. */
 		flush?: boolean;
 		/** Kept to one line, its words cut short with an ellipsis where they run past its room. */
 		cut?: boolean;
@@ -31,6 +31,16 @@
 		nested?: boolean | 'squircle';
 		children: Snippet;
 	} = $props();
+
+	const corner = $derived(
+		nested === 'squircle'
+			? 'rounded-nested-squircle'
+			: nested
+				? 'rounded-nested'
+				: flush
+					? 'rounded-chip'
+					: 'rounded-control',
+	);
 
 	const styles = stylex.create({
 		link: {
@@ -57,10 +67,9 @@
 		},
 		cut: { minWidth: 0, maxWidth: '100%' },
 		flush: {
-			paddingBlock: '0.125rem',
-			paddingInline: '0.375rem',
-			marginBlock: '-0.125rem',
-			marginInline: '-0.375rem',
+			paddingBlock: 0,
+			paddingInline: '0.25rem',
+			marginInline: '-0.25rem',
 		},
 	});
 </script>
@@ -69,7 +78,7 @@
 	{href}
 	aria-label={label}
 	{...framed(
-		`relative z-1 inline-flex items-center gap-1.5 ${nested === 'squircle' ? 'rounded-nested-squircle' : nested ? 'rounded-nested' : 'rounded-control'}`,
+		`relative z-1 inline-flex items-center gap-1.5 ${corner}`,
 		styles.link,
 		strong && styles.strong,
 		flush && styles.flush,
