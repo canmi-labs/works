@@ -12,10 +12,13 @@
 
 	let {
 		at,
+		rows,
 		glide = true,
 	}: {
 		/** The address the list marks, the selection moving each time it changes. */
 		at: string | undefined;
+		/** What tells the list's rows and their order, the marked one found again as it changes. */
+		rows?: string;
 		/** Whether the selection glides to the page pressed, the reader's switch the app keeps. */
 		glide?: boolean;
 	} = $props();
@@ -41,6 +44,7 @@
 
 	$effect(() => {
 		void at;
+		void rows;
 		// Measured once the rows have taken the mark, which they do in the same update.
 		void tick().then(() => {
 			const row = marked();

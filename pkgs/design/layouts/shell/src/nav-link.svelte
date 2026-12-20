@@ -31,6 +31,7 @@
 		mark,
 		current = false,
 		deeper = false,
+		count,
 		lifted = false,
 		...rest
 	}: {
@@ -42,6 +43,8 @@
 		current?: 'page' | 'true' | false;
 		/** Leading to a list a level below, marked by a chevron at its end. */
 		deeper?: boolean;
+		/** How many its page holds, said quietly at its end. */
+		count?: number;
 		/** Its list draws its selection, ./nav-selection.svelte, its own wash the pointer's alone. */
 		lifted?: boolean;
 	} & Omit<HTMLAnchorAttributes, 'href' | 'class'> = $props();
@@ -99,6 +102,7 @@
 		},
 		/** The chevron of a way a level below, as quiet as the way back up. */
 		deeper: { color: 'var(--foreground-subtle)' },
+		count: { color: 'var(--foreground-subtle)', fontSize: fontSize.caption },
 		current: {
 			'--wash': 'var(--interaction-muted)',
 			'--muted': '0',
@@ -148,6 +152,9 @@
 				{/if}
 			</span>
 			<span {...framed('min-w-0 grow truncate', folding.words)}>{label}</span>
+			{#if count !== undefined}
+				<span {...framed('shrink-0 tabular-nums', styles.count, folding.words)}>{count}</span>
+			{/if}
 			{#if deeper}<span
 					aria-hidden="true"
 					{...framed('flex shrink-0', styles.deeper, folding.words)}
