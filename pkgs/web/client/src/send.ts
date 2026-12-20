@@ -58,9 +58,9 @@ export function senderOf<F extends Facets, C extends Commands, K extends string>
 	const waited = context.waited ?? ((work) => work());
 
 	/**
-	 * What a command changed, once it is done. What it answers is written in place and read again by
-	 * no one. What it touches is cut short where a read of it is under way, so none answered before
-	 * the change lands after it. A live facet's answer is read again in place, and any other dropped,
+	 * What a command changed, once it is done. A read under way of what it answers or touches is cut
+	 * short, so none answered before the change lands after it. What it answers is written in place
+	 * and read again by no one. A live facet's answer is read again in place, and any other dropped,
 	 * so a page drawn from it reads it again, keeping what it shows until the fresh one is in. A
 	 * touch naming parameters moves the answers asked with them alone, and leaves the rest cached.
 	 */
@@ -79,9 +79,9 @@ export function senderOf<F extends Facets, C extends Commands, K extends string>
 		const touched = new Set<string>();
 		for (const { facet, parameters, to } of answering?.(sent, answered) ?? []) {
 			const write = to as (cached: unknown) => unknown;
-			client.setQueriesData({ queryKey: parameters ? [facet, parameters] : [facet] }, (cached) =>
-				cached === undefined ? undefined : write(cached),
-			);
+			const filter = { queryKey: parameters ? [facet, parameters] : [facet] };
+			await client.cancelQueries(filter);
+			client.setQueriesData(filter, (cached) => (cached === undefined ? undefined : write(cached)));
 			touched.add(facet);
 		}
 		await Promise.all(
