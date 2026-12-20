@@ -1,9 +1,9 @@
 # What moves, and what moves it
 
 **GSAP moves a page, and `@canmi/kit/motion` holds every movement made with it**: a menu unfolding,
-the support row's spring, a label fading, a line retold, a sidebar's list shifting a level, a page
-rising to its top. The console's architecture is the one followed; the `motion` package, which
-was Framer Motion, is not used.
+the support row's spring, a menu resizing as it turns to another list, a label fading, a line
+retold, a sidebar's list shifting a level, a page rising to its top. The console's
+architecture is the one followed; the `motion` package, which was Framer Motion, is not used.
 
 **A reader who asks for less motion gets none.** Every movement first asks `stilled()`, read off
 the root's `data-motion` mark, and puts its end state at once where it is set. The mark is the

@@ -4,6 +4,7 @@
  * corrected the same way in every app that draws it. Tabler is the system's icon family. See lib's
  * spec/design/components.md, "An icon is drawn in layers".
  */
+import DeviceLaptop from '@tabler/icons-svelte-runes/icons/device-laptop';
 import GitMerge from '@tabler/icons-svelte-runes/icons/git-merge';
 
 export type IconComponent = typeof GitMerge;
@@ -24,6 +25,9 @@ export const OPTICS: ReadonlyMap<IconComponent, Optics> = new Map([
 	// Two circles and the stem on the left, one on the right: its ink centers at x 9.97, two units
 	// left of the box's, and three quarters of that brings it to the eye's center.
 	[GitMerge, { x: 1.5 }],
+	// Thirteen units tall where its neighbors are eighteen, and centered half a unit low, so it is
+	// drawn as wide as the widest of them, a warning's triangle, and raised to the middle.
+	[DeviceLaptop, { y: -0.5, scale: 1.12 }],
 ]);
 
 /** The `viewBox` that moves and scales a drawing by `optics` while its box stays where it is. */

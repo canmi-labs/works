@@ -122,13 +122,17 @@ const UNITS: readonly (readonly [Intl.RelativeTimeFormatUnit, number])[] = [
 	['minute', MINUTE],
 ];
 
-/** How long before `now` a moment stood, in the largest whole unit. */
-export function ago(at: number | null, now = Date.now()): string {
+/**
+ * How long before `now` a moment stood, in the largest whole unit, its unit by a letter where
+ * `brief`, as `3d ago` at the end of a narrow line.
+ */
+export function ago(at: number | null, now = Date.now(), brief = false): string {
 	if (at === null) return 'Never';
 	const past = Math.max(0, now - at);
 	const [unit, size] = UNITS.find(([, length]) => past >= length) ?? ['minute', MINUTE];
 	if (past < MINUTE) return 'just now';
-	return new Intl.RelativeTimeFormat('en-US').format(-Math.floor(past / size), unit);
+	const style = brief ? 'narrow' : 'long';
+	return new Intl.RelativeTimeFormat('en-US', { style }).format(-Math.floor(past / size), unit);
 }
 
 /** How long after `now` a moment stands, in the largest whole unit, as `in 3 days`. */

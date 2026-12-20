@@ -29,6 +29,7 @@
 		copy,
 		confirm,
 		armedWords,
+		stay = false,
 		sub,
 		subLabel = 'More',
 		children,
@@ -61,6 +62,8 @@
 		confirm?: 'warning' | 'critical';
 		/** What an armed row says in place of Confirm, as the second choice does something else. */
 		armedWords?: string;
+		/** Keeps the menu open once chosen, as the row turns it to another list. */
+		stay?: boolean;
 		/** Rows of its own menu, opened beside it, in place of choosing; marked by a chevron. */
 		sub?: Snippet;
 		/** What its own menu is of, for assistive technology. */
@@ -88,8 +91,9 @@
 
 	const styles = stylex.create({
 		row: {
-			// A mark as tall as ever and two thirds of a full row's room between one and the next.
-			height: 'calc(1rem + (2.25rem - 1rem) * 2 / 3)',
+			// A mark as tall as ever and two thirds of a full row's room between one and the next, or
+			// half of it in a dense group, ./menu-group.svelte.
+			height: 'var(--menu-row, calc(1rem + (2.25rem - 1rem) * 2 / 3))',
 			// A roving row is marked by its highlighted ground, so no ring is drawn around it.
 			outline: 'none',
 			color: {
@@ -183,7 +187,7 @@
 		{/snippet}
 	</DropdownMenu.Item>
 {:else}
-	<DropdownMenu.Item onSelect={copy === undefined ? choose : write} {...row}>
+	<DropdownMenu.Item onSelect={copy === undefined ? choose : write} closeOnSelect={!stay} {...row}>
 		{@render body()}
 	</DropdownMenu.Item>
 {/if}

@@ -215,6 +215,7 @@ describe('ago', () => {
 		expect(ago(NOW - 5 * 60_000, NOW)).toBe('5 minutes ago');
 		expect(ago(NOW - 3 * HOUR, NOW)).toBe('3 hours ago');
 		expect(ago(NOW - 49 * HOUR, NOW)).toBe('2 days ago');
+		expect(ago(NOW - 49 * HOUR, NOW, true)).toBe('2d ago');
 		expect(ago(NOW - 400 * 24 * HOUR, NOW)).toBe('1 year ago');
 	});
 });

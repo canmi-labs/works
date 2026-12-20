@@ -197,6 +197,45 @@ export function follow(node: HTMLElement): () => void {
 }
 
 /**
+ * Springs `node` on both sides to its first child's size whenever that changes, as a menu turns to
+ * another list, the child keeping a size of its own. `node` is held at a size all the while, so
+ * what observes the panel around it is told of a change a frame later and never in this one.
+ */
+export function fit(node: HTMLElement): () => void {
+	const inner = node.firstElementChild;
+	if (!(inner instanceof HTMLElement)) return () => {};
+	const shown = { width: 0, height: 0 };
+	let frame = 0;
+	let stop = () => {};
+	const observer = new ResizeObserver(([entry]) => {
+		const box = entry?.borderBoxSize[0];
+		if (!box) return;
+		const to = { width: box.inlineSize, height: box.blockSize };
+		const from = { ...shown };
+		const draw = (progress: number) => {
+			for (const side of ['width', 'height'] as const) {
+				shown[side] = Math.max(0, from[side] + (to[side] - from[side]) * progress);
+				node.style[side] = `${shown[side]}px`;
+			}
+		};
+		cancelAnimationFrame(frame);
+		stop();
+		// The first size is the one it stands at already, so holding it moves nothing.
+		if (from.width === 0) return draw(1);
+		node.style.overflow = 'hidden';
+		frame = requestAnimationFrame(() => {
+			stop = spring(draw, () => (node.style.overflow = ''));
+		});
+	});
+	observer.observe(inner);
+	return () => {
+		observer.disconnect();
+		cancelAnimationFrame(frame);
+		stop();
+	};
+}
+
+/**
  * A part turning to another state, as a card's foot to a refusal: its line handed over by `retell`
  * and its colors by CSS on the same out-of-cubic curve, opening a little slower than it closes.
  */

@@ -11,9 +11,16 @@
 
 	let {
 		parted = false,
+		dense = false,
 		heading,
 		children,
-	}: { parted?: boolean; heading: Snippet; children: Snippet } = $props();
+	}: {
+		parted?: boolean;
+		/** Its rows closer, as a menu's few standing choices under a list. */
+		dense?: boolean;
+		heading: Snippet;
+		children: Snippet;
+	} = $props();
 
 	const styles = stylex.create({
 		parted: {
@@ -21,6 +28,7 @@
 			borderTopStyle: 'solid',
 			borderTopColor: 'var(--border-subtle)',
 		},
+		dense: { '--menu-row': 'calc(1rem + (2.25rem - 1rem) / 2)' },
 		heading: {
 			color: 'var(--foreground-subtle)',
 			fontSize: fontSize.caption,
@@ -29,7 +37,9 @@
 </script>
 
 <!-- A rule stands as far from the row above as the menu's edge, so no wash touches it. -->
-<DropdownMenu.Group {...framed(parted ? 'mt-1' : '', parted && styles.parted)}>
+<DropdownMenu.Group
+	{...framed(parted ? 'mt-1' : '', parted && styles.parted, dense && styles.dense)}
+>
 	<DropdownMenu.GroupHeading
 		{...framed('flex flex-col gap-0.5 px-1.5 pt-1 -mb-0.5', styles.heading)}
 	>

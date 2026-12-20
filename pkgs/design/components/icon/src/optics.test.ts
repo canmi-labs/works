@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { heightBeside, viewBoxOf } from './optics.ts';
 
-// The table's key, a Svelte component this suite never draws and node cannot load uncompiled.
+// The table's keys, Svelte components this suite never draws and node cannot load uncompiled.
+vi.mock('@tabler/icons-svelte-runes/icons/device-laptop', () => ({ default: {} }));
 vi.mock('@tabler/icons-svelte-runes/icons/git-merge', () => ({ default: {} }));
 
 describe('viewBoxOf', () => {
