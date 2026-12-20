@@ -275,10 +275,15 @@ itself and no rule, warning's yellow deepened toward the ink in the light theme,
 ## A notice says what has no card to say it
 
 A problem is said in its card's foot where a card holds the thing done, and where none does it is
-said as a notice, by the author's word: a line in its tone, critical, warning, success or info, with
-its icon and a way to close it, standing in the window's top right under the top bar, newest last and
-three at most, the oldest going as one more comes. It goes by itself after six seconds, its time
-held while pointed at or focused, and comes and goes from the right, at once where less motion is
+said as a notice, by the author's word: what happened in one line in its tone, critical, warning,
+success or info, and why under it, quieter, with its icon and a way to close it, on a panel's ground
+and corner, standing in the window's lower right, three at most, the oldest going as one more comes.
+**Several fold into one stack**, the newest in front nearest the corner and each older one behind it
+a step smaller, showing an edge over it and none of its words; pointing at the stack or focusing one
+by a key opens it upward into a list, all by the author's spring, and leaving folds it again. Saying
+what one standing already says gives that one its time again rather than another line. It goes by
+itself after six seconds, every one's time held while the stack is open, and comes and goes from the
+right, at once where less motion is
 asked; a critical one is told to assistive technology at once. A page raises one by `notify` of
 `@canmi/design/components/notify`, and the app's root layout draws the corner once,
 `notices.svelte`.

@@ -11,7 +11,10 @@ export type Tone = 'critical' | 'warning' | 'success' | 'info';
 export interface Notice {
 	id: number;
 	tone: Tone;
+	/** What happened, in one line. */
 	words: string;
+	/** Why, or what to do about it, quieter under the words. */
+	detail?: string | undefined;
 }
 
 /** How long a notice stands before it goes by itself. */
@@ -61,10 +64,30 @@ export function hold(id: number): void {
 /** Lets `id`'s time run on once the reader leaves it, from what was left, not anew. */
 export const release = (id: number): void => run(id);
 
-/** Raises a notice in the corner, answering its id; the oldest goes past `NOTICES_AT_ONCE`. */
-export function notify({ tone, words }: { tone: Tone; words: string }): number {
+/** Gives `id` its whole time again, still held where it is held. */
+function renew(id: number): void {
+	const clock = clocks.get(id);
+	if (!clock) return;
+	const held = clock.since === undefined;
+	hold(id);
+	clock.left = NOTICE_MS;
+	if (!held) run(id);
+}
+
+/**
+ * Raises a notice in the corner, answering its id; the oldest goes past `NOTICES_AT_ONCE`. One
+ * saying what another standing already says gives that one its time again instead.
+ */
+export function notify({ tone, words, detail }: Omit<Notice, 'id'>): number {
+	const standing = notices.list.find(
+		(one) => one.tone === tone && one.words === words && one.detail === detail,
+	);
+	if (standing) {
+		renew(standing.id);
+		return standing.id;
+	}
 	const id = next++;
-	notices.list = [...notices.list, { id, tone, words }];
+	notices.list = [...notices.list, { id, tone, words, detail }];
 	clocks.set(id, { left: NOTICE_MS, since: undefined, timer: undefined });
 	run(id);
 	while (notices.list.length > NOTICES_AT_ONCE) dismiss(notices.list[0]?.id ?? id);
