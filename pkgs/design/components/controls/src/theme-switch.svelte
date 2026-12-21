@@ -18,7 +18,13 @@
 
 	let {
 		domain,
-	}: { /** Where the cookie is shared, every organization's host. */ domain?: string } = $props();
+		variant = 'ghost',
+	}: {
+		/** Where the cookie is shared, every organization's host. */
+		domain?: string;
+		/** Its button's form, as ../../icon/src/icon-button.svelte draws each. */
+		variant?: 'ghost' | 'bare';
+	} = $props();
 
 	function toggleTheme() {
 		const next: Theme = currentTheme() === 'dark' ? 'light' : 'dark';
@@ -35,7 +41,11 @@
 	});
 </script>
 
-<IconButton label="Switch between light and dark" onclick={toggleTheme}>
+<IconButton label="Switch between light and dark" {variant} onclick={toggleTheme}>
 	<!-- One mark for both, mirrored in the dark so its filled half changes side. -->
-	<BrightnessIcon size={18} aria-hidden="true" class={stylex.attrs(styles.mark).class} />
+	<BrightnessIcon
+		size={variant === 'bare' ? 22 : 18}
+		aria-hidden="true"
+		class={stylex.attrs(styles.mark).class}
+	/>
 </IconButton>

@@ -8,6 +8,16 @@ import { getContext, setContext } from 'svelte';
 
 const RAIL = Symbol('rail');
 
+/** How a drag on the sidebar's edge leaves it, for the app to keep: folded, gone and how wide. */
+export interface Arranged {
+	/** Folded, to its icons or off the screen. */
+	folded: boolean;
+	/** Folded off the screen whole rather than to its icons. */
+	hidden: boolean;
+	/** How wide it stands unfolded, in pixels. */
+	width: number;
+}
+
 /** Tells what stands in the sidebar whether it is drawn as its icons alone, by `folded`. */
 export function tellRail(folded: () => boolean): void {
 	setContext(RAIL, folded);

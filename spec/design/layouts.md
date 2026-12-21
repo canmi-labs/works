@@ -61,8 +61,8 @@ and on no framework".
 ## The sidebar folds to its icons
 
 **Where the app gives `onfold`, a button at the sidebar head's end folds it to a strip of its
-icons**, by the author's word on 2026-12-19, `chevron-left-pipe`, which turns over to point back as
-it folds. `folded` is the app's to keep, so the server draws the sidebar as it was left. Folded, the
+icons**, by the author's word on 2026-12-19, a bare icon button, `layout-sidebar-right-filled`
+giving way to `layout-sidebar-filled` as it folds. `folded` is the app's to keep, so the server draws the sidebar as it was left. Folded, the
 strip is 3.6875rem wide, so the wash under a page's icon is a square, 34px, by the author's word:
 its icons move 4px in with its edge and never up or down. **Folding is one movement, by the author's
 word**: the edge, the page beside it, the icons, the words' fading and what the app stands there are
@@ -74,6 +74,30 @@ square wash, by the author's word. A page's name, a group's at its rule and the 
 alone there, and a key that reaches it, as finding's shortcut, unfolds the sidebar around it. What
 the app stands in the sidebar follows by `layouts/folding`, which reads `--folded`. The drawer of a
 narrow screen is always whole.
+
+## The sidebar is dragged wider, to its icons, or away
+
+**Where the app gives `onarrange`, the sidebar's edge is dragged**, by the author's word on
+2026-12-20, and what a drag leaves, `Arranged` of `layouts/folding`, is the app's to keep with
+`folded`, `hidden` and `width`. A pointer resting on the edge draws a 2px line in
+`--color-accent` there. Dragged right, the sidebar widens from 240px, its narrowest and its first, up
+to 480px. Dragged left past the narrowest, letting go folds it to its icons; dragged on to the
+screen's edge, it is gone. While a let go would fold or unfold it, its place is drawn as a dashed box
+in `--color-accent` with a caret, `caret-left-filled` or `caret-right-filled`, the way it would go.
+
+**Gone, the sidebar leaves the screen to the page**, and the bar's left place holds the button that
+brings it back, as the head's own fold button does; the fold button then folds it away rather than
+to its icons. A drag from the screen's left edge brings back its icons. That edge starts below the
+bar, which keeps its own controls.
+
+**A pointer resting on the left edge for 200ms draws it over the page**, by the author's word, as a
+window standing 0.375rem in from the screen's edges, ruled, lifted by a shadow and rounded concentric
+with the macOS window's corner, a squircle of 1.5rem the author measured, `rounded-nested-squircle`.
+Its content stands where it would pinned. It goes 300ms after the pointer leaves it, never while a
+menu opened from it stands open, and Escape closing such a menu leaves it. Its edge, drawn only along
+its straight side, widens it there without pinning it, and it stays 2 seconds after for the pointer
+to come back. Its head's button is then `pin`, filled on hover, and pins it as it was. A press before
+the 200ms drags as ever.
 
 ## A narrow screen keeps the page first and the sidebar in a drawer
 
