@@ -30,11 +30,11 @@ const NATURAL = Math.sqrt(STIFFNESS / MASS);
 const RATIO = DAMPING / (2 * Math.sqrt(STIFFNESS * MASS));
 const DAMPED = NATURAL * Math.sqrt(1 - RATIO * RATIO);
 /** Seconds until the spring stands within a thousandth of where it rests. */
-const SETTLES = Math.log(1000) / (RATIO * NATURAL);
+export const SPRING_SECONDS = Math.log(1000) / (RATIO * NATURAL);
 
 /** The spring's place at `t`, 0 to 1 of its settling time, overshooting a little as it lands. */
 export function springEase(t: number): number {
-	const s = t * SETTLES;
+	const s = t * SPRING_SECONDS;
 	const decay = Math.exp(-RATIO * NATURAL * s);
 	return 1 - decay * (Math.cos(DAMPED * s) + ((RATIO * NATURAL) / DAMPED) * Math.sin(DAMPED * s));
 }
@@ -52,7 +52,7 @@ export function spring(step: (progress: number) => void, done = () => {}): () =>
 	const state = { progress: 0 };
 	const tween = gsap.to(state, {
 		progress: 1,
-		duration: SETTLES,
+		duration: SPRING_SECONDS,
 		ease: springEase,
 		onUpdate: () => step(state.progress),
 		onComplete: () => {
