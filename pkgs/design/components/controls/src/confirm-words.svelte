@@ -6,16 +6,23 @@
 	 */
 	import * as stylex from '@stylexjs/stylex';
 	import type { Snippet } from 'svelte';
+	import { duration } from '../../../scale/src/scale.stylex.js';
 	import { framed } from '../../../styles/src/framed.js';
 
 	let {
 		armed,
 		words = 'Confirm',
+		eased = false,
 		children,
 	}: {
 		armed: boolean;
 		/** What it says once armed, Confirm unless the second choice does something else. */
 		words?: string;
+		/**
+		 * As wide as the word it shows, the width easing between its two from the start edge, as a box
+		 * laid solid once armed grows to its new words rather than snapping.
+		 */
+		eased?: boolean;
 		children: Snippet;
 	} = $props();
 
@@ -27,11 +34,50 @@
 		if (armed && box) held = box.offsetWidth;
 	});
 
+	// Each word's own width, both laid in one cell so either is measured while the other shows.
+	let own = $state(0);
+	let asked = $state(0);
+	const shown = $derived(armed ? asked : own);
+
 	const styles = stylex.create({
 		held: (width: number) => ({ minWidth: `${width}px` }),
+		eased: {
+			transitionProperty: 'width',
+			transitionDuration: {
+				default: duration.base,
+				'@media (prefers-reduced-motion: reduce)': '0s',
+			},
+			transitionTimingFunction: 'ease-out',
+		},
+		wide: (width: number) => ({ width: `${width}px` }),
 	});
 </script>
 
-<span bind:this={box} {...framed('inline-block', armed && held > 0 && styles.held(held))}>
-	{#if armed}{words}{:else}{@render children()}{/if}
-</span>
+{#if eased}
+	<span
+		{...framed(
+			'inline-grid justify-items-start overflow-hidden whitespace-nowrap',
+			styles.eased,
+			shown > 0 && styles.wide(shown),
+		)}
+	>
+		<span
+			bind:offsetWidth={own}
+			class={['col-start-1 row-start-1', armed && 'invisible']}
+			aria-hidden={armed}
+		>
+			{@render children()}
+		</span>
+		<span
+			bind:offsetWidth={asked}
+			class={['col-start-1 row-start-1', !armed && 'invisible']}
+			aria-hidden={!armed}
+		>
+			{words}
+		</span>
+	</span>
+{:else}
+	<span bind:this={box} {...framed('inline-block', armed && held > 0 && styles.held(held))}>
+		{#if armed}{words}{:else}{@render children()}{/if}
+	</span>
+{/if}

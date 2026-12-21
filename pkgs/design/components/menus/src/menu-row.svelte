@@ -1,7 +1,8 @@
 <script lang="ts">
 	/**
 	 * One row of a menu, a link or a choice, with a mark's column on each side of its words so every
-	 * row's words start at one edge. A rule over it parts it from the rows above and takes no room.
+	 * row's words start at one edge, the left one drawn only in a menu where some row marks it.
+	 * A rule over it parts it from the rows above and takes no room.
 	 */
 	import * as stylex from '@stylexjs/stylex';
 	import { pointer } from '../../../scale/src/scale.stylex.js';
@@ -120,6 +121,10 @@
 		},
 		critical: { color: 'var(--status-critical)' },
 		rule: { backgroundColor: 'var(--border-subtle)' },
+		/** The left column, gone from a menu none of whose rows marks it, as plain choices. */
+		lead: {
+			display: { default: 'flex', ':is([role=menu]:not(:has([data-lead-marked])) *)': 'none' },
+		},
 	});
 	const row = $derived(
 		framed(
@@ -137,14 +142,21 @@
 	</span>
 {/snippet}
 
+<!-- A row that copies holds its column for the check it shows once copied. -->
+{#snippet leadColumn(icon: IconComponent | undefined)}
+	<span
+		aria-hidden="true"
+		data-lead-marked={icon || leading || copy !== undefined ? '' : undefined}
+		{...framed('w-4 shrink-0 justify-center', styles.lead)}
+	>
+		{#if leading}{@render leading()}{:else if icon}<Icon {icon} size={16} />{/if}
+	</span>
+{/snippet}
+
 {#snippet body()}
 	{#if ruled}<span aria-hidden="true" {...framed('absolute start-0 end-0 top-0 h-px', styles.rule)}
 		></span>{/if}
-	{#if leading}
-		<span aria-hidden="true" class="flex w-4 shrink-0 justify-center">{@render leading()}</span>
-	{:else}
-		{@render column(copying.done ? CheckIcon : lead)}
-	{/if}
+	{@render leadColumn(copying.done ? CheckIcon : lead)}
 	<span class="min-w-0 grow truncate">
 		{#if confirm}<ConfirmWords {armed} words={armedWords}>
 				{@render children()}
@@ -165,7 +177,7 @@
 {#if sub}
 	<DropdownMenu.Sub>
 		<DropdownMenu.SubTrigger {...row}>
-			{@render column(lead)}
+			{@render leadColumn(lead)}
 			<span class="min-w-0 grow truncate">{@render children()}</span>
 			{@render column(ChevronRightIcon)}
 		</DropdownMenu.SubTrigger>

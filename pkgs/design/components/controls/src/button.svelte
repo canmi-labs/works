@@ -17,6 +17,7 @@
 		nested = false,
 		wide = false,
 		armed,
+		perilous = false,
 		unready = false,
 		...rest
 	}: Button.RootProps & {
@@ -40,6 +41,8 @@
 		wide?: boolean;
 		/** Asking a second press, its words alone turned to the tone, by ./confirm-words.svelte. */
 		armed?: 'warning' | 'critical';
+		/** A quiet one that destroys, its words turned critical under a pointer, its wash as ever. */
+		perilous?: boolean;
 		/**
 		 * Drawn as one that cannot be pressed though it still takes a press, so the page can say why
 		 * to a touch that never sees the pointer refused, as an empty field ringed.
@@ -148,6 +151,14 @@
 			},
 		},
 		criticalWords: { color: 'var(--status-critical)' },
+		/** Critical words under a pointer alone, the quiet wash laid as on any quiet one. */
+		perilous: {
+			color: {
+				default: null,
+				':hover': { default: null, [pointer.fine]: 'var(--status-critical)' },
+				':active': 'var(--status-critical)',
+			},
+		},
 		/**
 		 * Not to be pressed, the same for every tone and still under a pointer, on the card's own
 		 * ground in its plain rule and muted words, so it stands on a washed foot as on a card.
@@ -157,6 +168,13 @@
 			backgroundImage: 'none',
 			borderColor: 'var(--border-default)',
 			color: 'var(--foreground-muted)',
+			cursor: 'not-allowed',
+		},
+		/** A quiet one not to be pressed, bare still, its words the faintest. */
+		stillBare: {
+			backgroundColor: 'transparent',
+			borderColor: 'transparent',
+			color: 'var(--foreground-subtle)',
 			cursor: 'not-allowed',
 		},
 		// Washed under the pointer unless disabled, a link as well, which is never `:enabled`.
@@ -197,7 +215,8 @@
 		wide && styles.wide,
 		armed === 'warning' && styles.warningWords,
 		armed === 'critical' && styles.criticalWords,
-		(rest.disabled || unready) && styles.still,
+		perilous && styles.perilous,
+		(rest.disabled || unready) && (variant === 'quiet' ? styles.stillBare : styles.still),
 	)}
 	aria-disabled={unready ? 'true' : rest['aria-disabled']}
 	aria-busy={held.holding || undefined}

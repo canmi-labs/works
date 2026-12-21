@@ -82,7 +82,8 @@ export function landing(scroller: HTMLElement, place: Place): number {
 
 /**
  * Takes `scroller` to `place`, following the page while it is still finding its height; the
- * reader's own scroll, wheel, touch or key, ends the following at once, and `settled` is told.
+ * reader's own move, a wheel, a touch, a key or a press, ends the following at once, and `settled`
+ * is told, so a row a press folds shut is not taken for a page still drawing.
  */
 export function goTo(scroller: HTMLElement, place: Place | undefined, settled?: () => void): void {
 	if (!place) {
@@ -95,11 +96,11 @@ export function goTo(scroller: HTMLElement, place: Place | undefined, settled?: 
 	const give = () => {
 		following = false;
 		settled?.();
-		for (const kind of ['wheel', 'touchstart', 'keydown'] as const) {
+		for (const kind of ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const) {
 			scroller.removeEventListener(kind, give);
 		}
 	};
-	for (const kind of ['wheel', 'touchstart', 'keydown'] as const) {
+	for (const kind of ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const) {
 		scroller.addEventListener(kind, give, { passive: true });
 	}
 	const step = () => {

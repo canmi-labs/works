@@ -31,6 +31,12 @@
 	--background-scrim: oklch(0 0 0 / var(--interaction-step-7));
 	--background-sheer: color-mix(in oklab, var(--background-surface) 70%, transparent);
 
+	/* The ground of what a row opens in place, a ground step past the base in the light, sunk below
+	   the page, and past the surface in the dark. */
+	--background-opened: oklch(0.958 0 0);
+	/* The ground of what floats over the page, a menu or a tip, above every other ground. */
+	--background-floating: var(--color-paper);
+
 	/* A border is a share of the foreground's own color, a step of the ladder below, so it sits as
 	   lightly on any background. */
 	--border-subtle: oklch(var(--interaction-tint) 0 0 / var(--interaction-step-1));
@@ -104,6 +110,8 @@
 [data-theme='dark'] {
 	--background-base: var(--color-paper);
 	--background-surface: oklch(0.159 0 0);
+	--background-opened: oklch(0.2 0 0);
+	--background-floating: oklch(0.231 0 0);
 	--foreground-subtle: oklch(0.761 0 0);
 	--foreground-muted: oklch(0.842 0 0);
 	--foreground-default: oklch(0.918 0 0);

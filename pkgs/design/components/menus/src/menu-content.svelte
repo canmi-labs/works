@@ -10,6 +10,7 @@
 	import { framed } from '../../../styles/src/framed.js';
 	import { fontSize } from '../../../scale/src/scale.stylex.js';
 	import { WINDOW_INSET } from '../../../styles/src/spacing.js';
+	import { scrolling } from '../../../styles/src/scrolling.js';
 
 	let {
 		label,
@@ -40,15 +41,35 @@
 	const ROW_INSET = 5;
 	/** How much wider than its field a field's menu may grow before its rows are cut short. */
 	const MATCHED_REACH = 1.5;
+	/** The least share of the room both sides hold that keeps a menu below, scrolling. */
+	const BELOW_LEAST = 0.3;
+
+	/** Where a menu set below stands once open, and how tall it may grow there. */
+	let placed = $state<{ side: 'top' | 'bottom'; room: number } | undefined>();
+
+	/**
+	 * Measures the room either side of what opened the menu, keeping it below and scrolling unless
+	 * the room below is under `BELOW_LEAST` of both, as a flip would turn it up whenever it is cut.
+	 */
+	function place(node: HTMLElement) {
+		const anchor = document.querySelector(`[aria-controls="${node.id}"]`);
+		if (side !== 'bottom' || !anchor) return;
+		const rect = anchor.getBoundingClientRect();
+		const below = innerHeight - rect.bottom - sideOffset - WINDOW_INSET;
+		const above = rect.top - sideOffset - WINDOW_INSET;
+		const whole = node.scrollHeight + node.offsetHeight - node.clientHeight;
+		const up = whole > below && below < (below + above) * BELOW_LEAST;
+		placed = up ? { side: 'top', room: above } : { side: 'bottom', room: below };
+		return () => (placed = undefined);
+	}
 
 	const styles = stylex.create({
 		menu: {
 			maxHeight: 'var(--bits-floating-available-height)',
 			borderColor: 'var(--border-default)',
-			backgroundColor: 'var(--background-surface)',
+			backgroundColor: 'var(--background-floating)',
 			boxShadow: 'var(--shadow-floating)',
 			fontSize: fontSize.body,
-			scrollbarWidth: 'none',
 		},
 		matched: {
 			minWidth: 'var(--bits-floating-anchor-width)',
@@ -70,7 +91,11 @@
 			collisionPadding={WINDOW_INSET}
 			loop
 			aria-label={label}
-			{...framed('z-40 flex w-max flex-col overflow-y-auto rounded-panel border p-1', styles.menu)}
+			{...framed(
+				'z-40 flex w-max flex-col overflow-y-auto rounded-panel border p-1',
+				styles.menu,
+				scrolling.panel,
+			)}
 			style="--outer-radius: var(--radius-panel); --inset: 0.3125rem"
 			{@attach unfold('top left')}
 		>
@@ -79,7 +104,7 @@
 	{:else}
 		<DropdownMenu.Content
 			bind:ref
-			{side}
+			side={placed?.side ?? side}
 			{sideOffset}
 			{align}
 			collisionPadding={WINDOW_INSET}
@@ -88,10 +113,16 @@
 			{...framed(
 				'z-40 flex w-max flex-col overflow-y-auto rounded-panel border p-1',
 				styles.menu,
+				scrolling.panel,
 				matched && styles.matched,
 			)}
-			style="--outer-radius: var(--radius-panel); --inset: 0.3125rem"
-			{@attach unfold(`${side === 'top' ? 'bottom' : 'top'} ${align === 'end' ? 'right' : 'left'}`)}
+			style="--outer-radius: var(--radius-panel); --inset: 0.3125rem{placed
+				? `; max-height: min(var(--bits-floating-available-height), ${placed.room}px)`
+				: ''}"
+			{@attach place}
+			{@attach unfold(
+				`${(placed?.side ?? side) === 'top' ? 'bottom' : 'top'} ${align === 'end' ? 'right' : 'left'}`,
+			)}
 		>
 			{@render children()}
 		</DropdownMenu.Content>

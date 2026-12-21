@@ -11,6 +11,8 @@ export const CONTRACT = [
 			'--background-neutral',
 			'--background-scrim',
 			'--background-sheer',
+			'--background-opened',
+			'--background-floating',
 		],
 	},
 	{ group: 'border', names: ['--border-subtle', '--border-default', '--border-strong'] },

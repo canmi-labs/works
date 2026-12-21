@@ -73,6 +73,7 @@
 		columns,
 		key,
 		opened,
+		open = $bindable(),
 	}: {
 		/** The table's own name in lowercase hyphenated words, its order kept under `sort.{kept}`. */
 		kept: string;
@@ -82,13 +83,27 @@
 		columns: readonly (Column<T> | Merged<T>)[];
 		/** Each row's own key, as the list keeps it while rows move. */
 		key: (row: T) => string;
-		/** What a row opens to under itself on a press, none where its rows open to nothing. */
-		opened?: Snippet<[T]>;
+		/**
+		 * What a row opens to under itself on a press, none where its rows open to nothing, given
+		 * what shuts it again, as a Cancel does.
+		 */
+		opened?: Snippet<[T, () => void]>;
+		/**
+		 * The key of the row open, none while every row is shut; an app keeps it where the server
+		 * reads it, as the address, so a reload draws the row open from its first frame.
+		 */
+		open?: string;
 	} = $props();
 
-	/** The key of the row open, none while every row is shut. */
-	let open: string | undefined = $state();
+	/** Each open panel's body, for a shut to find its row by. */
+	const panels: Record<string, HTMLElement> = {};
 	const turn = (row: T) => (open = open === key(row) ? undefined : key(row));
+	/** Shuts the open row from its panel, the row itself taking the focus back. */
+	function shut(row: T, from: Element) {
+		const owner = from.closest<HTMLElement>('[data-row]');
+		if (open === key(row)) open = undefined;
+		owner?.focus();
+	}
 	/** A press in the row turns it, one in its panel left to what it pressed. */
 	const pressed = (event: MouseEvent, row: T) => {
 		if (!(event.target as Element).closest('[data-opened]')) turn(row);
@@ -275,18 +290,23 @@
 			transitionProperty: 'color',
 			transitionDuration: duration.base,
 		},
-		/** The whole row washed under the pointer, ruled above, the head's own rule the first's. */
-		row: {
+		/** A row ruled above, the head's own rule the first's. */
+		row: { borderTopColor: 'var(--border-subtle)' },
+		/** A cell washed while the pointer is on its row's head, never on the panel the row opens. */
+		cell: {
+			color: 'var(--foreground-muted)',
+			fontSize: fontSize.body,
 			backgroundColor: {
 				default: 'transparent',
-				':hover': { default: null, [pointer.fine]: 'var(--interaction-subtle)' },
-				':active': 'var(--interaction-subtle)',
+				':is([data-row]:hover:not(:has(> [data-opened]:hover)) > *)': {
+					default: null,
+					[pointer.fine]: 'var(--interaction-subtle)',
+				},
+				':is([data-row]:active:not(:has(> [data-opened]:active)) > *)': 'var(--interaction-subtle)',
 			},
-			borderTopColor: 'var(--border-subtle)',
 			transitionProperty: 'background-color',
 			transitionDuration: duration.base,
 		},
-		cell: { color: 'var(--foreground-muted)', fontSize: fontSize.body },
 		/** A row that opens, its head washed while it stands open. */
 		opens: {
 			cursor: 'pointer',
@@ -296,10 +316,42 @@
 			},
 			outlineOffset: `calc(-1 * ${ring.bold})`,
 		},
-		openHead: { backgroundColor: 'var(--interaction-subtle)' },
-		/** The panel under an open row, on the card's own ground and ruled from its row. */
+		/** An open row on its panel's ground, a hover laid over it as on any row. */
+		openHead: {
+			backgroundColor: {
+				default: 'var(--background-opened)',
+				':is([data-row]:hover:not(:has(> [data-opened]:hover)) > *)': {
+					default: null,
+					[pointer.fine]: 'var(--background-opened)',
+				},
+				':is([data-row]:active:not(:has(> [data-opened]:active)) > *)': 'var(--background-opened)',
+			},
+			backgroundImage: {
+				default: 'none',
+				':is([data-row]:hover:not(:has(> [data-opened]:hover)) > *)': {
+					default: null,
+					[pointer.fine]: 'linear-gradient(var(--interaction-subtle), var(--interaction-subtle))',
+				},
+				':is([data-row]:active:not(:has(> [data-opened]:active)) > *)':
+					'linear-gradient(var(--interaction-subtle), var(--interaction-subtle))',
+			},
+		},
+		/**
+		 * The panel under an open row, on the ground its row stands on. Sunk below the page in the
+		 * light, its fields stand on the card's white; raised in the dark, they are a wash on it.
+		 */
 		panel: {
-			backgroundColor: 'var(--background-surface)',
+			backgroundColor: 'var(--background-opened)',
+			'--field-ground': {
+				default: 'var(--background-surface)',
+				':is([data-theme=dark] *)': 'var(--interaction-subtle)',
+			},
+			// A hover darkens the white a step as a wash would, rather than turning it the page's grey.
+			'--field-hover': {
+				default:
+					'color-mix(in srgb, var(--background-surface), oklch(0 0 0) calc(var(--interaction-step-1) * 100%))',
+				':is([data-theme=dark] *)': 'var(--interaction-strong)',
+			},
 			borderTopColor: 'var(--border-subtle)',
 			cursor: 'auto',
 		},
@@ -423,8 +475,9 @@
 							transition:slide={revealing()}
 							{...framed('col-span-full overflow-hidden border-t', styles.panel)}
 						>
-							<!-- Its padding is what ./panel-foot.svelte reaches past to the panel's edges. -->
-							<div class="px-5 py-4">{@render opened(row)}</div>
+							<div class="px-5 py-4" bind:this={panels[key(row)]}>
+								{@render opened(row, () => shut(row, panels[key(row)]))}
+							</div>
 						</div>
 					{/if}
 				</div>

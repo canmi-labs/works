@@ -62,16 +62,16 @@ there. Where a group ranks its roles, the ranks are one scale for every group: `
 `default`, `strong`. Every word is the full word, and none is a component's: a name says what a
 value is for, not who first wanted it.
 
-| group         | names                                                                                      |
-| ------------- | ------------------------------------------------------------------------------------------ |
-| `background`  | `base`, under everything; `surface`, a card on it; `scrim`; `sheer`, the surface let thin  |
-| `border`      | `subtle`, `default`, `strong`                                                              |
-| `foreground`  | `subtle`, `muted`, `default`, `strong`: text, and the icons and marks drawn as text is     |
-| `interaction` | `subtle`, `muted`, `default`, `strong`: ranks of one tint, laid over a ground; and `focus` |
-| `status`      | `success`, `info`, `warning`, `critical`                                                   |
-| `shadow`      | `surface`, the shadow a surface casts, `none` in mono; `floating` and `raised`             |
-| `opacity`     | `dimmed`, a part shown but not to be reached                                               |
-| `font`        | `sans`, `mono`, and `sans-cap-height`                                                      |
+| group         | names                                                                                                                                                                       |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `background`  | `base`, under everything; `surface`, a card on it; `scrim`; `sheer`, the surface let thin; `opened`, what a row opens in place; `floating`, a menu or a tip over everything |
+| `border`      | `subtle`, `default`, `strong`                                                                                                                                               |
+| `foreground`  | `subtle`, `muted`, `default`, `strong`: text, and the icons and marks drawn as text is                                                                                      |
+| `interaction` | `subtle`, `muted`, `default`, `strong`: ranks of one tint, laid over a ground; and `focus`                                                                                  |
+| `status`      | `success`, `info`, `warning`, `critical`                                                                                                                                    |
+| `shadow`      | `surface`, the shadow a surface casts, `none` in mono; `floating` and `raised`                                                                                              |
+| `opacity`     | `dimmed`, a part shown but not to be reached                                                                                                                                |
+| `font`        | `sans`, `mono`, and `sans-cap-height`                                                                                                                                       |
 
 **`--font-sans-cap-height` is the sans's capital height**, `H` from its baseline to its top, what
 CSS's `cap` unit should give and Chrome does not read right from this sans. It names its font,

@@ -189,6 +189,10 @@ tinted, by the author's word on 2026-12-06; `unready` draws it so while it still
 press, for a page that answers the press on a touch, where no pointer shows it refused,
 `@canmi/design/components/button.svelte`. A card refusing what it holds says so by its words in
 critical and its rule round in critical, its foot on its own ground, and its button simply waits.
+**A quiet button that cannot be pressed stands bare**, no ground and no rule, its words the
+faintest, so a Save waiting on a change reads as nothing to press, by the author's word on
+2026-12-20. **A quiet button that destroys, `perilous`, turns its words critical under a pointer**,
+its wash laid as on any quiet one, and back once the pointer leaves.
 
 ## A control holds until its act is confirmed
 
@@ -217,7 +221,14 @@ puts it before its words or after them.
 and a half times it at most**, by the author's word on 2026-12-20: within that it is as wide as its
 longest row, and a row longer still is cut short. It stands flush with the field's start and moves
 only where the window's edge would cut it. Its rows may name what the field then shows short, as
-North for N.
+North for N, or 1 hour for 1 hr, by the author's word on 2026-12-20.
+
+**A menu leans below its trigger**, by the author's word on 2026-12-20: where its rows do not fit
+below, it stays there and scrolls, and opens above only where the room below is under 30 percent
+of the room above and below together. A menu that scrolls shows how far it goes on by
+`scrolling.panel`, the bar always drawn, "A list that scrolls inside a panel". **A row's leading
+column is drawn only in a menu where some row marks it**, an icon, a tick or a mark of its own, so a
+menu of plain choices sets its words at the row's inset.
 
 ## A lone action stands bare, and a menu only where a neighbour holds more
 
@@ -240,6 +251,12 @@ A card asks twice by `confirm`: its words take the foot on the first press, or, 
 foot keeps its own words and the button alone turns to Confirm, by the author's word on 2026-12-20.
 Once a save is done and the foot holds nothing more to show, it closes at once, keeping the words it
 had until it is gone.
+
+**A bare action asked twice at a panel's foot lays its box solid once asked**, by the author's word
+on 2026-12-20: Delete turns to Confirm on the critical ground in white, the box kept where it stood,
+its start at the fields' edge, and its width easing from the one word's to the other's, growing or
+shrinking from its start edge, `eased` of `confirm-words.svelte`. What it asks is never kept; a
+reload finds it unasked.
 
 ## A word the interface repeats is not selectable, and everything else is
 
@@ -273,12 +290,23 @@ way, and rows holding the same keep the order given either way. A card of rows s
 thing to switch or press in each.
 
 **A row of a table given `opened` opens in place on a press**, by the author's word on 2026-12-20:
-its panel stands under it across every column, on the card's ground and ruled from the row, opened
-on the reveal and one row open at once, so what is done to one row never moves what stands around
-the table. Enter or Space turns a focused row, and a press inside the panel leaves the row open. **Its actions
-stand in `@canmi/design/components/panel-foot.svelte`**, a band reaching the panel's edges and
-washed as the open row is, so the panel ends as plainly as it begins, by the author's word on
-2026-12-20; a panel with no actions ends on the card's ground.
+its panel stands under it across every column, ruled from the row, opened on the reveal and one
+row open at once, so what is done to one row never moves what stands around the table. Enter or
+Space turns a focused row, and a press inside the panel leaves the row open. **Its actions stand in
+`@canmi/design/components/panel-foot.svelte`**, a row at the panel's end on its own ground and with
+no rule of its own; a Cancel there shuts the row, `opened` given what does it, and the row takes
+the focus back.
+
+**An open row and its panel stand on `--background-opened`**, by the author's word on 2026-12-20: in
+the light a ground step below the page, the panel sunk into the card, and in the dark a step past the
+card, as raised. A pointer washes the row's head alone, never the panel. A field in the panel stands
+on the card's white in the light, its hover a step darker as a wash is, and in the dark on the
+subtle wash, its hover the strong one, `--field-ground` and `--field-hover`, which the panel sets
+and a field reads.
+
+**The row open is the app's to keep, `open`, where the server reads it**, by the author's word on
+2026-12-21: the console keeps it in the address, so a reload or a link draws the row open from its
+first frame and the page comes back to its place without a move.
 
 **The table is one grid of its columns' tracks, `minmax(least, max-content)`, and every row a
 subgrid of it**, so a column is as wide as its widest cell and the room left stands evenly between
