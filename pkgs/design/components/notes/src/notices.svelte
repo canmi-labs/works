@@ -153,7 +153,7 @@
 		notice: {
 			backgroundColor: 'var(--background-surface)',
 			borderColor: 'var(--border-default)',
-			boxShadow: '0 4px 12px rgb(0 0 0 / 0.12), 0 1px 3px rgb(0 0 0 / 0.08)',
+			boxShadow: 'var(--shadow-floating)',
 			color: 'var(--foreground-muted)',
 			fontSize: fontSize.label,
 			// A line as tall as the icon's row beside it, so the first lines stand level.

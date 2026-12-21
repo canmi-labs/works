@@ -19,12 +19,23 @@
 	   by side neither reads as the odd one out. Not stepped, and not redeclared below. */
 	--background-neutral: oklch(0.569 0 0);
 
-	/* A border is a share of the foreground's own color rather than a gray of its own, so it sits
-	   as lightly on any background. The dark's share is set, and the light's is the one whose step
-	   in CIELAB L* on the base is the dark's over 1.5; styles.test.ts holds every pair to it. */
-	--border-subtle: oklch(var(--interaction-tint) 0 0 / 0.0417);
-	--border-default: oklch(var(--interaction-tint) 0 0 / 0.0595);
-	--border-strong: oklch(var(--interaction-tint) 0 0 / 0.1965);
+	/* A shadow under a floating part, a menu, a tip or a notice, and under a raised control, black in
+	   both themes at a step of the ladder below. */
+	--shadow-floating:
+		0 4px 12px oklch(0 0 0 / var(--interaction-step-4)),
+		0 1px 3px oklch(0 0 0 / var(--interaction-step-3));
+	--shadow-raised: 0 1px 2px oklch(0 0 0 / var(--interaction-step-4));
+
+	/* The veil under a drawn sidebar, and the surface let thin under a panel that floats over the
+	   page. */
+	--background-scrim: oklch(0 0 0 / var(--interaction-step-7));
+	--background-sheer: color-mix(in oklab, var(--background-surface) 70%, transparent);
+
+	/* A border is a share of the foreground's own color, a step of the ladder below, so it sits as
+	   lightly on any background. */
+	--border-subtle: oklch(var(--interaction-tint) 0 0 / var(--interaction-step-1));
+	--border-default: oklch(var(--interaction-tint) 0 0 / var(--interaction-step-2));
+	--border-strong: oklch(var(--interaction-tint) 0 0 / var(--interaction-step-5));
 
 	/* Each tier is set by its APCA contrast on a surface, the same in both themes: 60, 75, 90, and
 	   the most there is. */
@@ -33,15 +44,26 @@
 	--foreground-default: oklch(0.412 0 0);
 	--foreground-strong: var(--color-text-strong);
 
-	/* Each rank is the text's own color laid thin, the same way: the dark's share set, the light's
-	   its step in CIELAB L* over 1.5. `strength` is the default rank's, for a mark that lays it
-	   opaque. */
+	/* One ladder of shares every rank, border and shadow takes a step of: each step stands off the
+	   base 1.5 times as far in CIELAB L* as the one before, the first 2.32, and the dark's 1.5 times
+	   the light's. styles.test.ts holds both. */
+	--interaction-step-0: 0.0269;
+	--interaction-step-1: 0.0403;
+	--interaction-step-2: 0.0604;
+	--interaction-step-3: 0.0903;
+	--interaction-step-4: 0.1348;
+	--interaction-step-5: 0.2007;
+	--interaction-step-6: 0.2978;
+	--interaction-step-7: 0.4388;
+
+	/* Each rank is the text's own color laid thin at a step. `strength` is the default rank's, for
+	   a mark that lays it opaque. */
 	--interaction-tint: 0;
-	--interaction-strength: 0.0417;
-	--interaction-subtle: oklch(var(--interaction-tint) 0 0 / 0.0269);
-	--interaction-muted: oklch(var(--interaction-tint) 0 0 / 0.0314);
+	--interaction-strength: var(--interaction-step-1);
+	--interaction-subtle: oklch(var(--interaction-tint) 0 0 / var(--interaction-step-0));
+	--interaction-muted: oklch(var(--interaction-tint) 0 0 / var(--interaction-step-0));
 	--interaction-default: oklch(var(--interaction-tint) 0 0 / var(--interaction-strength));
-	--interaction-strong: oklch(var(--interaction-tint) 0 0 / 0.0743);
+	--interaction-strong: oklch(var(--interaction-tint) 0 0 / var(--interaction-step-2));
 	/* The focus ring is information's blue at full OKHSL saturation a shade off it, APCA Lc 5, so a
 	   ring on a blue mark still reads as a ring. */
 	--interaction-focus: oklch(0.626 0.203 258.6);
@@ -59,12 +81,15 @@
 
 	/* How much of a color a component mixes in, ranked as the interactions are, so a status tints
 	   a ground or a rule at a rank and never at a share of its own:
-	   `color-mix(in oklab, <color> var(--mix-subtle), <ground>)`. The dark's are the light's times
-	   1.5, as its grays stand 1.5 times as far off the base. */
+	   `color-mix(in oklab, <color> var(--mix-subtle), <ground>)`. Each is the one before times 1.5,
+	   and the dark's the light's times 1.5, as its grays stand 1.5 times as far off the base. */
 	--mix-subtle: 8%;
 	--mix-muted: 12%;
-	--mix-default: 16%;
-	--mix-strong: 28%;
+	--mix-default: 18%;
+	--mix-strong: 27%;
+
+	/* A part shown but not to be reached, a row the source has lost or a control turned off. */
+	--opacity-dimmed: 0.5;
 
 	/* A surface stands off the base by its own ground and its border, in either theme. */
 	--shadow-surface: none;
@@ -79,9 +104,6 @@
 [data-theme='dark'] {
 	--background-base: var(--color-paper);
 	--background-surface: oklch(0.159 0 0);
-	--border-subtle: oklch(var(--interaction-tint) 0 0 / 0.07);
-	--border-default: oklch(var(--interaction-tint) 0 0 / 0.09);
-	--border-strong: oklch(var(--interaction-tint) 0 0 / 0.24);
 	--foreground-subtle: oklch(0.761 0 0);
 	--foreground-muted: oklch(0.842 0 0);
 	--foreground-default: oklch(0.918 0 0);
@@ -90,14 +112,18 @@
 	--status-info: oklch(0.576 0.219 258.6);
 	--status-critical: oklch(0.625 0.252 23.1);
 	--interaction-tint: 1;
-	--interaction-strength: 0.07;
-	--interaction-subtle: oklch(var(--interaction-tint) 0 0 / 0.049);
-	--interaction-muted: oklch(var(--interaction-tint) 0 0 / 0.056);
-	--interaction-strong: oklch(var(--interaction-tint) 0 0 / 0.105);
+	--interaction-step-0: 0.0491;
+	--interaction-step-1: 0.0682;
+	--interaction-step-2: 0.0909;
+	--interaction-step-3: 0.1215;
+	--interaction-step-4: 0.1693;
+	--interaction-step-5: 0.2451;
+	--interaction-step-6: 0.3661;
+	--interaction-step-7: 0.5613;
 	--mix-subtle: 12%;
 	--mix-muted: 18%;
-	--mix-default: 24%;
-	--mix-strong: 42%;
+	--mix-default: 27%;
+	--mix-strong: 40.5%;
 }
 
 /* A selection is the reader's own choice, so it is drawn as focus is: the ring's blue, white on

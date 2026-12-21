@@ -64,12 +64,13 @@ value is for, not who first wanted it.
 
 | group         | names                                                                                      |
 | ------------- | ------------------------------------------------------------------------------------------ |
-| `background`  | `base`, under everything; `surface`, a card on it                                          |
+| `background`  | `base`, under everything; `surface`, a card on it; `scrim`; `sheer`, the surface let thin  |
 | `border`      | `subtle`, `default`, `strong`                                                              |
 | `foreground`  | `subtle`, `muted`, `default`, `strong`: text, and the icons and marks drawn as text is     |
 | `interaction` | `subtle`, `muted`, `default`, `strong`: ranks of one tint, laid over a ground; and `focus` |
 | `status`      | `success`, `info`, `warning`, `critical`                                                   |
-| `shadow`      | `surface`, the shadow a surface casts, `none` in mono                                      |
+| `shadow`      | `surface`, the shadow a surface casts, `none` in mono; `floating` and `raised`             |
+| `opacity`     | `dimmed`, a part shown but not to be reached                                               |
 | `font`        | `sans`, `mono`, and `sans-cap-height`                                                      |
 
 **`--font-sans-cap-height` is the sans's capital height**, `H` from its baseline to its top, what
@@ -110,9 +111,15 @@ tint of the foreground, `--interaction-tint`, and `--interaction-strength` is th
 alpha, for a mark that lays that rank opaque.
 
 **Every gray but the text steps off its base 1.5 times as far in the dark as in the light, measured
-in CIELAB L\*.** The light's grounds and the dark's ranks and borders are set and the other side is
-worked out, each on its own base, and each value is written out since CSS cannot take L\*; mono's
-test reads its stylesheet and holds every pair to the ratio. sRGB levels are an encoding and oklch
+in CIELAB L\*.** The light's grounds are set and the dark's worked out, each on its own base, and each
+value is written out since CSS cannot take L\*; mono's test reads its stylesheet and holds every
+pair to the ratio.
+
+**Every share of a color laid thin is a step of one ladder**, by the author's word on 2026-12-20:
+`--interaction-step-0` stands 2.32 off the light's base in L\*, each step 1.5 times as far as the
+one before, eight steps, and the dark's each 1.5 times the light's. A rank, a border, a shadow and
+the scrim each take a step and never an alpha of their own, so the whole ladder is a start and a
+ratio; mono's test holds both. sRGB levels are an encoding and oklch
 L a cube root all the way to black, and neither reads as the eye does near black -- RFC trwdn.
 
 **A surface is a step lighter than the base in both themes.** The light's surface is white and its
@@ -134,21 +141,25 @@ surface, not in its place**, so it washes alike on the page and on a card, by th
 2026-12-05: laid in its place on the page's ground, the dark's hover came out at the surface's own
 gray. The ranks in mono, as the alpha of the text's color laid on:
 
-| rank      | light        | dark         |
-| --------- | ------------ | ------------ |
-| `subtle`  | 2.69 percent | 4.9 percent  |
-| `muted`   | 3.14 percent | 5.6 percent  |
-| `default` | 4.17 percent | 7 percent    |
-| `strong`  | 7.43 percent | 10.5 percent |
+| rank      | light                | dark                 |
+| --------- | -------------------- | -------------------- |
+| `subtle`  | step 0, 2.69 percent | step 0, 4.91 percent |
+| `muted`   | step 0, 2.69 percent | step 0, 4.91 percent |
+| `default` | step 1, 4.03 percent | step 1, 6.82 percent |
+| `strong`  | step 2, 6.04 percent | step 2, 9.09 percent |
 
-**The dark's are set, and the light's each stand 1/1.5 as far off the base in L\*.** **Where
+**`muted` shares `subtle`'s step**, as the two stood 0.39 apart in L\*, nearer than an eye tells side
+by side, so the chosen and the hover below draw alike until the ladder gives them two steps. **Where
 something chosen stands among what can be pointed at, the chosen takes `muted` and the hover
 `subtle`; where only a hover shows, it takes `default`.** Why, and what was tried first, is RFC
 ic4cd.
 
-**A border is the text's own color laid thin too, by the same rule**: in the dark `subtle` 7
-percent, `default` 9 and `strong` 24, and in the light 4.17, 5.95 and 19.65 -- RFC h27v0 for what a
-border is, RFC trwdn for the ratio.
+**A border is the text's own color laid thin too, on the same ladder**: `subtle` step 1, `default`
+step 2 and `strong` step 5, in the light 4.03, 6.04 and 20.07 percent -- RFC h27v0 for what a border
+is, RFC trwdn for the ratio. **A floating part, a menu, a tip or a notice, casts
+`--shadow-floating`, and a raised control `--shadow-raised`**, black in both themes at steps 4 and 3
+and at step 4; the scrim is black at step 7, and `--opacity-dimmed` fades a part out of reach to
+half, one value wherever it is faded.
 
 **Text is set by its APCA contrast on a surface, one target per tier in both themes**: `subtle` Lc
 60, `muted` 75, `default` 90, `strong` the most there is, black or white, and each theme's lightness
@@ -235,6 +246,8 @@ face. SvelteKit's own `assets` is left empty, and a build leaving a file there i
 `color-mix` derives a color the contract does not hold, so a component mixes only at one of the
 contract's four strengths, `--mix-subtle`, `--mix-muted`, `--mix-default` and `--mix-strong`, ranked
 as the interactions are and set for each theme, in oklab, and never writes a percentage of its own.
+Each strength is the one before times 1.5, 8, 12, 18 and 27 percent in the light, and the dark's
+the light's times 1.5.
 
 ## A corner is Apple's app icon curve, a step by what it rounds
 

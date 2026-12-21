@@ -14,6 +14,6 @@ export const raised = stylex.create({
 		borderStyle: 'solid',
 		borderColor: 'var(--border-default)',
 		backgroundColor: 'var(--background-surface)',
-		boxShadow: '0 1px 2px rgb(0 0 0 / 0.12)',
+		boxShadow: 'var(--shadow-raised)',
 	},
 });

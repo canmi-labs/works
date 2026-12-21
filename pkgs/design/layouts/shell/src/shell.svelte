@@ -462,11 +462,12 @@
 			borderColor:
 				'color-mix(in oklab, var(--border-subtle) calc(var(--lift, 0) * 100%), transparent)',
 			borderRightColor: 'var(--border-subtle)',
-			boxShadow: '0 0.5rem calc(var(--lift, 0) * 1.5rem) rgb(0 0 0 / calc(var(--lift, 0) * 0.12))',
+			boxShadow:
+				'0 0.5rem calc(var(--lift, 0) * 1.5rem) oklch(0 0 0 / calc(var(--lift, 0) * var(--interaction-step-4)))',
 		},
 		/** Over the page while the drawer is drawn, closing it at a press. */
 		scrim: {
-			backgroundColor: 'rgb(0 0 0 / 0.4)',
+			backgroundColor: 'var(--background-scrim)',
 			opacity: 0,
 			pointerEvents: 'none',
 			transitionProperty: 'opacity',
@@ -546,7 +547,7 @@
 			borderColor: 'var(--color-accent)',
 			color: 'var(--color-accent)',
 			backgroundColor:
-				'color-mix(in oklab, var(--color-accent) 10%, color-mix(in oklab, var(--background-surface) 70%, transparent))',
+				'color-mix(in oklab, var(--status-info) var(--mix-subtle), var(--background-sheer))',
 		},
 		/** The top bar's height, and the sidebar's head beside it. */
 		tallRegular: { height: '4rem' },

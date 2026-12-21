@@ -113,6 +113,39 @@ describe('mono', () => {
 		expect(ratio).toBeCloseTo(1.5, 1);
 	});
 
+	const STEPS = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => `--interaction-step-${n}`);
+	const laid = (name: string, theme: 'light' | 'dark') =>
+		step(`oklch(${theme === 'dark' ? 1 : 0} 0 0 / ${read(name, theme)})`, theme);
+
+	it('starts the ladder 2.32 off the base in the light', () => {
+		expect(laid('--interaction-step-0', 'light')).toBeCloseTo(2.32, 1);
+	});
+
+	it.each(STEPS.slice(1))('steps %s 1.5 times as far off the base as the step before', (name) => {
+		const before = STEPS[STEPS.indexOf(name) - 1] as string;
+		for (const theme of ['light', 'dark'] as const) {
+			expect(laid(name, theme) / laid(before, theme)).toBeCloseTo(1.5, 1);
+		}
+	});
+
+	it.each(STEPS)("steps %s 1.5 times as far in the dark's L* as in the light's", (name) => {
+		expect(laid(name, 'dark') / laid(name, 'light')).toBeCloseTo(1.5, 1);
+	});
+
+	it('mixes each rank in at 1.5 times the one before, and the dark at 1.5 times the light', () => {
+		const ranks = ['subtle', 'muted', 'default', 'strong'].map((rank) => `--mix-${rank}`);
+		const share = (name: string, theme: 'light' | 'dark') => Number.parseFloat(read(name, theme));
+		for (const [index, name] of ranks.entries()) {
+			expect(share(name, 'dark') / share(name, 'light')).toBeCloseTo(1.5, 2);
+			if (index > 0) {
+				const before = ranks[index - 1] as string;
+				for (const theme of ['light', 'dark'] as const) {
+					expect(share(name, theme) / share(before, theme)).toBeCloseTo(1.5, 2);
+				}
+			}
+		}
+	});
+
 	it('keeps the neutral at L* 50, one value in both themes', () => {
 		expect(read('--background-neutral', 'dark')).toBe(read('--background-neutral', 'light'));
 		expect(lStar(gray(read('--background-neutral', 'light')).l ** 3)).toBeCloseTo(50, 0);

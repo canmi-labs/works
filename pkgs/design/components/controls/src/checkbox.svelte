@@ -48,7 +48,7 @@
 			color: 'var(--foreground-strong)',
 		},
 		/** Taken over by another setting, the whole row faded, its box still showing the value. */
-		dim: { opacity: 0.5 },
+		dim: { opacity: 'var(--opacity-dimmed)' },
 		after: { flexDirection: 'row-reverse' },
 		box: {
 			display: 'inline-flex',
