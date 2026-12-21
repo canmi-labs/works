@@ -16,7 +16,7 @@
 </script>
 
 <div
-	class="mx-auto flex w-full grow flex-col gap-6 px-4 pt-6 pb-[calc(3rem+env(safe-area-inset-bottom))] md:px-8 md:pt-8 md:pb-12 {whole
+	class="mx-auto flex w-full grow flex-col gap-6 px-4 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] md:px-8 md:pt-8 md:pb-8 {whole
 		? 'min-h-dvh'
 		: 'min-h-full'}"
 >
