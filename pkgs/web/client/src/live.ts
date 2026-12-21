@@ -67,9 +67,9 @@ type Served<T> = { at: number; data: T };
 const batches = new WeakMap<typeof fetch, { asks: KeptAsk[]; kept: Promise<Kept[]> }>();
 
 /** Reads what the server kept for `asks`, none of it where the read fails. */
-async function keptOf(using: typeof fetch, asks: readonly KeptAsk[]): Promise<Kept[]> {
+async function keptOf(using: typeof fetch, address: string): Promise<Kept[]> {
 	try {
-		const response = await using(keptAddress(asks));
+		const response = await using(address);
 		if (!response.ok) return [];
 		const kept: unknown = await response.json();
 		return Array.isArray(kept) ? (kept as Kept[]) : [];
@@ -87,13 +87,14 @@ function servedOf<T>(
 	event: LoadEvent,
 	name: string,
 	parameters: unknown,
+	place: (asks: readonly KeptAsk[]) => string,
 ): Promise<Served<T> | undefined> {
 	let batch = batches.get(event.fetch);
 	if (!batch) {
 		const asks: KeptAsk[] = [];
 		const kept = Promise.resolve().then(() => {
 			batches.delete(event.fetch);
-			return keptOf(event.fetch, asks);
+			return keptOf(event.fetch, place(asks));
 		});
 		batch = { asks, kept };
 		batches.set(event.fetch, batch);
@@ -217,12 +218,17 @@ export interface LiveContext<F extends Facets, K extends string> {
 		parameters: ParametersOf<F[N]>,
 		using: typeof fetch,
 		signal?: AbortSignal,
+		scope?: string,
 	) => Promise<Asked<AnswerOf<F[N]>, K>>;
+	/** The scope a page's path asks under, as the asker reads it. */
+	scopeOf: (pathname: string | undefined) => string;
+	/** `address` carrying `scope`, as the asker writes it. */
+	scoped: (address: string, scope: string) => string;
 }
 
 /** The ways a load hands on the live facets of `context`. */
 export function liverOf<F extends Facets, K extends string>(context: LiveContext<F, K>) {
-	const { envelope, lost, due, request } = context;
+	const { envelope, lost, due, request, scopeOf, scoped } = context;
 
 	/**
 	 * `name` handed on by a universal load, marked so a change runs the load again. The server asks
@@ -239,7 +245,12 @@ export function liverOf<F extends Facets, K extends string>(context: LiveContext
 		type T = AnswerOf<F[N]>;
 		event.depends(`api:${name}`);
 		const hydrated = browser && isHydrated();
-		const serving = hydrated ? undefined : servedOf<T>(envelope.camelKeys, event, name, parameters);
+		const scope = scopeOf(pageOf(event)?.pathname);
+		const serving = hydrated
+			? undefined
+			: servedOf<T>(envelope.camelKeys, event, name, parameters, (asks) =>
+					scoped(keptAddress(asks), scope),
+				);
 		if (!browser) {
 			const served = await serving;
 			return served ? { state: 'cached', data: served.data, refusal: undefined } : WAITING;
@@ -247,9 +258,9 @@ export function liverOf<F extends Facets, K extends string>(context: LiveContext
 		const page = pageOf(event);
 		readsLive(page?.pathname);
 		const reading = new Reading<T>(
-			keyOf(name, parameters),
+			keyOf(name, parameters, scope),
 			async (signal) => {
-				const asked = await request(name, parameters, fetch, signal);
+				const asked = await request(name, parameters, fetch, signal, scope);
 				if (!asked.ok) throw new Refusal(asked);
 				return asked.data;
 			},

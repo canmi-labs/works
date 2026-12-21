@@ -131,12 +131,12 @@ describe('send', () => {
 	}
 
 	it('sends in snake_case, answers in camelCase, and drops what it touched', async () => {
-		client.setQueryData(['profile', {}], { displayName: 'Old' });
+		client.setQueryData(['profile', '', {}], { displayName: 'Old' });
 		const sent = sending({ status: 'success', data: { display_name: 'Ada' } });
 		const answer = await api.send('profile.rename', { displayName: 'Ada' });
 		expect(answer).toEqual({ ok: true, data: { displayName: 'Ada' } });
 		expect(sent).toEqual([{ address: '/api/profile.rename', body: { display_name: 'Ada' } }]);
-		expect(client.getQueryData(['profile', {}])).toBeUndefined();
+		expect(client.getQueryData(['profile', '', {}])).toBeUndefined();
 		expect(navigation.invalidate).toHaveBeenCalledWith('api:profile');
 	});
 
@@ -171,6 +171,46 @@ describe('send', () => {
 		const answer = await api.send('profile.rename', { displayName: 'Ada' });
 		expect(answer.ok).toBe(false);
 		expect(prove).not.toHaveBeenCalled();
+	});
+});
+
+describe('scope', () => {
+	const scopedApi = createApi({
+		facets: FACETS,
+		commands: COMMANDS,
+		envelope: answers,
+		cacheKey: 'cache',
+		scope: { parameter: 'organization', of: (path) => path.split('/')[1] || undefined },
+	});
+
+	it('asks a page under the scope its path names, cached apart from another scope', async () => {
+		const { event, asked } = loadOver(() => ({ status: 'success', data: { bytes_in: 1 } }));
+		const at = new URL('https://example.com/acme/dns');
+		const scoped = { ...event, url: at, untrack: <T>(read: () => T) => read() };
+		await scopedApi.asked(scoped, 'profile', {});
+		expect(asked).toEqual(['/api/profile?organization=acme']);
+		expect(scopedApi.addressFor('usage', { zoneId: 'z' }, 'acme')).toBe(
+			'/api/usage?zone_id=z&organization=acme',
+		);
+	});
+
+	it('sends from the page open under its scope, and leaves another scope’s answers', async () => {
+		vi.stubGlobal('location', { pathname: '/acme/settings' });
+		const sent: string[] = [];
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async (address: string) => {
+				sent.push(address);
+				return Response.json({ status: 'success', data: { display_name: 'Ada' } });
+			}),
+		);
+		client.setQueryData(['profile', 'beta', {}], { displayName: 'Beta' });
+		client.setQueryData(['profile', 'acme', {}], { displayName: 'Old' });
+		await scopedApi.send('profile.rename', { displayName: 'Ada' });
+		expect(sent).toEqual(['/api/profile.rename?organization=acme']);
+		expect(client.getQueryData(['profile', 'acme', {}])).toBeUndefined();
+		expect(client.getQueryData(['profile', 'beta', {}])).toEqual({ displayName: 'Beta' });
+		vi.unstubAllGlobals();
 	});
 });
 

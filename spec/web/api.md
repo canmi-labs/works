@@ -35,6 +35,15 @@ person not signed in, `open`, ask a recent proof, `proved`, always or where a fi
 the values listed, or be answered to an admin alone. Keys cross the wire in snake_case and are
 camelCase in code, turned once at each edge by the envelope, so the cache holds camelCase.
 
+**A call carries the scope its page's path names, and is cached apart by it**: `createApi`'s `scope`
+names a query parameter and reads the scope from a path, as the tenant a first segment names, and
+every facet and command a page under it calls carries it, `/api/{name}?{parameter}={scope}`, its
+answer cached under a key holding the scope between the name and the parameters. So one address
+root serves every scope, no contract declares the parameter, and one scope's answers never stand
+for another's. A load reads the scope from the page it loads, a send from the page open, and an app
+with no `scope` calls unscoped as before. The app's server reads the parameter and takes it off before a
+contract reads the rest.
+
 ## The server answers each call by its address
 
 **`route(app, routes)` of `@canmi/web/api/server` answers an app's calls on its Hono app**, as the

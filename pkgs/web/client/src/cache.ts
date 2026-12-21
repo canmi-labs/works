@@ -13,7 +13,7 @@ import { restoredNow } from './gate.svelte.ts';
 /** How long an answer is kept, in memory and on disk, worth showing while a fresh one is read. */
 export const KEPT = 3 * 24 * 60 * 60 * 1000;
 /** The form answers are kept in, raised as it moves so a cache in an older one is dropped. */
-export const CACHE_FORM = 3;
+export const CACHE_FORM = 4;
 
 /** The browser's one client; a universal load reaches it without a component's context. */
 export const client = new QueryClient({

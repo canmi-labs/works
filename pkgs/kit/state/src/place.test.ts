@@ -23,6 +23,21 @@ describe('levelOf', () => {
 	it('keeps an organization host one level', () => {
 		expect(levelOf(at('https://acme.example.com/settings'), named)).toBe('acme.example.com');
 	});
+
+	it('reads a named group by more than one segment, and stands any other first segment apart', () => {
+		const nested = ['settings/account', 'settings/preferences'];
+		const home = ['organizations', 'settings'];
+		const of = (address: string) => levelOf(at(address), nested, home);
+		expect(of('https://ada.example.com/settings/account/security')).toBe(
+			'ada.example.com/settings/account',
+		);
+		expect(of('https://ada.example.com/settings/preferences')).toBe(
+			'ada.example.com/settings/preferences',
+		);
+		expect(of('https://ada.example.com/organizations/new')).toBe('ada.example.com');
+		expect(of('https://ada.example.com/')).toBe('ada.example.com');
+		expect(of('https://ada.example.com/acme/shared/dns')).toBe('ada.example.com/acme');
+	});
 });
 
 describe('the head script', () => {
@@ -60,6 +75,37 @@ describe('the head script', () => {
 		expect(place).toEqual({ top: 120, height: 900 });
 		expect(name).toBe('console-level:example.com/account');
 		expect(marked).toEqual(['data-placing']);
+	});
+
+	it('reckons a level of its own under a segment home does not name, as levelOf does', () => {
+		const kept = places(record('state', []), ['settings/account'], ['settings']);
+		const stored = new Map<string, string>();
+		const storage = {
+			getItem: (key: string) => stored.get(key) ?? null,
+			setItem: (key: string, value: string) => void stored.set(key, value),
+		};
+		const tab = { name: '' };
+		const document = { documentElement: { setAttribute: () => {} } };
+		const performance = { getEntriesByType: () => [{ type: 'navigate' }] };
+		const run = new Function(
+			'window',
+			'location',
+			'sessionStorage',
+			'document',
+			'performance',
+			kept.holdScript,
+		);
+		for (const address of [
+			'https://ada.example.com/acme/apps',
+			'https://ada.example.com/settings/account/security',
+			'https://ada.example.com/settings/connections',
+		]) {
+			const url = new URL(address);
+			run(tab, url, storage, document, performance);
+			expect(tab.name, address).toBe(
+				`console-level:${levelOf(url, ['settings/account'], ['settings'])}`,
+			);
+		}
 	});
 
 	it('forgets them arriving from another level', () => {

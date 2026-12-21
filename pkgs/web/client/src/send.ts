@@ -14,7 +14,7 @@ import {
 	type ParametersOf,
 	type Touch,
 } from '../../api/src/contract.ts';
-import type { Refused } from './ask.ts';
+import { here, type Refused } from './ask.ts';
 import { client } from './cache.ts';
 import { admits } from './fuse.ts';
 
@@ -48,13 +48,17 @@ export interface SendContext<F extends Facets, C extends Commands, K extends str
 	waited?: <T>(work: () => Promise<T>) => Promise<T>;
 	/** Told where a send is refused `NO_SUCH_ROUTE`, the page older than the server's contract. */
 	outdated?: () => void;
+	/** The scope a page's path sends under, as the asker reads it. */
+	scopeOf: (pathname: string | undefined) => string;
+	/** `address` carrying `scope`, as the asker writes it. */
+	scoped: (address: string, scope: string) => string;
 }
 
 /** The ways a page sends the commands of `context`. */
 export function senderOf<F extends Facets, C extends Commands, K extends string>(
 	context: SendContext<F, C, K>,
 ) {
-	const { facets, commands, envelope, lost, prove } = context;
+	const { facets, commands, envelope, lost, prove, scopeOf, scoped } = context;
 	const waited = context.waited ?? ((work) => work());
 
 	/**
@@ -68,6 +72,7 @@ export function senderOf<F extends Facets, C extends Commands, K extends string>
 		command: CommandContract,
 		sent: unknown,
 		answered: unknown,
+		scope = '',
 	): Promise<void> {
 		const touches: readonly Touch[] =
 			typeof command.touches === 'function'
@@ -79,7 +84,7 @@ export function senderOf<F extends Facets, C extends Commands, K extends string>
 		const touched = new Set<string>();
 		for (const { facet, parameters, to } of answering?.(sent, answered) ?? []) {
 			const write = to as (cached: unknown) => unknown;
-			const filter = { queryKey: parameters ? [facet, parameters] : [facet] };
+			const filter = { queryKey: parameters ? [facet, scope, parameters] : [facet, scope] };
 			await client.cancelQueries(filter);
 			client.setQueriesData(filter, (cached) => (cached === undefined ? undefined : write(cached)));
 			touched.add(facet);
@@ -87,7 +92,7 @@ export function senderOf<F extends Facets, C extends Commands, K extends string>
 		await Promise.all(
 			touches.map(async (touch) => {
 				const [facet, parameters] = typeof touch === 'string' ? [touch] : touch;
-				const filter = { queryKey: parameters ? [facet, parameters] : [facet] };
+				const filter = { queryKey: parameters ? [facet, scope, parameters] : [facet, scope] };
 				await client.cancelQueries(filter);
 				for (const query of client.getQueryCache().findAll(filter)) {
 					if (facets[facet]?.source === 'live') {
@@ -110,7 +115,8 @@ export function senderOf<F extends Facets, C extends Commands, K extends string>
 		name: N,
 		body: ParametersOf<C[N]>,
 	): Promise<Sent<AnswerOf<C[N]>, K>> {
-		const address = `${PREFIX}${addressOf(name, commands[name]!)}`;
+		const scope = scopeOf(here());
+		const address = scoped(`${PREFIX}${addressOf(name, commands[name]!)}`, scope);
 		if (!admits(address)) return lost;
 		try {
 			const response = await fetch(address, {
@@ -121,7 +127,7 @@ export function senderOf<F extends Facets, C extends Commands, K extends string>
 			const answered = (await response.json()) as ApiResponse<AnswerOf<C[N]>, K>;
 			if (answered.status === 'success') {
 				const data = envelope.camelKeys(answered.data) as AnswerOf<C[N]>;
-				await forgetTouched(commands[name]!, body, data);
+				await forgetTouched(commands[name]!, body, data, scope);
 				return { ok: true, data };
 			}
 			if (answered.code === NO_SUCH_ROUTE) context.outdated?.();

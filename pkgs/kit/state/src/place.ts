@@ -32,12 +32,20 @@ function anchorOf(hash: string): string {
 }
 
 /**
- * The level a page stands at: its host, and on the domain the sidebar's group it stands in, a
- * named group by the segment its address begins with and every other page the group with no name.
+ * The level a page stands at: its host, and there the sidebar's group it stands in, a named group
+ * by the segments its address begins with and every other page the group with no name. Given
+ * `home`, the first segments of that unnamed group, any other first segment is a level of its own.
  */
-export function levelOf(url: URL | Location, named: readonly string[]): string {
-	const first = url.pathname.split('/')[1] ?? '';
-	return named.includes(first) ? `${url.host}/${first}` : url.host;
+export function levelOf(
+	url: URL | Location,
+	named: readonly string[],
+	home?: readonly string[],
+): string {
+	const path = url.pathname;
+	const group = named.find((one) => path === `/${one}` || path.startsWith(`/${one}/`));
+	if (group !== undefined) return `${url.host}/${group}`;
+	const first = path.split('/')[1] ?? '';
+	return home && first !== '' && !home.includes(first) ? `${url.host}/${first}` : url.host;
 }
 
 /** A place: the offset, how tall the page was, and the section it was in by name and depth. */
@@ -114,9 +122,9 @@ export function goTo(scroller: HTMLElement, place: Place | undefined, settled?: 
 
 /**
  * The places one origin keeps, in `tab`, its sitting's record, paired with `sessionStorage`, its
- * levels reckoned by `named`, the named groups of the domain's sidebar, each a first segment.
+ * levels reckoned as `levelOf` reckons them by `named` and `home`.
  */
-export function places(tab: Container, named: readonly string[]) {
+export function places(tab: Container, named: readonly string[], home?: readonly string[]) {
 	function all(storage: Store): Record<string, Place> {
 		const stored = tab.recall<Record<string, unknown>>(storage, KEY, {});
 		const clean: Record<string, Place> = {};
@@ -138,8 +146,9 @@ export function places(tab: Container, named: readonly string[]) {
 	 * does the browser's own back and forward.
 	 */
 	const enter =
-		`var n=window.name,f=location.pathname.split("/")[1]||"",` +
-		`l=${JSON.stringify(named)}.indexOf(f)>=0?location.host+"/"+f:location.host,` +
+		`var n=window.name,p=location.pathname,f=p.split("/")[1],H=${JSON.stringify(home ?? 0)},` +
+		`g=${JSON.stringify(named)}.find(x=>(p+"/").startsWith("/"+x+"/"))||H&&!H.includes(f)&&f,` +
+		`l=location.host+(g?"/"+g:""),` +
 		`m=${JSON.stringify(LEVEL_MARK)},` +
 		`b=(performance.getEntriesByType("navigation")[0]||{}).type==="back_forward";` +
 		`if(!b&&n.indexOf(m)===0&&n.slice(m.length)!==l){var s=sessionStorage.getItem(${JSON.stringify(tab.key)});` +
@@ -221,7 +230,7 @@ export function places(tab: Container, named: readonly string[]) {
 				traversed = false,
 			) {
 				if (!scroller || !to) return;
-				entered(sessionStorage, levelOf(to, named), !traversed);
+				entered(sessionStorage, levelOf(to, named, home), !traversed);
 				if (from?.pathname !== to.pathname) {
 					if (from && !every()) tab.remember(sessionStorage, KEY, {});
 					const place = placeOf(sessionStorage, to.pathname);

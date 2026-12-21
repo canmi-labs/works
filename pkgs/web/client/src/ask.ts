@@ -48,8 +48,16 @@ export class Refusal<K extends string = string> extends Error {
 	}
 }
 
-/** The cache's key for `name` asked with `parameters`, the name first so a change can clear it. */
-export const keyOf = (name: string, parameters: unknown) => [name, parameters] as const;
+/**
+ * The cache's key for `name` asked with `parameters` under `scope`, the name first so a change can
+ * clear it and the scope before the parameters so one scope's answers never stand for another's.
+ */
+export const keyOf = (name: string, parameters: unknown, scope = '') =>
+	[name, scope, parameters] as const;
+
+/** The path of the page open, none where no page is, as on the server. */
+export const here = (): string | undefined =>
+	typeof location === 'undefined' ? undefined : location.pathname;
 
 /** What an asker of facets is made of, the app's facets, its envelope, and how a read is due. */
 export interface AskContext<F extends Facets, K extends string> {
@@ -60,11 +68,15 @@ export interface AskContext<F extends Facets, K extends string> {
 	due: (name: string, at: number, page?: { pathname: string; search: string }) => boolean;
 	/** Told where a read is refused `NO_SUCH_ROUTE`, the page older than the server's contract. */
 	outdated?: () => void;
+	/** The scope a page's path asks under, `scope` of `ApiOptions`, none where it names none. */
+	scopeOf: (pathname: string | undefined) => string;
+	/** `address` carrying `scope` as its query's scope parameter, as it is where there is none. */
+	scoped: (address: string, scope: string) => string;
 }
 
 /** The ways a page asks the facets of `context`. */
 export function askerOf<F extends Facets, K extends string>(context: AskContext<F, K>) {
-	const { facets, envelope, lost, due } = context;
+	const { facets, envelope, lost, due, scopeOf, scoped } = context;
 	type Answer<N extends FacetNameOf<F>> = AnswerOf<F[N]>;
 
 	/** Names `name` in development where a server render waited on it past `SLOW_RENDER_MS`. */
@@ -74,11 +86,15 @@ export function askerOf<F extends Facets, K extends string>(context: AskContext<
 		console.warn(`facet ${name} held the server render ${held} ms`);
 	}
 
-	/** Where `name` is asked with `parameters`, its query in snake_case. */
-	function addressFor<N extends FacetNameOf<F>>(name: N, parameters: ParametersOf<F[N]>): string {
+	/** Where `name` is asked with `parameters` under `scope`, its query in snake_case. */
+	function addressFor<N extends FacetNameOf<F>>(
+		name: N,
+		parameters: ParametersOf<F[N]>,
+		scope = '',
+	): string {
 		const snaked = envelope.snakeKeys(parameters) as Record<string, string>;
 		const query = new URLSearchParams(snaked).toString();
-		return `${PREFIX}${addressOf(name, facets[name]!)}${query ? `?${query}` : ''}`;
+		return scoped(`${PREFIX}${addressOf(name, facets[name]!)}${query ? `?${query}` : ''}`, scope);
 	}
 
 	/** What a facet's response came to, its answer or its refusal, a lost one as `lost`. */
@@ -100,8 +116,9 @@ export function askerOf<F extends Facets, K extends string>(context: AskContext<
 		parameters: ParametersOf<F[N]>,
 		using: typeof fetch,
 		signal?: AbortSignal,
+		scope = '',
 	): Promise<Asked<Answer<N>, K>> {
-		const address = addressFor(name, parameters);
+		const address = addressFor(name, parameters, scope);
 		if (browser && !admits(address)) return lost;
 		return answerOf(using(address, { signal }));
 	}
@@ -112,7 +129,7 @@ export function askerOf<F extends Facets, K extends string>(context: AskContext<
 		parameters: ParametersOf<F[N]>,
 		signal?: AbortSignal,
 	): Promise<Answer<N> | undefined> {
-		const asked = await request(name, parameters, fetch, signal);
+		const asked = await request(name, parameters, fetch, signal, scopeOf(here()));
 		return asked.ok ? asked.data : undefined;
 	}
 
@@ -120,12 +137,13 @@ export function askerOf<F extends Facets, K extends string>(context: AskContext<
 	async function read<N extends FacetNameOf<F>>(
 		name: N,
 		parameters: ParametersOf<F[N]>,
+		scope: string,
 	): Promise<Asked<Answer<N>, K>> {
 		try {
 			const data = await client.fetchQuery({
-				queryKey: keyOf(name, parameters),
+				queryKey: keyOf(name, parameters, scope),
 				queryFn: async ({ signal }) => {
-					const asked = await request(name, parameters, fetch, signal);
+					const asked = await request(name, parameters, fetch, signal, scope);
 					if (!asked.ok) throw new Refusal(asked);
 					return asked.data;
 				},
@@ -153,10 +171,11 @@ export function askerOf<F extends Facets, K extends string>(context: AskContext<
 		{ fresh = false }: { fresh?: boolean } = {},
 	): Promise<Asked<Answer<N>, K>> {
 		event.depends(`api:${name}`);
-		const key = keyOf(name, parameters);
+		const scope = scopeOf(pageOf(event)?.pathname);
+		const key = keyOf(name, parameters, scope);
 		if (!browser || !isHydrated()) {
 			const started = Date.now();
-			const answer = await request(name, parameters, event.fetch);
+			const answer = await request(name, parameters, event.fetch, undefined, scope);
 			heldSince(name, started);
 			// What the server drew the page from is the freshest answer there is.
 			if (browser && answer.ok) client.setQueryData(key, answer.data);
@@ -171,7 +190,7 @@ export function askerOf<F extends Facets, K extends string>(context: AskContext<
 		const tolerant = facets[name]!.tolerant !== false;
 		if (cached !== undefined && !fresh && tolerant) {
 			// Shown as it stands, and the load run again on what was read where it changed.
-			void read(name, parameters).then((answer) => {
+			void read(name, parameters, scope).then((answer) => {
 				// The cache shares what did not change, so an answer equal to the one shown is the same.
 				if (!answer.ok || client.getQueryData(key) === cached) return;
 				rerunning += 1;
@@ -179,7 +198,7 @@ export function askerOf<F extends Facets, K extends string>(context: AskContext<
 			});
 			return { ok: true, data: cached };
 		}
-		return read(name, parameters);
+		return read(name, parameters, scope);
 	}
 
 	return { heldSince, addressFor, answerOf, request, ask, asked };

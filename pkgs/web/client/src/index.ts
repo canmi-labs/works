@@ -69,6 +69,12 @@ export interface ApiOptions<F extends Facets, C extends Commands, K extends stri
 	 * longer answers, which only a breaking change moves; a page reloads, an app asks to be updated.
 	 */
 	outdated?: () => void;
+	/**
+	 * The scope a page's path asks under, as the tenant its first segment names: every call of that
+	 * page carries it as the query's `parameter` and its answers are cached apart, so one scope's
+	 * never stand for another's. None by default, every call unscoped.
+	 */
+	scope?: { parameter: string; of: (pathname: string) => string | undefined };
 }
 
 /** The calls of `options`' registries, made once by the app and imported by its pages and loads. */
@@ -90,8 +96,22 @@ export function createApi<const F extends Facets, const C extends Commands, K ex
 	};
 	whenOpen(() => void release(placeOf));
 	const { due, keep, forget } = cacheOf(facets, cacheKey);
-	const asker = askerOf<F, K | Lost>({ facets, envelope, lost, due, outdated });
-	const { live } = liverOf<F, K | Lost>({ envelope, lost, due, request: asker.request });
+	const scopeOf = (pathname: string | undefined): string =>
+		(pathname === undefined ? undefined : options.scope?.of(pathname)) ?? '';
+	const scoped = (address: string, scope: string): string => {
+		if (scope === '' || !options.scope) return address;
+		const joined = new URLSearchParams({ [options.scope.parameter]: scope });
+		return `${address}${address.includes('?') ? '&' : '?'}${joined}`;
+	};
+	const asker = askerOf<F, K | Lost>({ facets, envelope, lost, due, outdated, scopeOf, scoped });
+	const { live } = liverOf<F, K | Lost>({
+		envelope,
+		lost,
+		due,
+		request: asker.request,
+		scopeOf,
+		scoped,
+	});
 	const { send, forgetTouched } = senderOf<F, C, K | Lost>({
 		facets,
 		commands,
@@ -100,6 +120,8 @@ export function createApi<const F extends Facets, const C extends Commands, K ex
 		prove,
 		waited,
 		outdated,
+		scopeOf,
+		scoped,
 	});
 	return {
 		...asker,
