@@ -1,14 +1,14 @@
 <script lang="ts">
 	/**
 	 * A level inside a card that opens and closes by its head, as ./section.svelte folds a section,
-	 * on the same spring and with the same `kept` reading, drawn as a row on the card's own ground.
+	 * on the same reveal and with the same `kept` reading, drawn as a row on the card's own ground.
 	 */
 	import * as stylex from '@stylexjs/stylex';
 	import ChevronRightIcon from '@tabler/icons-svelte-runes/icons/chevron-right';
 	import { Collapsible } from 'bits-ui';
 	import { tick, untrack, type Snippet } from 'svelte';
 	import Icon from '../../icon/src/icon.svelte';
-	import { spring } from '@canmi/kit/motion';
+	import { reveal } from '@canmi/kit/motion';
 	import { duration } from '../../../scale/src/scale.stylex.js';
 	import { framed } from '../../../styles/src/framed.js';
 	import { headProps, selectable } from '../../../styles/src/selecting.js';
@@ -63,7 +63,7 @@
 			await tick();
 		}
 		const end = to ? inner.offsetHeight : 0;
-		stop = spring(
+		stop = reveal(
 			(progress) => {
 				if (box) box.style.height = `${Math.max(0, from + (end - from) * progress)}px`;
 			},

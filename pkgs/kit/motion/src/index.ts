@@ -44,6 +44,36 @@ export function springEase(t: number): number {
  * who asked for less motion, and answers how to stop it, as a newer change takes over.
  */
 export function spring(step: (progress: number) => void, done = () => {}): () => void {
+	return run(SPRING_SECONDS, springEase, step, done);
+}
+
+/**
+ * Seconds a size takes to open or close. A size moves what stands after it, so it lands without
+ * passing where it rests, which the spring does and a reader sees as the page sliding back.
+ */
+export const REVEAL_SECONDS = 0.26;
+
+/** Fast away and still as it lands, a cubic out, ending exactly at its rest with no tail. */
+export function revealEase(t: number): number {
+	return 1 - (1 - t) ** 3;
+}
+
+/** A height opened or closed by hand, run as `spring` is along the reveal. */
+export function reveal(step: (progress: number) => void, done = () => {}): () => void {
+	return run(REVEAL_SECONDS, revealEase, step, done);
+}
+
+/** A Svelte transition's timing for a size, as `slide` takes it, both ways alike. */
+export function revealing(): { duration: number; easing: (t: number) => number } {
+	return { duration: stilled() ? 0 : REVEAL_SECONDS * 1000, easing: revealEase };
+}
+
+function run(
+	seconds: number,
+	ease: (t: number) => number,
+	step: (progress: number) => void,
+	done: () => void,
+): () => void {
 	if (stilled()) {
 		step(1);
 		done();
@@ -52,8 +82,8 @@ export function spring(step: (progress: number) => void, done = () => {}): () =>
 	const state = { progress: 0 };
 	const tween = gsap.to(state, {
 		progress: 1,
-		duration: SPRING_SECONDS,
-		ease: springEase,
+		duration: seconds,
+		ease,
 		onUpdate: () => step(state.progress),
 		onComplete: () => {
 			step(1);
@@ -161,7 +191,7 @@ export function stretch(mask: HTMLElement, to: number, done = () => {}): () => v
 }
 
 /**
- * Springs `node` from the height it stands at to its first child's whenever that changes, as a
+ * Reveals `node` from the height it stands at to its first child's whenever that changes, as a
  * card's foot rises, cut to its room only while it moves so a focus ring stands whole at rest.
  */
 export function follow(node: HTMLElement): () => void {
@@ -172,14 +202,14 @@ export function follow(node: HTMLElement): () => void {
 	const observer = new ResizeObserver(() => {
 		const to = inner.offsetHeight;
 		if (to === shown) return;
-		// Laid out anew already, so it springs from the height it stands at mid-way or last showed.
+		// Laid out anew already, so it moves from the height it stands at mid-way or last showed.
 		const from = node.style.height === '' ? shown : parseFloat(node.style.height);
 		shown = to;
 		stop();
 		// Held at the old height before this frame paints, as the observer is told after layout.
 		node.style.height = `${from}px`;
 		node.style.overflow = 'hidden';
-		stop = spring(
+		stop = reveal(
 			(progress) => {
 				node.style.height = `${Math.max(0, from + (to - from) * progress)}px`;
 			},
@@ -197,7 +227,7 @@ export function follow(node: HTMLElement): () => void {
 }
 
 /**
- * Springs `node` on both sides to its first child's size whenever that changes, as a menu turns to
+ * Reveals `node` on both sides to its first child's size whenever that changes, as a menu turns to
  * another list, the child keeping a size of its own. `node` is held at a size all the while, so
  * what observes the panel around it is told of a change a frame later and never in this one.
  */
@@ -224,7 +254,7 @@ export function fit(node: HTMLElement): () => void {
 		if (from.width === 0) return draw(1);
 		node.style.overflow = 'hidden';
 		frame = requestAnimationFrame(() => {
-			stop = spring(draw, () => (node.style.overflow = ''));
+			stop = reveal(draw, () => (node.style.overflow = ''));
 		});
 	});
 	observer.observe(inner);

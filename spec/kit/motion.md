@@ -11,6 +11,13 @@ reader's own choice, kept in the `motion` cookie by `@canmi/kit/motion/preferenc
 before the first frame by its `motionScript`, the device's setting taken on a first visit; the
 server, which draws no motion, reads as stilled.
 
+**A size opens and closes on the reveal, never the spring**, by the author's word on 2026-12-20:
+`reveal` and `revealing()` run `REVEAL_SECONDS` on a cubic out, landing exactly where it rests, and
+`follow` and `fit` move a height or a panel's size on it. A height moves everything after it, and
+the spring's overshoot and its long settling showed as the page sliding past and creeping back, or a
+sliver lingering as it closed. The spring stays for what moves without moving anything else, a
+selection traveling or a pill popping.
+
 **Many things moving as one are drawn from one value, `pursue`**, as a sidebar folding is: each is a
 `calc` of it with no timing of its own, so they begin and end together, and sent back midway it turns
 from where it stands at the speed it had.

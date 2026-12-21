@@ -1,7 +1,7 @@
 <script lang="ts">
 	/**
 	 * One part of a settings page that saves nothing, drawn as ./card.svelte is, by ./look.ts. A
-	 * foldable one opens and closes by its title on the spring a card's foot rises on, its edge
+	 * foldable one opens and closes by its title on the reveal a card's foot rises on, its edge
 	 * cutting what it holds and nothing inside moving, bits-ui's Collapsible holding what it tells.
 	 * One `kept` stands as it was left from the first frame, by ../../../styles/src/early.ts.
 	 */
@@ -10,7 +10,7 @@
 	import { Collapsible } from 'bits-ui';
 	import { tick, untrack, type Snippet } from 'svelte';
 	import Icon from '../../icon/src/icon.svelte';
-	import { spring } from '@canmi/kit/motion';
+	import { reveal } from '@canmi/kit/motion';
 	import { duration } from '../../../scale/src/scale.stylex.js';
 	import { framed } from '../../../styles/src/framed.js';
 	import { headProps, selectable } from '../../../styles/src/selecting.js';
@@ -66,7 +66,7 @@
 		}
 		// Closed, the box keeps the inset under what it held, the section's edge resting there.
 		const end = to ? inner.offsetHeight : parseFloat(getComputedStyle(inner).paddingBottom);
-		stop = spring(
+		stop = reveal(
 			(progress) => {
 				if (box) box.style.height = `${Math.max(0, from + (end - from) * progress)}px`;
 			},
