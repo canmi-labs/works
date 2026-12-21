@@ -17,7 +17,7 @@ export function earlyScript(key: string): string {
 		JSON.stringify(key) +
 		')||"{}"),r=[],f=[],o="",q,m;for(var k in s){if(s[k]===true||s[k]===false){' +
 		'q=\'[data-kept="\'+k.replace(/["\\\\]/g,"")+\'"]:not([data-settled])\';(s[k]?r:f).push(q)}' +
-		'else if((m=/^sort\\.([a-z]+)$/.exec(k))&&typeof s[k]=="string"&&(q=/^([a-z]+)\\.(up|down)$/.exec(s[k])))' +
+		'else if((m=/^sort\\.([a-z][a-z0-9-]*)$/.exec(k))&&typeof s[k]=="string"&&(q=/^([a-z][a-z0-9-]*)\\.(up|down)$/.exec(s[k])))' +
 		'o+=\'[data-table="\'+m[1]+\'"]:not([data-settled]) [data-row]{order:var(--\'+(q[2]=="down"?"d":"o")+"-"+q[1]+")}"' +
 		'+\'[data-table="\'+m[1]+\'"]:not([data-settled]) [data-sorts~="\'+q[1]+\'"]{--sorted: ;--sorted-\'+q[2]+": ;}"}' +
 		'var t=o;if(r.length)t+=r.join(",")+"{--kept: ;}";' +

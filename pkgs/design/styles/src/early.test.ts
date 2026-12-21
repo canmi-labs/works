@@ -31,6 +31,14 @@ describe("the head's script", () => {
 		);
 	});
 
+	it('reads a table and a column named in words joined by hyphens', () => {
+		expect(rulesFor({ 'sort.zone-records': 'time-to-live.down' })).toBe(
+			'[data-table="zone-records"]:not([data-settled]) [data-row]{order:var(--d-time-to-live)}' +
+				'[data-table="zone-records"]:not([data-settled]) [data-sorts~="time-to-live"]' +
+				'{--sorted: ;--sorted-down: ;}',
+		);
+	});
+
 	it('writes nothing for an order it cannot read, so no kept value closes a selector', () => {
 		expect(rulesFor({ 'sort.domains': 'name"]{x' })).toBeUndefined();
 		expect(rulesFor({ 'sort.do"mains': 'name.up' })).toBeUndefined();
