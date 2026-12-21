@@ -182,12 +182,27 @@ by its stronger ink alone, and an app takes the line off every `a` in its own sh
 ## A button says its tone and whether it may be pressed, apart
 
 A button's tone, primary, danger, warning or success, the last only ringed in its color, says what the action is; whether it may be pressed is
-said apart, the same for every tone: one that cannot be recedes into the page, no ground of its own,
-the faintest rule and faint words, a `not-allowed` cursor and no change under a pointer, never faded
-and never tinted, by the author's word on 2026-12-06; `unready` draws it so while it still takes a
+said apart, the same for every tone: one that cannot be stands on the card's own ground in the
+default rule and muted words, so it keeps its place on a washed foot as on a card, by the author's
+word on 2026-12-20, with a `not-allowed` cursor and no change under a pointer, never faded and never
+tinted, by the author's word on 2026-12-06; `unready` draws it so while it still takes a
 press, for a page that answers the press on a touch, where no pointer shows it refused,
 `@canmi/design/components/button.svelte`. A card refusing what it holds says so by its words in
 critical and its rule round in critical, its foot on its own ground, and its button simply waits.
+
+## A control holds until its act is confirmed
+
+By the author's word on 2026-12-20, **a control whose act has not been confirmed stands on hold**:
+it keeps the look it had, takes no other press and tells assistive technology it is busy, and it
+turns to what the act made only once the act is confirmed done. Nothing is drawn ahead of the
+answer. A wait outlasting a glance is told by the thin bar across the top alone, as every command
+under way is counted by `waitedOn`, spec/design/layouts.md, "A wait outlasting a glance draws a
+thin bar across the top"; a refused act leaves the control where it stood and the page says why.
+`Held` of `@canmi/design/components/held` is the one mechanism: a button whose `onclick` answers
+with an act holds until it settles, a switch whose `onchange` answers with an act turns only once
+it comes to anything but false, and a settings card holds its Save while `onsave` is under way. A
+command names the facets it changes by `touches`, so what is read again once it is done is exactly
+those, spec/web/api.md, "A facet's answer is cached as it declares".
 
 ## A checkbox fills in the focus blue unless a tone says otherwise
 
@@ -195,6 +210,14 @@ A ticked box fills in `--interaction-focus`, as a switch turned on does; `tone` 
 the four status colors instead, and `color` takes any color of the app's own, used only where no
 token fits, by the author's word on 2026-12-06, `@canmi/design/components/checkbox.svelte`. `box`
 puts it before its words or after them.
+
+## A field's menu keeps to the field's width
+
+**A menu a field opens, `matched` on `menu-content.svelte`, is as wide as the field at least and one
+and a half times it at most**, by the author's word on 2026-12-20: within that it is as wide as its
+longest row, and a row longer still is cut short. It stands flush with the field's start and moves
+only where the window's edge would cut it. Its rows may name what the field then shows short, as
+North for N.
 
 ## A lone action stands bare, and a menu only where a neighbour holds more
 
@@ -213,6 +236,10 @@ ground and border stay as they were, and a menu stays open. The words keep at le
 action's own took, so a longer action never shrinks and a shorter one grows only once asked.
 Pressing elsewhere or closing the menu puts it back. `confirm-words.svelte` holds the words for a
 button's `armed` and a menu row's `confirm`. A card's two-press Save keeps its own solid Confirm.
+A card asks twice by `confirm`: its words take the foot on the first press, or, given as `true`, the
+foot keeps its own words and the button alone turns to Confirm, by the author's word on 2026-12-20.
+Once a save is done and the foot holds nothing more to show, it closes at once, keeping the words it
+had until it is gone.
 
 ## A word the interface repeats is not selectable, and everything else is
 
@@ -232,6 +259,9 @@ field filled wrongly is marked, and its problem said in the card's foot, once th
 with something in it, and from then on as it is typed, so a mend clears the mark at once. What the
 server refuses is said once Save was pressed. A card of one field keeps checking it as it is typed.
 
+A field's `trail` follows its typing in muted words it never holds, as a record's name is read
+against its zone, by the author's word on 2026-12-20; an empty field shows its placeholder alone.
+
 ## A list of data is a table
 
 **A list of like things read across and down is a table and not a card of rows**, by the author's
@@ -241,6 +271,14 @@ by in the stronger ink with its chevron, the whole row washed under the pointer,
 ground and rule at the page's full width. A row holding no value in the column stands last either
 way, and rows holding the same keep the order given either way. A card of rows stays for settings, a
 thing to switch or press in each.
+
+**A row of a table given `opened` opens in place on a press**, by the author's word on 2026-12-20:
+its panel stands under it across every column, on the card's ground and ruled from the row, opened
+on the reveal and one row open at once, so what is done to one row never moves what stands around
+the table. Enter or Space turns a focused row, and a press inside the panel leaves the row open. **Its actions
+stand in `@canmi/design/components/panel-foot.svelte`**, a band reaching the panel's edges and
+washed as the open row is, so the panel ends as plainly as it begins, by the author's word on
+2026-12-20; a panel with no actions ends on the card's ground.
 
 **The table is one grid of its columns' tracks, `minmax(least, max-content)`, and every row a
 subgrid of it**, so a column is as wide as its widest cell and the room left stands evenly between

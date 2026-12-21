@@ -18,6 +18,7 @@
 		sideOffset = 6,
 		ref = $bindable(null),
 		sub = false,
+		matched = false,
 		children,
 	}: {
 		/** What the menu is of, for assistive technology. */
@@ -30,20 +31,28 @@
 		ref?: HTMLElement | null;
 		/** A row's own menu, opening beside it, drawn as every panel is. */
 		sub?: boolean;
+		/** Opened by a field, as wide as it at least and `MATCHED_REACH` times it at most. */
+		matched?: boolean;
 		children: Snippet;
 	} = $props();
 
 	/** How far a panel's first row stands inside its edge, its padding and its rule. */
 	const ROW_INSET = 5;
+	/** How much wider than its field a field's menu may grow before its rows are cut short. */
+	const MATCHED_REACH = 1.5;
 
 	const styles = stylex.create({
 		menu: {
 			maxHeight: 'var(--bits-floating-available-height)',
 			borderColor: 'var(--border-default)',
 			backgroundColor: 'var(--background-surface)',
-			boxShadow: '0 4px 12px rgb(0 0 0 / 0.12), 0 1px 3px rgb(0 0 0 / 0.08)',
+			boxShadow: 'var(--shadow-floating)',
 			fontSize: fontSize.body,
 			scrollbarWidth: 'none',
+		},
+		matched: {
+			minWidth: 'var(--bits-floating-anchor-width)',
+			maxWidth: `min(calc(var(--bits-floating-anchor-width) * ${MATCHED_REACH}), var(--bits-floating-available-width))`,
 		},
 	});
 </script>
@@ -76,7 +85,11 @@
 			collisionPadding={WINDOW_INSET}
 			loop
 			aria-label={label}
-			{...framed('z-40 flex w-max flex-col overflow-y-auto rounded-panel border p-1', styles.menu)}
+			{...framed(
+				'z-40 flex w-max flex-col overflow-y-auto rounded-panel border p-1',
+				styles.menu,
+				matched && styles.matched,
+			)}
 			style="--outer-radius: var(--radius-panel); --inset: 0.3125rem"
 			{@attach unfold(`${side === 'top' ? 'bottom' : 'top'} ${align === 'end' ? 'right' : 'left'}`)}
 		>

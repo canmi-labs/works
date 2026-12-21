@@ -32,6 +32,7 @@
 		optional = false,
 		glides = false,
 		secret = false,
+		trail,
 	}: {
 		label: string;
 		/** The form field the value is posted as. */
@@ -64,6 +65,8 @@
 		glides?: boolean;
 		/** Hidden as it is typed, as a pasted key's secret is. */
 		secret?: boolean;
+		/** Muted words that follow what is typed, as ./field.svelte draws them. */
+		trail?: string;
 	} = $props();
 
 	let input: HTMLInputElement | undefined = $state();
@@ -86,6 +89,7 @@
 	{offered}
 	{glides}
 	{keptAs}
+	{trail}
 	spellcheck="false"
 	type={secret ? 'password' : 'text'}
 	data-note={note}

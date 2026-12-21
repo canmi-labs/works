@@ -1,18 +1,19 @@
 <script lang="ts">
 	/**
 	 * A settings card that is its own form, one setting or a few together, saved by `onsave`. Its
-	 * foot, the focused control's `data-note` on the left and Save on the right, rises on the support
-	 * spring while a control has focus, holds a change or a problem, and once saved stays until the
+	 * foot, the focused control's `data-note` on the left and Save on the right, rises on kit's
+	 * reveal while a control has focus, holds a change or a problem, and once saved stays until the
 	 * pointer leaves. A press elsewhere, as on a copy button, raises nothing. A `problem` takes the
 	 * note's place in critical words, the card ruled round in critical, until it is put right.
 	 */
 	import * as stylex from '@stylexjs/stylex';
 	import type { Snippet } from 'svelte';
 	import { tick, untrack } from 'svelte';
-	import { TURN, retell, spring } from '@canmi/kit/motion';
+	import { TURN, retell, reveal } from '@canmi/kit/motion';
 	import { duration, fontSize } from '../../../scale/src/scale.stylex.js';
 	import { framed } from '../../../styles/src/framed.js';
 	import Button from '../../controls/src/button.svelte';
+	import { Held } from '../../controls/src/held.svelte.js';
 	import { look } from './look.js';
 
 	let {
@@ -54,8 +55,9 @@
 		/**
 		 * What saving costs, where it is grave enough to ask twice: the first press of Save puts this
 		 * in the foot on a warning ground and turns Save to Confirm, and the second sends the form.
+		 * `true` asks twice as well, the foot keeping its words and the button alone turning.
 		 */
-		confirm?: string;
+		confirm?: string | true;
 		/** What the button says, Save unless the card does something else; none for a card of links. */
 		submit?: string | false;
 		/** An action that cannot be undone, ruled in critical, its foot filled and its button solid. */
@@ -129,7 +131,7 @@
 	const lineOf = (): Line =>
 		problem !== undefined
 			? { words: problem, tone: 'problem' }
-			: warning && confirm !== undefined
+			: warning && typeof confirm === 'string'
 				? { words: confirm, tone: 'warning' }
 				: { words: note, tone: 'note' };
 	/** The line the foot shows, and the one it is handing over from while the turn runs. */
@@ -142,12 +144,39 @@
 	const saidWarning = $derived(said.tone === 'warning');
 	let reach = () => {};
 
+	/** Whether focus moving to `next` stays with the input, in its own box or the foot. */
+	const staying = (next: EventTarget | null) =>
+		next instanceof Element &&
+		(next.closest('[data-note]') || foot?.contains(next) || next.closest('[data-field]')) &&
+		card?.contains(next);
+	let hovered = $state(false);
+	/** Saved while the pointer was on the card, the foot kept until it leaves. */
+	let held = $state(false);
+	/** A save under way, the card standing as it is and taking no other until it is confirmed. */
+	const saving = new Held();
+
+	/** Whether the foot has anything to show beside the card's state, a button, words or a way on. */
+	const footed = $derived(
+		submit !== false || oncancel !== undefined || action !== undefined || note !== '',
+	);
+	// Focus and a save just done keep the foot open only while it has something left to show.
+	const open = $derived(
+		standing || changed || problem !== undefined || ((focused || held) && footed),
+	);
+
+	/** Whether the foot stands open while nothing moves, as the server draws it, a problem shown. */
+	let rest = $state(untrack(() => standing || problem !== undefined));
+	let shown = untrack(() => standing || problem !== undefined);
+	let stop = () => {};
+
 	// The words change while the width does, the old line fading as the new one comes in its place,
 	// and the colors take the same time, set before they change.
+	// A closing foot keeps the line it had, so it never empties before it is gone.
 	$effect.pre(() => {
 		const next = lineOf();
+		const showing = open;
 		untrack(() => {
-			if (next.words === said.words && next.tone === said.tone) return;
+			if (!showing || (next.words === said.words && next.tone === said.tone)) return;
 			reach();
 			if (!mask || !measure || !card || !rest) {
 				gone = undefined;
@@ -168,29 +197,14 @@
 		});
 	});
 
-	/** Whether focus moving to `next` stays with the input, in its own box or the foot. */
-	const staying = (next: EventTarget | null) =>
-		next instanceof Element &&
-		(next.closest('[data-note]') || foot?.contains(next) || next.closest('[data-field]')) &&
-		card?.contains(next);
-	let hovered = $state(false);
-	/** Saved while the pointer was on the card, the foot kept until it leaves. */
-	let held = $state(false);
-
-	const open = $derived(standing || focused || changed || held || problem !== undefined);
-	/** Whether the foot stands open while nothing moves, as the server draws it, a problem shown. */
-	let rest = $state(untrack(() => standing || problem !== undefined));
-	let shown = untrack(() => standing || problem !== undefined);
-	let stop = () => {};
-
-	/** Raises the foot or lowers it along the spring. */
+	/** Raises the foot or lowers it along the reveal. */
 	function slide(to: boolean) {
 		if (!shelf || !foot || to === shown) return;
 		stop();
 		shown = to;
 		const start = shelf.getBoundingClientRect().height;
 		const end = to ? foot.offsetHeight : 0;
-		stop = spring(
+		stop = reveal(
 			(progress) => {
 				if (shelf) shelf.style.height = `${Math.max(0, start + (end - start) * progress)}px`;
 			},
@@ -213,7 +227,7 @@
 		card: { transitionProperty: 'border-color', transitionDuration: duration.base },
 		/** Beside a 40px face, each of the two lines 20px, so together they stand as tall as it. */
 		paired: { lineHeight: '1.25rem' },
-		/** The room the foot rises in, on the foot's ground so the spring's overshoot reads as foot. */
+		/** The room the foot rises in, on the foot's ground. */
 		shelf: {
 			height: { default: 0, ':is([data-open=true])': 'auto' },
 			backgroundColor: 'var(--background-base)',
@@ -308,7 +322,8 @@
 	}}
 	onsubmit={async (event) => {
 		event.preventDefault();
-		const saved = await onsave?.();
+		if (saving.holding) return;
+		const saved = await saving.hold(Promise.resolve(onsave?.()));
 		asking = false;
 		if (saved !== false) held = hovered;
 	}}
@@ -443,6 +458,7 @@
 							{cancel}
 						</Button>{/if}<Button
 						type="submit"
+						aria-busy={saving.holding || undefined}
 						variant={grave ? 'danger' : warning || caution ? 'warning' : 'primary'}
 						size="small"
 						nested={shape}

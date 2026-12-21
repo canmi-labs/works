@@ -45,17 +45,26 @@
 	 * grid of the columns' tracks with every row a subgrid, so a column is as wide as its widest cell
 	 * and the room left stands evenly between; a narrower screen leaves columns out by `from`. The
 	 * order chosen is kept in the `reader` record, and the head's script orders the rows by their
-	 * ranks until the table settles. spec/design/components.md, "A list of data is a table".
+	 * ranks until the table settles. Given `opened`, a row opens in place on a press, one at once.
+	 * spec/design/components.md, "A list of data is a table".
 	 */
 	import * as stylex from '@stylexjs/stylex';
 	import { onMount } from 'svelte';
+	import { slide } from 'svelte/transition';
 	import ChevronDownIcon from '@tabler/icons-svelte-runes/icons/chevron-down';
 	import ChevronUpIcon from '@tabler/icons-svelte-runes/icons/chevron-up';
 	import Icon from '../../icon/src/icon.svelte';
-	import { duration, fontSize, fontWeight, pointer } from '../../../scale/src/scale.stylex.js';
+	import {
+		duration,
+		fontSize,
+		fontWeight,
+		pointer,
+		ring,
+	} from '../../../scale/src/scale.stylex.js';
 	import { framed } from '../../../styles/src/framed.js';
 	import { REPEATED } from '../../../styles/src/selecting.js';
 	import { localKept } from '@canmi/kit/state/kept';
+	import { revealing } from '@canmi/kit/motion';
 
 	let {
 		kept,
@@ -63,8 +72,9 @@
 		rows,
 		columns,
 		key,
+		opened,
 	}: {
-		/** The table's own name, its order kept under `sort.{kept}`, lowercase letters alone. */
+		/** The table's own name in lowercase hyphenated words, its order kept under `sort.{kept}`. */
 		kept: string;
 		/** What the table holds, for assistive technology. */
 		label: string;
@@ -72,7 +82,41 @@
 		columns: readonly (Column<T> | Merged<T>)[];
 		/** Each row's own key, as the list keeps it while rows move. */
 		key: (row: T) => string;
+		/** What a row opens to under itself on a press, none where its rows open to nothing. */
+		opened?: Snippet<[T]>;
 	} = $props();
+
+	/** The key of the row open, none while every row is shut. */
+	let open: string | undefined = $state();
+	const turn = (row: T) => (open = open === key(row) ? undefined : key(row));
+	/** A press in the row turns it, one in its panel left to what it pressed. */
+	const pressed = (event: MouseEvent, row: T) => {
+		if (!(event.target as Element).closest('[data-opened]')) turn(row);
+	};
+	/** Whether a press lands on words, which a reader may mean to select. */
+	const onWords = (event: MouseEvent) => {
+		const { clientX: x, clientY: y } = event;
+		const node =
+			document.caretPositionFromPoint?.(x, y)?.offsetNode ??
+			document.caretRangeFromPoint?.(x, y)?.startContainer;
+		if (node?.nodeType !== Node.TEXT_NODE) return false;
+		const range = document.createRange();
+		range.selectNodeContents(node);
+		return [...range.getClientRects()].some(
+			(box) => x >= box.left && x <= box.right && y >= box.top && y <= box.bottom,
+		);
+	};
+	/** Quick presses on a row's empty room turn it, never selecting the words beside them. */
+	const pressing = (event: MouseEvent) => {
+		if (event.detail < 2 || (event.target as Element).closest('[data-opened]')) return;
+		if (!onWords(event)) event.preventDefault();
+	};
+	const keyed = (event: KeyboardEvent, row: T) => {
+		if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' '))
+			return;
+		event.preventDefault();
+		turn(row);
+	};
 
 	/** The widths a column may stand from, narrowest first, none standing at every one. */
 	const WIDTHS: readonly (From | undefined)[] = [undefined, 'md', 'lg', 'xl', '2xl', '3xl'];
@@ -243,6 +287,22 @@
 			transitionDuration: duration.base,
 		},
 		cell: { color: 'var(--foreground-muted)', fontSize: fontSize.body },
+		/** A row that opens, its head washed while it stands open. */
+		opens: {
+			cursor: 'pointer',
+			outline: {
+				default: 'none',
+				':focus-visible': `${ring.bold} solid var(--interaction-focus)`,
+			},
+			outlineOffset: `calc(-1 * ${ring.bold})`,
+		},
+		openHead: { backgroundColor: 'var(--interaction-subtle)' },
+		/** The panel under an open row, on the card's own ground and ruled from its row. */
+		panel: {
+			backgroundColor: 'var(--background-surface)',
+			borderTopColor: 'var(--border-subtle)',
+			cursor: 'auto',
+		},
 		// Held, as the frame opens one breakpoint and a column is shown from any of four.
 		md: { display: { default: 'none', '@media (min-width: 48rem)': 'flex' } },
 		lg: { display: { default: 'none', '@media (min-width: 64rem)': 'flex' } },
@@ -327,7 +387,16 @@
 					role="row"
 					data-row
 					style={rankStyle(row)}
-					{...framed('relative col-span-full grid grid-cols-subgrid border-t', styles.row)}
+					tabindex={opened ? 0 : undefined}
+					aria-expanded={opened ? open === key(row) : undefined}
+					onmousedown={opened ? pressing : undefined}
+					onclick={opened ? (event) => pressed(event, row) : undefined}
+					onkeydown={opened ? (event) => keyed(event, row) : undefined}
+					{...framed(
+						'relative col-span-full grid grid-cols-subgrid border-t',
+						styles.row,
+						opened && styles.opens,
+					)}
 				>
 					{#each drawn as column (column.key)}
 						<div
@@ -335,6 +404,7 @@
 							{...framed(
 								`h-12 min-w-0 items-center overflow-hidden px-4 whitespace-nowrap first:ps-5 last:pe-5 ${placed(column)}`,
 								styles.cell,
+								open === key(row) && styles.openHead,
 								standing(column),
 							)}
 						>
@@ -347,6 +417,16 @@
 							{/if}
 						</div>
 					{/each}
+					{#if opened && open === key(row)}
+						<div
+							data-opened
+							transition:slide={revealing()}
+							{...framed('col-span-full overflow-hidden border-t', styles.panel)}
+						>
+							<!-- Its padding is what ./panel-foot.svelte reaches past to the panel's edges. -->
+							<div class="px-5 py-4">{@render opened(row)}</div>
+						</div>
+					{/if}
 				</div>
 			{/each}
 		</div>

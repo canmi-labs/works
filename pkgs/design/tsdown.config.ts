@@ -30,6 +30,7 @@ async function declareComponents(): Promise<void> {
 // sheet, is copied as it is, beside the modules it imports.
 export default defineConfig({
 	entry: [
+		'components/controls/src/held.svelte.ts',
 		'components/controls/src/raised.ts',
 		'components/error-page/src/words.ts',
 		'components/fields/src/box.ts',
@@ -92,6 +93,7 @@ export default defineConfig({
 		{ from: 'components/settings/src/page.svelte', to: 'dist/components/settings/src' },
 		{ from: 'components/settings/src/pair.svelte', to: 'dist/components/settings/src' },
 		{ from: 'components/settings/src/section.svelte', to: 'dist/components/settings/src' },
+		{ from: 'components/table/src/panel-foot.svelte', to: 'dist/components/table/src' },
 		{ from: 'components/table/src/table.svelte', to: 'dist/components/table/src' },
 		{
 			from: 'components/theme-scope/src/theme-scope.svelte',

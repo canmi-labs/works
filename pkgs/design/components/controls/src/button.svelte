@@ -9,6 +9,7 @@
 	import { framed } from '../../../styles/src/framed.js';
 	import { REPEATED } from '../../../styles/src/selecting.js';
 	import { duration, fontSize, fontWeight, pointer } from '../../../scale/src/scale.stylex.js';
+	import { Held, underWay } from './held.svelte.js';
 
 	let {
 		variant = 'secondary',
@@ -45,6 +46,17 @@
 		 */
 		unready?: boolean;
 	} = $props();
+
+	/** A press whose handler answers with an act holds the button as it is until the act settles. */
+	const held = new Held();
+	const press: Button.RootProps['onclick'] = (event) => {
+		if (held.holding) {
+			event.preventDefault();
+			return;
+		}
+		const answer = (rest.onclick as ((event: MouseEvent) => unknown) | null | undefined)?.(event);
+		if (underWay(answer)) void held.hold(answer);
+	};
 
 	const styles = stylex.create({
 		base: {
@@ -137,14 +149,14 @@
 		},
 		criticalWords: { color: 'var(--status-critical)' },
 		/**
-		 * Not to be pressed, the same for every tone and still under a pointer, receding into the
-		 * page, its ground the page's own and its rule the faintest.
+		 * Not to be pressed, the same for every tone and still under a pointer, on the card's own
+		 * ground in its plain rule and muted words, so it stands on a washed foot as on a card.
 		 */
 		still: {
-			backgroundColor: 'transparent',
+			backgroundColor: 'var(--background-surface)',
 			backgroundImage: 'none',
-			borderColor: 'var(--border-subtle)',
-			color: 'var(--foreground-subtle)',
+			borderColor: 'var(--border-default)',
+			color: 'var(--foreground-muted)',
 			cursor: 'not-allowed',
 		},
 		// Washed under the pointer unless disabled, a link as well, which is never `:enabled`.
@@ -188,4 +200,6 @@
 		(rest.disabled || unready) && styles.still,
 	)}
 	aria-disabled={unready ? 'true' : rest['aria-disabled']}
+	aria-busy={held.holding || undefined}
+	onclick={press}
 />

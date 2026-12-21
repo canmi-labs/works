@@ -39,6 +39,10 @@
 			"svelte": "./dist/components/controls/src/quiet-link.svelte",
 			"default": "./dist/components/controls/src/quiet-link.svelte"
 		},
+		"./components/held": {
+			"types": "./dist/components/controls/src/held.svelte.d.ts",
+			"default": "./dist/components/controls/src/held.svelte.js"
+		},
 		"./components/raised": {
 			"types": "./dist/components/controls/src/raised.d.ts",
 			"default": "./dist/components/controls/src/raised.js"
@@ -221,6 +225,11 @@
 			"types": "./dist/components/settings/src/section.svelte.d.ts",
 			"svelte": "./dist/components/settings/src/section.svelte",
 			"default": "./dist/components/settings/src/section.svelte"
+		},
+		"./components/panel-foot.svelte": {
+			"types": "./dist/components/table/src/panel-foot.svelte.d.ts",
+			"svelte": "./dist/components/table/src/panel-foot.svelte",
+			"default": "./dist/components/table/src/panel-foot.svelte"
 		},
 		"./components/table.svelte": {
 			"types": "./dist/components/table/src/table.svelte.d.ts",

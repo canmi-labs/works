@@ -31,6 +31,7 @@
 		vacant,
 		offered = false,
 		glides = false,
+		trail,
 		...rest
 	}: {
 		label: string;
@@ -64,6 +65,8 @@
 		 * value, and slide to where they stand there as it is entered and back as it is left empty.
 		 */
 		glides?: boolean;
+		/** Muted words that follow what is typed, as a name's domain does, drawn but never typed. */
+		trail?: string;
 	} & Omit<HTMLInputAttributes, 'id' | 'class' | 'value'> = $props();
 
 	const id = $props.id();
@@ -121,6 +124,9 @@
 		offered: { borderStyle: 'dashed' },
 		offer: { color: 'var(--foreground-muted)', fontSize: fontSize.body },
 		mono: { fontFamily: 'var(--font-mono)' },
+		/** The value again, unseen, so the trail stands where the typing ends. */
+		echo: { fontSize: fontSize.body, color: 'transparent' },
+		trail: { color: 'var(--foreground-muted)' },
 		hint: { color: 'var(--foreground-muted)', fontSize: fontSize.label },
 		problem: { color: 'var(--status-critical)', fontSize: fontSize.label },
 	});
@@ -151,21 +157,33 @@
 			empty && styles.offered,
 		)}
 	>
-		<input
-			bind:this={input}
-			bind:value
-			{id}
-			{...rest}
-			placeholder={empty || gliding ? undefined : rest.placeholder}
-			aria-describedby={described}
-			aria-invalid={problem || invalid ? 'true' : undefined}
-			{...framed(
-				'h-full min-w-0 grow border-0 p-0',
-				box.input,
-				mono && styles.mono,
-				(empty || gliding) && styles.hidden,
-			)}
-		/>
+		<span class="relative flex h-full min-w-0 grow">
+			<input
+				bind:this={input}
+				bind:value
+				{id}
+				{...rest}
+				placeholder={empty || gliding ? undefined : rest.placeholder}
+				aria-describedby={described}
+				aria-invalid={problem || invalid ? 'true' : undefined}
+				{...framed(
+					'h-full min-w-0 grow border-0 p-0',
+					box.input,
+					mono && styles.mono,
+					(empty || gliding) && styles.hidden,
+				)}
+			/>
+			{#if trail && !empty && (value ?? '') !== ''}<span
+					aria-hidden="true"
+					{...framed(
+						'pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-pre',
+						styles.echo,
+						mono && styles.mono,
+					)}
+				>
+					<span>{value ?? ''}</span><span {...stylex.attrs(styles.trail)}>{trail}</span>
+				</span>{/if}
+		</span>
 		{#if end && !empty}{@render end()}{/if}
 		{#if empty && vacant}<span
 				transition:glide={{ to: () => input?.getBoundingClientRect().left ?? 0, off: !glides }}
