@@ -4,12 +4,10 @@
 	 * on the same reveal and with the same `kept` reading, drawn as a row on the card's own ground.
 	 */
 	import * as stylex from '@stylexjs/stylex';
-	import ChevronRightIcon from '@tabler/icons-svelte-runes/icons/chevron-right';
 	import { Collapsible } from 'bits-ui';
 	import { tick, untrack, type Snippet } from 'svelte';
-	import Icon from '../../icon/src/icon.svelte';
+	import FoldChevron from '../../icon/src/fold-chevron.svelte';
 	import { reveal } from '@canmi/kit/motion';
-	import { duration } from '../../../scale/src/scale.stylex.js';
 	import { framed } from '../../../styles/src/framed.js';
 	import { headProps, selectable } from '../../../styles/src/selecting.js';
 	import { localKept } from '@canmi/kit/state/kept';
@@ -104,16 +102,6 @@
 
 	// What it holds starts where its head's words do, past the 16px chevron and its 4px gap.
 	const styles = stylex.create({
-		chevron: { color: 'var(--foreground-muted)' },
-		turn: {
-			transform: {
-				default: 'var(--turned, rotate(0deg))',
-				// Its own trigger's state alone, as an outer fold stands open around it.
-				':is([data-state=open] > *)': 'rotate(90deg)',
-			},
-			transitionProperty: 'transform',
-			transitionDuration: duration.base,
-		},
 		held: {
 			display: { default: 'var(--shown, none)' as 'none', ':is([data-settled] *)': 'flex' },
 		},
@@ -136,16 +124,7 @@
 						class="flex w-full min-w-0 cursor-pointer items-center gap-1 text-start"
 					>
 						{#snippet chevron()}
-							<span
-								style:--turned={kept === undefined || read
-									? undefined
-									: first
-										? 'var(--shut-turn, rotate(90deg))'
-										: 'var(--kept) rotate(90deg)'}
-								{...framed('flex shrink-0', styles.chevron, styles.turn)}
-							>
-								<Icon icon={ChevronRightIcon} size={16} />
-							</span>
+							<FoldChevron early={kept === undefined || read ? undefined : first} />
 						{/snippet}
 						{#if !trailing}{@render chevron()}{/if}
 						<span class={['flex min-w-0 items-center gap-3', !trailing && 'grow']}>

@@ -134,6 +134,11 @@
 			"svelte": "./dist/components/fields/src/text-input.svelte",
 			"default": "./dist/components/fields/src/text-input.svelte"
 		},
+		"./components/fold-chevron.svelte": {
+			"types": "./dist/components/icon/src/fold-chevron.svelte.d.ts",
+			"svelte": "./dist/components/icon/src/fold-chevron.svelte",
+			"default": "./dist/components/icon/src/fold-chevron.svelte"
+		},
 		"./components/icon-button.svelte": {
 			"types": "./dist/components/icon/src/icon-button.svelte.d.ts",
 			"svelte": "./dist/components/icon/src/icon-button.svelte",

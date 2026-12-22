@@ -6,12 +6,10 @@
 	 * One `kept` stands as it was left from the first frame, by ../../../styles/src/early.ts.
 	 */
 	import * as stylex from '@stylexjs/stylex';
-	import ChevronDownIcon from '@tabler/icons-svelte-runes/icons/chevron-down';
 	import { Collapsible } from 'bits-ui';
 	import { tick, untrack, type Snippet } from 'svelte';
-	import Icon from '../../icon/src/icon.svelte';
+	import FoldChevron from '../../icon/src/fold-chevron.svelte';
 	import { reveal } from '@canmi/kit/motion';
-	import { duration } from '../../../scale/src/scale.stylex.js';
 	import { framed } from '../../../styles/src/framed.js';
 	import { headProps, selectable } from '../../../styles/src/selecting.js';
 	import { localKept } from '@canmi/kit/state/kept';
@@ -104,15 +102,6 @@
 	});
 
 	const styles = stylex.create({
-		trigger: { color: 'var(--foreground-muted)' },
-		turn: {
-			transform: {
-				default: 'var(--turned, rotate(0deg))',
-				':is([data-state=open] *)': 'rotate(180deg)',
-			},
-			transitionProperty: 'transform',
-			transitionDuration: duration.base,
-		},
 		// held, shown by the space toggle until the section settles, then by whether it is laid.
 		held: {
 			display: { default: 'var(--shown, none)' as 'none', ':is([data-settled] *)': 'flex' },
@@ -147,15 +136,10 @@
 						<div
 							{...headProps(props)}
 							{@attach selectable}
-							{...framed(
-								'flex w-full cursor-pointer items-center justify-between gap-3',
-								styles.trigger,
-							)}
+							class="flex w-full cursor-pointer items-center justify-between gap-3"
 						>
 							<h2 {id} {...stylex.attrs(look.title)}>{title}</h2>
-							<span style="--turned: var(--kept) rotate(180deg)" {...stylex.attrs(styles.turn)}>
-								<Icon icon={ChevronDownIcon} size={18} />
-							</span>
+							<FoldChevron early={kept === undefined || read ? undefined : false} size={18} />
 						</div>
 					{/snippet}
 				</Collapsible.Trigger>

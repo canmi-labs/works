@@ -66,9 +66,15 @@ here on 2026-10-11.
 ## A fold turns its chevron down and up
 
 **A part that folds shows a chevron pointing down while shut and turns it to point up once open**,
-never a chevron pointing sideways, by the author's word on 2026-12-22: a foldable
-`settings/src/section.svelte` turns `chevron-down` half a turn, as a card folding its own record
-does.
+never a chevron pointing sideways, by the author's word on 2026-12-22. **It is drawn by
+`@canmi/design/components/fold-chevron.svelte` and by nothing else**, by the author's word on the same
+day, so no fold picks its own icon, angle or timing: it owns `chevron-down`, the half turn over
+`duration.base`, and in a head of words the muted foreground. Where the caller holds the state, as a
+card folding its own record by a button, `open` turns it, and it takes the button's color; left off,
+the trigger it stands directly in turns it by `data-state`, so an outer fold standing open turns no
+inner one, as a foldable `settings/src/section.svelte` and `settings/src/fold.svelte` draw it.
+`early`, how a kept fold was first drawn, lets the early script's flag stand over that state until
+the fold reads itself back -- "State before the first frame" below.
 
 ## A tooltip
 
