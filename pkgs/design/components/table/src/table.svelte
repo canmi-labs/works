@@ -23,8 +23,32 @@
 		glyph?: Snippet<[T]>;
 		/** What its head draws in place of its sorting words, as a box choosing every row. */
 		head?: Snippet;
-		/** What its head draws while `acting` stands, in its own track, as a switch for the chosen. */
-		acts?: Snippet;
+		/** What its head draws while rows are chosen, in its own track, as a switch for the chosen. */
+		acts?: Snippet<[Stage]>;
+	}
+
+	/**
+	 * Where a reader's choice stands, given to `acting` and a column's `acts`. `early` holds until
+	 * the choice is read back, the head's script marking what was kept; `eased` once a change is
+	 * the reader's own and motion is not stilled, so a restored choice is drawn at once.
+	 */
+	export interface Stage {
+		early: boolean;
+		eased: boolean;
+	}
+
+	/** Rows a reader may choose, a box each in the table's first column, kept as they change. */
+	export interface Choice<T> {
+		/** Where the choice is kept, `chosen.{key}` in the `reader` record, as the script reads. */
+		key: string;
+		/** The app's kept list under that name, as `localKept(`chosen.${key}`, [])` gives. */
+		kept: { readonly current: readonly string[]; set(next: string[]): void };
+		/** Whether a row may be chosen, every row where none is given. */
+		can?: (row: T) => boolean;
+		/** What a row that may not be chosen draws in its box's place, as a lock. */
+		fixed?: Snippet<[T]>;
+		/** A row's box's words for assistive technology, `Choose` and its key where none is given. */
+		named?: (row: T) => string;
 	}
 
 	/**
@@ -49,12 +73,13 @@
 	 * grid of the columns' tracks with every row a subgrid, so a column is as wide as its widest cell
 	 * and the room left stands evenly between; a narrower screen leaves columns out by `from`. The
 	 * order chosen is kept in the `reader` record, and the head's script orders the rows by their
-	 * ranks until the table settles. Given `opened`, a row opens in place on a press, one at once.
+	 * ranks until it settles. A row opens in place by `opened`, one at once; `choice` chooses rows.
 	 * spec/design/components.md, "A list of data is a table".
 	 */
 	import * as stylex from '@stylexjs/stylex';
-	import { onMount } from 'svelte';
-	import { slide } from 'svelte/transition';
+	import { onMount, untrack } from 'svelte';
+	import { SvelteSet } from 'svelte/reactivity';
+	import { fade, slide } from 'svelte/transition';
 	import ChevronDownIcon from '@tabler/icons-svelte-runes/icons/chevron-down';
 	import ChevronUpIcon from '@tabler/icons-svelte-runes/icons/chevron-up';
 	import Icon from '../../icon/src/icon.svelte';
@@ -68,7 +93,9 @@
 	import { framed } from '../../../styles/src/framed.js';
 	import { REPEATED } from '../../../styles/src/selecting.js';
 	import { localKept } from '@canmi/kit/state/kept';
-	import { revealing } from '@canmi/kit/motion';
+	import { revealing, stilled } from '@canmi/kit/motion';
+	import Pick from './pick.svelte';
+	import { goneFromChoice, restoredChoice, wholeChoice } from './choice.js';
 
 	let {
 		kept,
@@ -79,8 +106,8 @@
 		opened,
 		open = $bindable(),
 		acting,
-		choosing = true,
-		chosen,
+		choice,
+		picked = $bindable(new SvelteSet<string>()),
 	}: {
 		/** The table's own name in lowercase hyphenated words, its order kept under `sort.{kept}`. */
 		kept: string;
@@ -101,17 +128,14 @@
 		 */
 		open?: string;
 		/**
-		 * What the head draws past the columns given a head of their own, in place of the rest of
-		 * the head, as a count of the rows chosen and what to do with them; none draws the head.
+		 * What the head draws past the count of the rows chosen while any is, in place of the rest
+		 * of the head, as what to do with them.
 		 */
-		acting?: Snippet;
-		/**
-		 * Whether `acting` stands over the head, as while any row is chosen; until the table settles
-		 * the head's script shows it where rows are kept chosen.
-		 */
-		choosing?: boolean;
-		/** Where the rows chosen are kept, `chosen.{chosen}` in the `reader` record. */
-		chosen?: string;
+		acting?: Snippet<[Stage]>;
+		/** Rows a reader may choose, none where the table chooses nothing. */
+		choice?: Choice<T>;
+		/** The keys of the rows chosen, which a page reads for its acts. */
+		picked?: SvelteSet<string>;
 	} = $props();
 
 	/** Each open panel's body, for a shut to find its row by. */
@@ -152,6 +176,9 @@
 		turn(row);
 	};
 
+	/** How long a change to the choice fades in, the reader's own alone. */
+	const EASED = 150;
+
 	/** The widths a column may stand from, narrowest first, none standing at every one. */
 	const WIDTHS: readonly (From | undefined)[] = [undefined, 'md', 'lg', 'xl', '2xl', '3xl'];
 
@@ -170,13 +197,85 @@
 		stop: number;
 		cell?: Snippet<[T]>;
 		head?: Snippet;
-		acts?: Snippet;
+		acts?: Snippet<[Stage]>;
 		glyphs?: readonly Snippet<[T]>[];
 		merges?: readonly string[];
+		/** The box column `choice` draws, its head choosing every row. */
+		boxes?: boolean;
 	}
 
-	const drawn: readonly Drawn[] = $derived(
-		columns.flatMap((column): Drawn[] => {
+	/** The column the box column takes, none a page names its own by. */
+	const BOXES = 'chosen';
+	/** Whether a row may be chosen, every row where the choice says nothing. */
+	const can = (row: T) => choice?.can?.(row) ?? true;
+	/** The keys of the rows that may be chosen. */
+	const choosable = $derived(choice ? rows.filter(can).map(key) : []);
+	const choosing = $derived(picked.size > 0);
+	/** Where the choice is kept, apart from the object a page passes anew. */
+	const chosenName = $derived(choice?.key);
+	const keptChoice = $derived(choice?.kept);
+
+	/** The name whose kept choice `picked` stands for, none until the rows are read. */
+	let restored: string | undefined = $state();
+	/** Whether a change is the reader's own, the restore drawn at once and never eased. */
+	let lively = $state(false);
+	const stage: Stage = $derived({
+		early: chosenName !== undefined && restored !== chosenName,
+		eased: lively && !stilled(),
+	});
+	// A kept choice read back once the rows are, again as its name turns, those gone dropped.
+	$effect(() => {
+		const name = chosenName;
+		const held = keptChoice;
+		if (name === undefined || !held || rows.length === 0) return;
+		const keys = choosable;
+		untrack(() => {
+			if (restored === name) return;
+			lively = false;
+			picked.clear();
+			for (const one of restoredChoice(held.current, keys)) picked.add(one);
+			restored = name;
+			requestAnimationFrame(() => (lively = true));
+		});
+	});
+	// A chosen row gone, or no longer choosable, is no longer chosen.
+	$effect(() => {
+		const keys = choosable;
+		if (restored === undefined) return;
+		untrack(() => {
+			for (const one of goneFromChoice(picked, keys)) picked.delete(one);
+		});
+	});
+	// Kept as it changes once read back, so one name's choice never writes over another's.
+	$effect(() => {
+		const keys = [...picked];
+		const held = keptChoice;
+		if (held && restored !== undefined && restored === chosenName) untrack(() => held.set(keys));
+	});
+	/** Chooses every row that may be chosen, or none. */
+	function pickAll(on: boolean) {
+		picked.clear();
+		if (on) for (const one of choosable) picked.add(one);
+	}
+	const pick = (row: T, on: boolean) => (on ? picked.add(key(row)) : picked.delete(key(row)));
+	const whole = $derived(wholeChoice(picked.size, choosable.length));
+
+	/** The box column, first, the rows that may not be chosen last and the chosen first. */
+	const boxes: Drawn = {
+		key: BOXES,
+		label: '',
+		boxes: true,
+		order: (one: T, other: T) =>
+			Number(can(one)) - Number(can(other)) ||
+			Number(picked.has(key(one))) - Number(picked.has(key(other))),
+		width: 'max-content',
+		start: 0,
+		stop: WIDTHS.length,
+	};
+
+	const drawn: readonly Drawn[] = $derived([
+		...(choice ? [boxes] : []),
+		...columns.flatMap((column): Drawn[] => {
 			if (!('merges' in column)) {
 				return [{ ...column, start: WIDTHS.indexOf(column.from), stop: WIDTHS.length }];
 			}
@@ -192,7 +291,7 @@
 				...column.merges.map((one) => ({ ...one, start: until, stop: WIDTHS.length })),
 			];
 		}),
-	);
+	]);
 
 	/** Where the order chosen is kept, as the head's script reads it, `{column}.{up|down}`. */
 	const order = $derived(localKept(`sort.${kept}`, ''));
@@ -313,6 +412,11 @@
 		/** The same, by the rows kept chosen, as the head's script marks them until then. */
 		keptActs: { visibility: 'var(--acts, hidden)' as 'hidden' },
 		shown: { display: 'flex' },
+		/** The count of the rows chosen, at the acting head's start. */
+		count: { color: 'var(--foreground-default)' },
+		/** The count of rows kept chosen, as the head's script writes it, standing for the table's. */
+		keptCount: { '::before': { content: 'var(--chosen-count)' } },
+		keptDigits: { display: 'var(--chosen-digits, inline)' as 'inline' },
 		sorter: {
 			color: {
 				default: 'inherit',
@@ -420,12 +524,38 @@
 		column.stop < WIDTHS.length ? UNTIL[column.stop] : FROM[column.start];
 </script>
 
+{#snippet all()}
+	{#if choosable.length > 0}
+		<Pick
+			label="Choose every row"
+			checked={whole.checked}
+			indeterminate={whole.indeterminate}
+			early={stage.early ? 'all' : undefined}
+			choosable={choosable.length}
+			onchange={pickAll}
+		/>
+	{/if}
+{/snippet}
+
+{#snippet box(row: T)}
+	{#if can(row)}
+		<Pick
+			label={choice?.named?.(row) ?? `Choose ${key(row)}`}
+			checked={picked.has(key(row))}
+			early={stage.early ? 'row' : undefined}
+			onchange={(on) => pick(row, on)}
+		/>
+	{:else}
+		{@render choice?.fixed?.(row)}
+	{/if}
+{/snippet}
+
 <div data-card {...framed('overflow-x-auto rounded-card border', styles.frame)}>
 	<div
 		role="table"
 		aria-label={label}
 		data-table={kept}
-		data-chosen={chosen}
+		data-chosen={chosenName}
 		data-settled={settled || undefined}
 		{...framed('grid w-full justify-between', styles.grid)}
 		style:--tracks={tracks[0]}
@@ -438,7 +568,7 @@
 		<div role="rowgroup" class="col-span-full grid grid-cols-subgrid">
 			<div role="row" {...framed('relative col-span-full grid grid-cols-subgrid', styles.head)}>
 				{#each drawn as column (column.key)}
-					{@const covered = acting !== undefined && !column.head}
+					{@const covered = choice !== undefined && !column.head && !column.boxes}
 					<div
 						role="columnheader"
 						aria-sort={sorting(column) ? (down ? 'descending' : 'ascending') : undefined}
@@ -453,7 +583,7 @@
 						)}
 						style:--covered={covered && !choosing && !settled ? 'var(--acting) hidden' : undefined}
 					>
-						{#if column.acts && acting && (choosing || !settled)}
+						{#if column.acts && choice && (choosing || !settled)}
 							<div
 								{...framed(
 									'absolute inset-0 flex min-w-0 items-center',
@@ -462,10 +592,12 @@
 								)}
 								style:--acts={choosing ? undefined : 'var(--acting) visible'}
 							>
-								{@render column.acts()}
+								{@render column.acts(stage)}
 							</div>
 						{/if}
-						{#if column.head}
+						{#if column.boxes}
+							{@render all()}
+						{:else if column.head}
 							{@render column.head()}
 						{:else}<button
 								type="button"
@@ -488,12 +620,12 @@
 							</button>{/if}
 					</div>
 				{/each}
-				{#if acting && (choosing || !settled)}
+				{#if choice && (choosing || !settled)}
 					<!-- Over the heads past those kept, which still size their tracks, held unseen. -->
 					<!-- Passing the pointer through but at its own parts, to a column's acts beneath. -->
 					<div
 						role="columnheader"
-						style:grid-column="{drawn.filter((column) => column.head).length + 1} / -1"
+						style:grid-column="{drawn.filter((column) => column.head || column.boxes).length + 1} / -1"
 						style:--shown={choosing ? undefined : 'var(--acting) flex'}
 						{...framed(
 							'pointer-events-none absolute inset-0 h-10 min-w-0 items-center gap-3 px-4 last:pe-5 *:pointer-events-auto',
@@ -501,7 +633,14 @@
 							choosing ? styles.shown : styles.keptWay,
 						)}
 					>
-						{@render acting()}
+						<!-- The count kept, as the head's script writes it, until the table reads it back. -->
+						<span in:fade={{ duration: stage.eased ? EASED : 0 }} {...framed('', styles.count)}>
+							<span {...stylex.attrs(stage.early && styles.keptCount)}>
+								<span {...stylex.attrs(stage.early && styles.keptDigits)}>{picked.size}</span>
+							</span>
+							of {choosable.length} selected
+						</span>
+						{@render acting?.(stage)}
 					</div>
 				{/if}
 			</div>
@@ -537,7 +676,9 @@
 								standing(column),
 							)}
 						>
-							{#if column.glyphs}
+							{#if column.boxes}
+								{@render box(row)}
+							{:else if column.glyphs}
 								<span class="flex items-center gap-2">
 									{#each column.glyphs as glyph, at (at)}{@render glyph(row)}{/each}
 								</span>

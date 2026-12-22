@@ -38,6 +38,7 @@ export default defineConfig({
 		'components/icon/src/optics.ts',
 		'components/notes/src/notify.svelte.ts',
 		'components/settings/src/look.ts',
+		'components/table/src/choice.ts',
 		'contract/src/index.ts',
 		'layouts/shell/src/folding.ts',
 		'layouts/shell/src/morph.ts',
@@ -94,6 +95,7 @@ export default defineConfig({
 		{ from: 'components/settings/src/pair.svelte', to: 'dist/components/settings/src' },
 		{ from: 'components/settings/src/section.svelte', to: 'dist/components/settings/src' },
 		{ from: 'components/table/src/panel-foot.svelte', to: 'dist/components/table/src' },
+		{ from: 'components/table/src/pick.svelte', to: 'dist/components/table/src' },
 		{ from: 'components/table/src/table.svelte', to: 'dist/components/table/src' },
 		{
 			from: 'components/theme-scope/src/theme-scope.svelte',

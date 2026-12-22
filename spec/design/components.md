@@ -291,16 +291,34 @@ ground and rule at the page's full width. A row holding no value in the column s
 way, and rows holding the same keep the order given either way. A card of rows stays for settings, a
 thing to switch or press in each.
 
-**A column given `head` draws it in place of its sorting words**, by the author's word on
-2026-12-22, as a box choosing every row stands in the head of the column of boxes choosing each. **A
-table given `acting` draws it over the rest of the head** while `choosing`, as a count of the rows
-chosen and their Delete, the heads under it held unseen so no column moves, and the sorting words
-back once none is chosen. **The rows chosen are the reader's, kept as `chosen.{chosen}` in the
-`reader` record** by the app, one list a table and what it holds, by the author's word on
-2026-12-22: each row carries its key as `data-row`, and until the table settles the head's script
-marks the rows kept chosen and shows `acting` over the head. **A column given `acts` draws them in
-its own head while `acting` stands**, inset as its head is, so a switch for the chosen stands under
-the rows' own, `acting` passing the pointer through but at its own parts.
+**A table given `choice` lets a reader choose its rows**, by the author's word on 2026-12-22: a
+column of boxes stands first, `pick.svelte`, a box in each row that may be chosen and one in the
+head choosing every such row, ticked where all are and mixed where some, and a press anywhere in a
+box's cell chooses and never opens the row. `Choice` names where the choice is kept, `key`, and the
+app's kept list there, `kept`, as ``localKept(`chosen.${key}`, [])`` of `@canmi/kit/state/kept`
+gives it; `can` says whether a row may be chosen, every row where none is given, and a row that may
+not draws `fixed` in its box's place, as a lock, standing last when the boxes sort; `named` gives a
+box its words for assistive technology, `Choose` and the row's key where none is given. **The keys
+chosen are `picked`**, a `SvelteSet` a page binds and reads for what it does to them. `Choice` and
+`Stage` are types of `table.svelte`'s module, beside `Column` and `Merged`.
+
+**The rows chosen are the reader's, kept as `chosen.{key}` in the `reader` record** by the app, one
+list a table and what it holds, by the author's word on 2026-12-22: read back once the rows are,
+those gone or no longer choosable dropped, and kept as they change once read, so one name's choice
+never writes over another's. `choice.ts` holds what reads it back, apart from the table drawing it.
+Each row carries its key as `data-row` and the table the choice's key as `data-chosen`, and until
+the table settles the head's script marks the rows kept chosen, their count and the box choosing
+every row, "State before the first frame", below.
+
+**While any row is chosen the head says how many**, as `2 of 5 selected`, over the rest of the head
+and followed by `acting`, as the chosen rows' Delete, the heads under it held unseen so no column
+moves, and the sorting words back once none is chosen. **A column given `acts` draws them in its own
+head while rows are chosen**, inset as its head is, so a switch for the chosen stands under the
+rows' own, the count passing the pointer through but at its own parts. `acting` and `acts` are each
+given a `Stage`: `early` until the kept choice is read back, as the head's script marks it, and
+`eased` once a change is the reader's own and motion is not stilled, so a restored choice is drawn
+at once and a reader's own change fades in. **A column given `head` draws it in place of its sorting
+words.**
 
 **A row of a table given `opened` opens in place on a press**, by the author's word on 2026-12-20:
 its panel stands under it across every column, ruled from the row, opened on the reveal and one
@@ -343,7 +361,7 @@ that script, `key` the `localStorage` name the app's `reader` record is kept und
 it in its head, as the console's own head script runs beside it. It writes CSS for each part until
 the part marks itself `data-settled`: `--kept`, or `--shut` and `--shut-turn`, on the `data-kept` a
 flag names, and for a kept order its rows' `order` by their ranks and `--sorted` with its way on the
-sorting head, and for rows kept chosen, a list of keys under `chosen.{chosen}`, `--acting` with
+sorting head, and for rows kept chosen, a list of keys under `chosen.{key}`, `--acting` with
 their count as `--chosen-count` on the table, `--chosen` on each row and `--chosen-all` or
 `--chosen-some` on the box choosing every row by its `data-choosable` count, and `--chosen-marked`
 where a chosen row holds a `data-chosen-mark`, with `--chosen-off` and `--chosen-on` as `none` where
