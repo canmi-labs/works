@@ -107,9 +107,13 @@ How the server stores them is the app's.
 
 ## A reload is held until its answers show
 
-**A reload the server drew whole is marked `data-served` and never held**; a reload of a page that
-read a live facet before, with answers on disk, is held unseen by the head's `holdScript` until the
-page has hydrated, the disk is read back and the kept answers are drawn, its scroll place set in the
-same lift, and the script lifts the hold after `HOLD_CAP_MS` whatever happens. The paths whose loads
+**A reload the server drew whole is marked `data-served` and never held**, whole where its render
+drew no live part with nothing kept, every one it asked found kept or none asked, by the author's
+word on 2026-12-22. `fillDrawn` marks any other `data-lacking` with the asks it drew so, and a
+reload of a page that read a live facet before is held unseen by the head's `holdScript` only where
+the cache on disk holds an answer for one of them, until the page has hydrated, the disk is read
+back and the kept answers are drawn, its scroll place set in the same lift; the script lifts the
+hold after `HOLD_CAP_MS` whatever happens. A page the disk can draw no more of than the server did
+is never hidden. The paths whose loads
 read a live facet are kept as `live.paths` in the app's `reader` record, through
 `@canmi/kit/state/kept`.

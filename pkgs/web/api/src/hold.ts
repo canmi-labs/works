@@ -3,16 +3,19 @@
  * so its first frame already holds them and no shell flashes first. The head's script holds the
  * main area where the cache on disk parses and the page read a live facet before, and lifts itself
  * after `HOLD_CAP_MS` whatever happens; the client lifts it once the kept answers are drawn, the
- * scroll place set first. A document the server drew whole from its kept answers, ./kept.ts, is
- * marked `SERVED` and never held. See spec/web/api.md, "A reload is held until its answers show".
+ * scroll place set first, never where the server drew it whole or the disk holds none it lacked.
+ * See ./kept.ts, and spec/web/api.md, "A reload is held until its answers show".
  */
 import { tick } from 'svelte';
 import { keptReader } from '@canmi/kit/state/kept';
+import type { KeptAsk } from './kept.ts';
 
 /** The mark on the document while the main area is held. */
 export const HOLD = 'data-holding';
 /** The mark on a document whose every live part the server drew from a kept answer. */
 export const SERVED = 'data-served';
+/** The mark on any other document, the live parts it drew with nothing kept as their asks' JSON. */
+export const LACKING = 'data-lacking';
 /** How long the head's script holds the page at most, so a fault never leaves it hidden. */
 export const HOLD_CAP_MS = 1500;
 /** Where the `reader` record keeps the paths whose loads read a live facet, newest first. */
@@ -21,8 +24,8 @@ export const LIVE_PATHS = 'live.paths';
 export const LIVE_PATHS_KEPT = 50;
 
 /**
- * The script the head runs before the first frame, reading the `reader` record kit keeps and the
- * cache kept on disk under `cacheKey` itself.
+ * The script the head runs first, reading kit's `reader` record and the disk's cache at `cacheKey`,
+ * an answer matching a lacking ask by its facet and `paramsKey`, its key as `keyOf` writes it.
  */
 export function holdScript(cacheKey: string): string {
 	return (
@@ -35,7 +38,13 @@ export function holdScript(cacheKey: string): string {
 		'];if(!Array.isArray(r)||r.indexOf(location.pathname)<0)return;' +
 		'var c=JSON.parse(localStorage.getItem(' +
 		JSON.stringify(cacheKey) +
-		')||"null");if(!c||!c.clientState||!(c.clientState.queries||[]).length)return;' +
+		')||"null"),q=c&&c.clientState&&c.clientState.queries||[];if(!q.length)return;' +
+		'var l=d.getAttribute(' +
+		JSON.stringify(LACKING) +
+		');if(l!==null){var a=JSON.parse(l),k=function(p){var o={};' +
+		'Object.keys(p||{}).sort().forEach(function(n){o[n]=String(p[n])});return JSON.stringify(o)};' +
+		'if(!q.some(function(e){var y=e.queryKey||[];return a.some(function(x){' +
+		'return x[0]===y[0]&&x[1]===k(y[2])})}))return}' +
 		'd.setAttribute(' +
 		JSON.stringify(HOLD) +
 		',"");setTimeout(function(){d.removeAttribute(' +
@@ -46,9 +55,15 @@ export function holdScript(cacheKey: string): string {
 	);
 }
 
-/** Marks `html` as drawn whole from the server's kept answers, where `whole`. */
-export const fillServed = (html: string, whole: boolean): string =>
-	whole ? html.replace('<html', `<html ${SERVED}`) : html;
+/**
+ * Marks `html` as drawn whole where its render drew no live part with nothing kept, `lacking` none,
+ * and otherwise with the asks of those it lacked.
+ */
+export function fillDrawn(html: string, lacking: readonly KeptAsk[]): string {
+	if (lacking.length === 0) return html.replace('<html', `<html ${SERVED}`);
+	const asks = JSON.stringify(lacking).replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+	return html.replace('<html', `<html ${LACKING}="${asks}"`);
+}
 
 /** Keeps `path` among those whose loads read a live facet, the page's own where none is named. */
 export function readsLive(named?: string): void {

@@ -2,17 +2,21 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { record } from '@canmi/kit/behavior/state';
 import { keepLocalIn } from '@canmi/kit/state/kept';
-import { fillServed, HOLD, holdScript, LIVE_PATHS, readsLive, SERVED } from './hold.ts';
+import { fillDrawn, HOLD, holdScript, LACKING, LIVE_PATHS, readsLive, SERVED } from './hold.ts';
+import { paramsKey } from './kept.ts';
 
 const reader = record('state', []);
 keepLocalIn(reader);
 
-/** A page at `path` whose storage holds `items`, its root's marks kept. */
-function pageAt(path: string, items: Record<string, string>, served = false) {
-	const marks = new Set<string>(served ? [SERVED] : []);
+/** A page at `path` whose storage holds `items`, its root's marks kept, served or lacking asks. */
+function pageAt(path: string, items: Record<string, string>, drawn: boolean | string = false) {
+	const marks = new Map<string, string>(
+		drawn === true ? [[SERVED, '']] : typeof drawn === 'string' ? [[LACKING, drawn]] : [],
+	);
 	const root = {
 		hasAttribute: (name: string) => marks.has(name),
-		setAttribute: (name: string) => marks.add(name),
+		getAttribute: (name: string) => marks.get(name) ?? null,
+		setAttribute: (name: string, value: string) => marks.set(name, value),
 		removeAttribute: (name: string) => marks.delete(name),
 	};
 	const storage = {
@@ -59,9 +63,30 @@ describe('the hold', () => {
 		expect(empty.marks.has(HOLD)).toBe(false);
 	});
 
-	it('marks a document the server drew whole', () => {
-		expect(fillServed('<html lang="en">', true)).toBe(`<html ${SERVED} lang="en">`);
-		expect(fillServed('<html lang="en">', false)).toBe('<html lang="en">');
+	it('holds a page that lacked a part only where the disk holds an answer for it', () => {
+		const state = JSON.stringify({ version: 1, [LIVE_PATHS]: ['/zones'] });
+		const parameters = { tenant: 'sample', kind: 'zone' };
+		const cache = JSON.stringify({
+			clientState: { queries: [{ queryKey: ['items', 'scope', parameters] }] },
+		});
+		const held = pageAt(
+			'/zones',
+			{ state, cache },
+			JSON.stringify([['items', paramsKey(parameters)]]),
+		);
+		run(held.root, held.storage, '/zones');
+		expect(held.marks.has(HOLD)).toBe(true);
+		const other = paramsKey({ tenant: 'other', kind: 'zone' });
+		const missed = pageAt('/zones', { state, cache }, JSON.stringify([['items', other]]));
+		run(missed.root, missed.storage, '/zones');
+		expect(missed.marks.has(HOLD)).toBe(false);
+	});
+
+	it('marks a document the server drew whole, and one it did not with what it lacked', () => {
+		expect(fillDrawn('<html lang="en">', [])).toBe(`<html ${SERVED} lang="en">`);
+		expect(fillDrawn('<html lang="en">', [['items', '{"a":"&"}']])).toBe(
+			`<html ${LACKING}="[[&quot;items&quot;,&quot;{\\&quot;a\\&quot;:\\&quot;&amp;\\&quot;}&quot;]]" lang="en">`,
+		);
 	});
 
 	it('keeps the paths that read a live facet, newest first, once each', () => {
