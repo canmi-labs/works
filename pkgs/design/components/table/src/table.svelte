@@ -76,6 +76,7 @@
 		key,
 		opened,
 		open = $bindable(),
+		acting,
 	}: {
 		/** The table's own name in lowercase hyphenated words, its order kept under `sort.{kept}`. */
 		kept: string;
@@ -95,6 +96,11 @@
 		 * reads it, as the address, so a reload draws the row open from its first frame.
 		 */
 		open?: string;
+		/**
+		 * What the head draws past the columns given a head of their own, in place of the rest of
+		 * the head, as a count of the rows chosen and what to do with them; none draws the head.
+		 */
+		acting?: Snippet;
 	} = $props();
 
 	/** Each open panel's body, for a shut to find its row by. */
@@ -407,7 +413,7 @@
 	>
 		<div role="rowgroup" class="col-span-full grid grid-cols-subgrid">
 			<div role="row" {...framed('col-span-full grid grid-cols-subgrid', styles.head)}>
-				{#each drawn as column (column.key)}
+				{#each acting ? drawn.filter((column) => column.head) : drawn as column (column.key)}
 					<div
 						role="columnheader"
 						aria-sort={sorting(column) ? (down ? 'descending' : 'ascending') : undefined}
@@ -442,6 +448,14 @@
 							</button>{/if}
 					</div>
 				{/each}
+				{#if acting}
+					<div
+						role="columnheader"
+						class="col-end-[-1] flex h-10 min-w-0 items-center gap-3 px-4 last:pe-5"
+					>
+						{@render acting()}
+					</div>
+				{/if}
 			</div>
 		</div>
 		<div role="rowgroup" class="col-span-full grid grid-cols-subgrid">

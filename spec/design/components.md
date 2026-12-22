@@ -290,7 +290,9 @@ way, and rows holding the same keep the order given either way. A card of rows s
 thing to switch or press in each.
 
 **A column given `head` draws it in place of its sorting words**, by the author's word on
-2026-12-22, as a box choosing every row stands in the head of the column of boxes choosing each.
+2026-12-22, as a box choosing every row stands in the head of the column of boxes choosing each. **A
+table given `acting` draws it across the rest of the head** while the app gives it, as a count of
+the rows chosen and their Delete, the sorting words back once none is chosen.
 
 **A row of a table given `opened` opens in place on a press**, by the author's word on 2026-12-20:
 its panel stands under it across every column, ruled from the row, opened on the reveal and one
