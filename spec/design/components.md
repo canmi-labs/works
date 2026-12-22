@@ -101,7 +101,8 @@ in its own parts and shares `state/zones` alone, by the author's word on 2026-12
 edge, always drawn, in a room of its own the rows' washes stop short of, its ends clear of the round
 corners. The list stands its inset within the panel at both ends, and `scrolling.cut` cuts a row
 passing either end in the row's own rounded shape, so its wash closes as it goes and never meets the
-panel's edge. A timezone choice and the console's organization switch draw it.
+panel's edge. A timezone choice draws it; the console's switches show their bar only while the list
+moves, by the author's word on 2026-12-22.
 
 ## An error page
 
