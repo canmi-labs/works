@@ -27,12 +27,23 @@ const CHOSEN = [
 ].join('');
 
 /**
- * The script reading the record kept in `localStorage` under `key`, as the app's `reader` is, and
- * writing a rule for its true flags, one for its false and one per kept order; a key's quotes and
- * backslashes are dropped and an order is read only as letters, so nothing kept closes a selector.
+ * The appender every early part writes through, into one `<style id="early">` made where missing.
+ * spec/design/components.md, "State before the first frame".
+ */
+export const EARLY_STYLE =
+	'var earlyStyle=function(t){var e=document.getElementById("early");if(!e){e=document.createElement("style");' +
+	'e.id="early";document.head.appendChild(e)}e.append(t)};';
+
+/** A call writing the rule text `expression` evaluates to through `EARLY_STYLE`'s appender. */
+export const writeEarly = (expression: string): string => `earlyStyle(${expression})`;
+
+/**
+ * The script reading the `reader` record kept in `localStorage` under `key` and writing its flags'
+ * and orders' rules through the appender it declares, so nothing kept closes a selector.
  */
 export function earlyScript(key: string): string {
 	return (
+		EARLY_STYLE +
 		'(function(){try{var s=JSON.parse(localStorage.getItem(' +
 		JSON.stringify(key) +
 		')||"{}"),r=[],f=[],o="",q,m,c,i,j;for(var k in s){if(s[k]===true||s[k]===false){' +
@@ -44,7 +55,8 @@ export function earlyScript(key: string): string {
 		'}' +
 		'var t=o;if(r.length)t+=r.join(",")+"{--kept: ;}";' +
 		'if(f.length)t+=f.join(",")+"{--shut:none;--shut-turn:none;}";' +
-		'if(t){var e=document.createElement("style");e.textContent=t;document.head.appendChild(e)}' +
+		'if(t)' +
+		writeEarly('t') +
 		'}catch(e){}})()'
 	);
 }

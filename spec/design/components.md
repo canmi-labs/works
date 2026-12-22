@@ -380,7 +380,11 @@ their count as `--chosen-count` on the table, `--chosen` on each row and `--chos
 where a chosen row holds a `data-chosen-mark`, with `--chosen-off` and `--chosen-on` as `none` where
 one is marked `off`. A key's quotes and backslashes are dropped, and an order is read only as
 letters, so nothing kept closes a selector. An app without it draws each part at its default first,
-and in its kept state once the page has loaded.
+and in its kept state once the page has loaded. **The head holds one style element, `<style
+id="early">`**: every early rule, design's and an app's own, is written through the one appender
+`EARLY_STYLE` declares, `earlyStyle(text)`, called as `writeEarly(expression)`, which adds the text
+to that element and makes it only where the page holds none, so an app's `app.html` places it above
+its script, and no part makes a style element of its own.
 
 ## A pill says a word about a thing
 

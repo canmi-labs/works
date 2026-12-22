@@ -9,12 +9,18 @@ function rulesFor(state: Record<string, unknown>): string | undefined {
 	const localStorage = {
 		getItem: (key: string) => (asked.push(key), JSON.stringify(state)),
 	};
+	const made: string[] = [];
 	const document = {
-		createElement: () => ({ textContent: '' }),
-		head: { appendChild: (node: { textContent: string }) => written.push(node.textContent) },
+		getElementById: () => undefined,
+		createElement: (tag: string) => (
+			made.push(tag),
+			{ append: (text: string) => written.push(text) }
+		),
+		head: { appendChild: () => undefined },
 	};
 	new Function('localStorage', 'document', earlyScript('state'))(localStorage, document);
 	expect(asked).toEqual(['state']);
+	expect(made).toEqual(written.length ? ['style'] : []);
 	return written[0];
 }
 
@@ -92,6 +98,20 @@ describe("the head's script", () => {
 		expect(rulesFor({ 'chosen.records': [] })).toBeUndefined();
 		expect(rulesFor({ 'chosen.rec"ords': ['ok'] })).toBeUndefined();
 		expect(rulesFor({ 'chosen.records': 'ok' })).toBeUndefined();
+	});
+
+	it("adds its rules to the head's early style element where it stands, making none", () => {
+		const written: string[] = [];
+		const made: string[] = [];
+		const early = { append: (text: string) => written.push(text) };
+		const document = {
+			getElementById: (id: string) => (id === 'early' ? early : undefined),
+			createElement: (tag: string) => made.push(tag),
+		};
+		const localStorage = { getItem: () => JSON.stringify({ fold: true }) };
+		new Function('localStorage', 'document', earlyScript('state'))(localStorage, document);
+		expect(written).toEqual(['[data-kept="fold"]:not([data-settled]){--kept: ;}']);
+		expect(made).toEqual([]);
 	});
 
 	it('writes nothing for a record holding none of it', () => {
