@@ -63,6 +63,13 @@ because a slanted line smoothed over its neighbors reads thinner than a straight
 first for the console's map card and timeline tip, decided with the author on 2026-10-10, and moved
 here on 2026-10-11.
 
+## A fold turns its chevron down and up
+
+**A part that folds shows a chevron pointing down while shut and turns it to point up once open**,
+never a chevron pointing sideways, by the author's word on 2026-12-22: a foldable
+`settings/src/section.svelte` turns `chevron-down` half a turn, as a card folding its own record
+does.
+
 ## A tooltip
 
 **A tooltip, `@canmi/design/components/tooltip.svelte`, stands in the theme, never inverted**: on the

@@ -6,7 +6,7 @@
 	 * One `kept` stands as it was left from the first frame, by ../../../styles/src/early.ts.
 	 */
 	import * as stylex from '@stylexjs/stylex';
-	import ChevronRightIcon from '@tabler/icons-svelte-runes/icons/chevron-right';
+	import ChevronDownIcon from '@tabler/icons-svelte-runes/icons/chevron-down';
 	import { Collapsible } from 'bits-ui';
 	import { tick, untrack, type Snippet } from 'svelte';
 	import Icon from '../../icon/src/icon.svelte';
@@ -108,7 +108,7 @@
 		turn: {
 			transform: {
 				default: 'var(--turned, rotate(0deg))',
-				':is([data-state=open] *)': 'rotate(90deg)',
+				':is([data-state=open] *)': 'rotate(180deg)',
 			},
 			transitionProperty: 'transform',
 			transitionDuration: duration.base,
@@ -153,8 +153,8 @@
 							)}
 						>
 							<h2 {id} {...stylex.attrs(look.title)}>{title}</h2>
-							<span style="--turned: var(--kept) rotate(90deg)" {...stylex.attrs(styles.turn)}>
-								<Icon icon={ChevronRightIcon} size={18} />
+							<span style="--turned: var(--kept) rotate(180deg)" {...stylex.attrs(styles.turn)}>
+								<Icon icon={ChevronDownIcon} size={18} />
 							</span>
 						</div>
 					{/snippet}
