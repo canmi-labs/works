@@ -449,9 +449,11 @@
 					</div>
 				{/each}
 				{#if acting}
+					<!-- From after the heads kept to the last line, its words sizing no track. -->
 					<div
 						role="columnheader"
-						class="col-end-[-1] flex h-10 min-w-0 items-center gap-3 px-4 last:pe-5"
+						style:grid-column="{drawn.filter((column) => column.head).length + 1} / -1"
+						class="flex h-10 min-w-0 items-center gap-3 px-4 [contain:inline-size] last:pe-5"
 					>
 						{@render acting()}
 					</div>
