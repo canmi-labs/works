@@ -34,7 +34,8 @@
 		if (armed && box) held = box.offsetWidth;
 	});
 
-	// Each word's own width, both laid in one cell so either is measured while the other shows.
+	// Each word's own width, both drawn so either is measured while the other shows.
+	// The unseen one stands out of flow, so the first frame is as wide as the words it shows.
 	let own = $state(0);
 	let asked = $state(0);
 	const shown = $derived(armed ? asked : own);
@@ -56,21 +57,21 @@
 {#if eased}
 	<span
 		{...framed(
-			'inline-grid justify-items-start overflow-hidden whitespace-nowrap',
+			'relative inline-grid justify-items-start overflow-hidden whitespace-nowrap',
 			styles.eased,
 			shown > 0 && styles.wide(shown),
 		)}
 	>
 		<span
 			bind:offsetWidth={own}
-			class={['col-start-1 row-start-1', armed && 'invisible']}
+			class={['col-start-1 row-start-1', armed && 'invisible absolute start-0 top-0']}
 			aria-hidden={armed}
 		>
 			{@render children()}
 		</span>
 		<span
 			bind:offsetWidth={asked}
-			class={['col-start-1 row-start-1', !armed && 'invisible']}
+			class={['col-start-1 row-start-1', !armed && 'invisible absolute start-0 top-0']}
 			aria-hidden={!armed}
 		>
 			{words}

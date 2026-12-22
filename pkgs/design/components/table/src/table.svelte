@@ -23,6 +23,8 @@
 		glyph?: Snippet<[T]>;
 		/** What its head draws in place of its sorting words, as a box choosing every row. */
 		head?: Snippet;
+		/** What its head draws while `acting` stands, in its own track, as a switch for the chosen. */
+		acts?: Snippet;
 	}
 
 	/**
@@ -77,6 +79,8 @@
 		opened,
 		open = $bindable(),
 		acting,
+		choosing = true,
+		chosen,
 	}: {
 		/** The table's own name in lowercase hyphenated words, its order kept under `sort.{kept}`. */
 		kept: string;
@@ -101,6 +105,13 @@
 		 * the head, as a count of the rows chosen and what to do with them; none draws the head.
 		 */
 		acting?: Snippet;
+		/**
+		 * Whether `acting` stands over the head, as while any row is chosen; until the table settles
+		 * the head's script shows it where rows are kept chosen.
+		 */
+		choosing?: boolean;
+		/** Where the rows chosen are kept, `chosen.{chosen}` in the `reader` record. */
+		chosen?: string;
 	} = $props();
 
 	/** Each open panel's body, for a shut to find its row by. */
@@ -159,6 +170,7 @@
 		stop: number;
 		cell?: Snippet<[T]>;
 		head?: Snippet;
+		acts?: Snippet;
 		glyphs?: readonly Snippet<[T]>[];
 		merges?: readonly string[];
 	}
@@ -290,6 +302,17 @@
 		kept: { color: 'var(--sorted) var(--foreground-strong)' },
 		/** A chevron drawn by the order kept until then, shown where its way is marked. */
 		keptWay: { display: 'var(--shown, none)' as 'none' },
+		/** The heads `acting` stands over, unseen while it does. */
+		covered: { visibility: 'hidden' },
+		/** The same, by the rows kept chosen, as the head's script marks them until then. */
+		keptCovered: { visibility: 'var(--covered, visible)' as 'visible' },
+		/** The head drawn over the others, both its lines named as a positioned item's must be. */
+		acting: { gridRow: '1 / 2' },
+		/** A column's own acts over its words, inset as its head is, seen while `acting` stands. */
+		acts: { paddingInline: 'inherit', visibility: 'visible' },
+		/** The same, by the rows kept chosen, as the head's script marks them until then. */
+		keptActs: { visibility: 'var(--acts, hidden)' as 'hidden' },
+		shown: { display: 'flex' },
 		sorter: {
 			color: {
 				default: 'inherit',
@@ -402,6 +425,7 @@
 		role="table"
 		aria-label={label}
 		data-table={kept}
+		data-chosen={chosen}
 		data-settled={settled || undefined}
 		{...framed('grid w-full justify-between', styles.grid)}
 		style:--tracks={tracks[0]}
@@ -412,19 +436,35 @@
 		style:--tracks-3xl={tracks[5]}
 	>
 		<div role="rowgroup" class="col-span-full grid grid-cols-subgrid">
-			<div role="row" {...framed('col-span-full grid grid-cols-subgrid', styles.head)}>
-				{#each acting ? drawn.filter((column) => column.head) : drawn as column (column.key)}
+			<div role="row" {...framed('relative col-span-full grid grid-cols-subgrid', styles.head)}>
+				{#each drawn as column (column.key)}
+					{@const covered = acting !== undefined && !column.head}
 					<div
 						role="columnheader"
 						aria-sort={sorting(column) ? (down ? 'descending' : 'ascending') : undefined}
 						data-sorts={[column.key, ...(column.merges ?? [])].join(' ')}
 						{...framed(
-							`h-10 min-w-0 items-center px-4 font-medium first:ps-5 last:pe-5 ${REPEATED} ${placed(column)}`,
+							`h-10 min-w-0 items-center px-4 font-medium first:ps-5 last:pe-5 ${REPEATED} ${placed(column)} ${column.acts ? 'relative' : ''}`,
 							!settled && styles.kept,
 							sorting(column) && styles.sorting,
 							standing(column),
+							covered && choosing && styles.covered,
+							covered && !choosing && !settled && styles.keptCovered,
 						)}
+						style:--covered={covered && !choosing && !settled ? 'var(--acting) hidden' : undefined}
 					>
+						{#if column.acts && acting && (choosing || !settled)}
+							<div
+								{...framed(
+									'absolute inset-0 flex min-w-0 items-center',
+									styles.acts,
+									!choosing && styles.keptActs,
+								)}
+								style:--acts={choosing ? undefined : 'var(--acting) visible'}
+							>
+								{@render column.acts()}
+							</div>
+						{/if}
 						{#if column.head}
 							{@render column.head()}
 						{:else}<button
@@ -448,12 +488,18 @@
 							</button>{/if}
 					</div>
 				{/each}
-				{#if acting}
-					<!-- From after the heads kept to the last line, its words sizing no track. -->
+				{#if acting && (choosing || !settled)}
+					<!-- Over the heads past those kept, which still size their tracks, held unseen. -->
+					<!-- Passing the pointer through but at its own parts, to a column's acts beneath. -->
 					<div
 						role="columnheader"
 						style:grid-column="{drawn.filter((column) => column.head).length + 1} / -1"
-						class="flex h-10 min-w-0 items-center gap-3 px-4 [contain:inline-size] last:pe-5"
+						style:--shown={choosing ? undefined : 'var(--acting) flex'}
+						{...framed(
+							'pointer-events-none absolute inset-0 h-10 min-w-0 items-center gap-3 px-4 last:pe-5 *:pointer-events-auto',
+							styles.acting,
+							choosing ? styles.shown : styles.keptWay,
+						)}
 					>
 						{@render acting()}
 					</div>
@@ -464,7 +510,7 @@
 			{#each shown as row (key(row))}
 				<div
 					role="row"
-					data-row
+					data-row={key(row)}
 					style={rankStyle(row)}
 					tabindex={opened ? 0 : undefined}
 					aria-expanded={opened ? open === key(row) : undefined}

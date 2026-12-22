@@ -54,6 +54,46 @@ describe("the head's script", () => {
 		);
 	});
 
+	it('marks a table its kept chosen rows, their count and a box choosing them all or some', () => {
+		const at = '[data-chosen="records.z1"]:not([data-settled])';
+		expect(rulesFor({ 'chosen.records.z1': ['a1', 'b2'] })).toBe(
+			`${at}{--acting: ;--chosen-count:"2";--chosen-digits:none;}` +
+				`${at} [data-choosable="2"]{--chosen-all: ;}` +
+				`${at} [data-choosable]:not([data-choosable="2"]){--chosen-some: ;}` +
+				`${at} [data-row="a1"],${at} [data-row="b2"]{--chosen: ;}` +
+				`${at}:has(:is([data-row="a1"],[data-row="b2"]) [data-chosen-mark]){--chosen-marked: ;}` +
+				`${at}:has(:is([data-row="a1"],[data-row="b2"]) [data-chosen-mark="off"])` +
+				'{--chosen-off: ;--chosen-on:none;}',
+		);
+	});
+
+	it('reads a chosen list beside a kept order', () => {
+		const written = rulesFor({ 'sort.records': 'name.up', 'chosen.records': ['ok'] });
+		expect(written).toContain(
+			'[data-table="records"]:not([data-settled]) [data-row]{order:var(--o-name)}',
+		);
+		expect(written).toContain(
+			'[data-chosen="records"]:not([data-settled]) [data-row="ok"]{--chosen: ;}',
+		);
+	});
+
+	it('passes over a chosen key it cannot read and writes nothing for none chosen', () => {
+		expect(rulesFor({ 'chosen.records': ['a"]{x', 'ok'] })).toBe(
+			'[data-chosen="records"]:not([data-settled]){--acting: ;--chosen-count:"1";--chosen-digits:none;}' +
+				'[data-chosen="records"]:not([data-settled]) [data-choosable="1"]{--chosen-all: ;}' +
+				'[data-chosen="records"]:not([data-settled]) [data-choosable]:not([data-choosable="1"])' +
+				'{--chosen-some: ;}' +
+				'[data-chosen="records"]:not([data-settled]) [data-row="ok"]{--chosen: ;}' +
+				'[data-chosen="records"]:not([data-settled]):has(:is([data-row="ok"]) [data-chosen-mark])' +
+				'{--chosen-marked: ;}' +
+				'[data-chosen="records"]:not([data-settled]):has(:is([data-row="ok"]) [data-chosen-mark="off"])' +
+				'{--chosen-off: ;--chosen-on:none;}',
+		);
+		expect(rulesFor({ 'chosen.records': [] })).toBeUndefined();
+		expect(rulesFor({ 'chosen.rec"ords': ['ok'] })).toBeUndefined();
+		expect(rulesFor({ 'chosen.records': 'ok' })).toBeUndefined();
+	});
+
 	it('writes nothing for a record holding none of it', () => {
 		expect(rulesFor({ 'sign-in.provider': 'GitHubOAuth', count: 3 })).toBeUndefined();
 	});

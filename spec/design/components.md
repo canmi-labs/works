@@ -256,8 +256,9 @@ had until it is gone.
 **A bare action asked twice at a panel's foot lays its box solid once asked**, by the author's word
 on 2026-12-20: Delete turns to Confirm on the critical ground in white, the box kept where it stood,
 its start at the fields' edge, and its width easing from the one word's to the other's, growing or
-shrinking from its start edge, `eased` of `confirm-words.svelte`. What it asks is never kept; a
-reload finds it unasked.
+shrinking from its start edge, `eased` of `confirm-words.svelte`, the word unseen standing out of
+flow so the first frame is as wide as the one shown. What it asks is never kept; a reload finds it
+unasked.
 
 ## A word the interface repeats is not selectable, and everything else is
 
@@ -292,8 +293,14 @@ thing to switch or press in each.
 
 **A column given `head` draws it in place of its sorting words**, by the author's word on
 2026-12-22, as a box choosing every row stands in the head of the column of boxes choosing each. **A
-table given `acting` draws it across the rest of the head** while the app gives it, as a count of
-the rows chosen and their Delete, the sorting words back once none is chosen.
+table given `acting` draws it over the rest of the head** while `choosing`, as a count of the rows
+chosen and their Delete, the heads under it held unseen so no column moves, and the sorting words
+back once none is chosen. **The rows chosen are the reader's, kept as `chosen.{chosen}` in the
+`reader` record** by the app, one list a table and what it holds, by the author's word on
+2026-12-22: each row carries its key as `data-row`, and until the table settles the head's script
+marks the rows kept chosen and shows `acting` over the head. **A column given `acts` draws them in
+its own head while `acting` stands**, inset as its head is, so a switch for the chosen stands under
+the rows' own, `acting` passing the pointer through but at its own parts.
 
 **A row of a table given `opened` opens in place on a press**, by the author's word on 2026-12-20:
 its panel stands under it across every column, ruled from the row, opened on the reveal and one
@@ -330,15 +337,19 @@ changes from the table, as a switch, is never merged.
 
 ## State before the first frame
 
-**What the `reader` record keeps of design's components is drawn from the first frame**: a
-section's or a fold's open or shut, and a table's order. `earlyScript(key)` of
-`@canmi/design/styles/early` is that script, `key` the `localStorage` name the app's `reader`
-record is kept under, and an app puts it in its head, as the console's own head script runs beside
-it. It writes CSS for each part until the part marks itself `data-settled`: `--kept`, or `--shut`
-and `--shut-turn`, on the `data-kept` a flag names, and for a kept order its rows' `order` by their
-ranks and `--sorted` with its way on the sorting head. A key's quotes and backslashes are dropped,
-and an order is read only as letters, so nothing kept closes a selector. An app without it draws
-each part at its default first, and in its kept state once the page has loaded.
+**What the `reader` record keeps of design's components is drawn from the first frame**: a section's
+or a fold's open or shut, and a table's order. `earlyScript(key)` of `@canmi/design/styles/early` is
+that script, `key` the `localStorage` name the app's `reader` record is kept under, and an app puts
+it in its head, as the console's own head script runs beside it. It writes CSS for each part until
+the part marks itself `data-settled`: `--kept`, or `--shut` and `--shut-turn`, on the `data-kept` a
+flag names, and for a kept order its rows' `order` by their ranks and `--sorted` with its way on the
+sorting head, and for rows kept chosen, a list of keys under `chosen.{chosen}`, `--acting` with
+their count as `--chosen-count` on the table, `--chosen` on each row and `--chosen-all` or
+`--chosen-some` on the box choosing every row by its `data-choosable` count, and `--chosen-marked`
+where a chosen row holds a `data-chosen-mark`, with `--chosen-off` and `--chosen-on` as `none` where
+one is marked `off`. A key's quotes and backslashes are dropped, and an order is read only as
+letters, so nothing kept closes a selector. An app without it draws each part at its default first,
+and in its kept state once the page has loaded.
 
 ## A pill says a word about a thing
 
