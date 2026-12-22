@@ -290,12 +290,18 @@
 			transitionProperty: 'color',
 			transitionDuration: duration.base,
 		},
-		/** A row ruled above, the head's own rule the first's. */
-		row: { borderTopColor: 'var(--border-subtle)' },
-		/** A cell washed while the pointer is on its row's head, never on the panel the row opens. */
-		cell: {
-			color: 'var(--foreground-muted)',
-			fontSize: fontSize.body,
+		/** A row ruled above, the head's own rule the first's, its ground drawn under its cells. */
+		row: { borderTopColor: 'var(--border-subtle)', isolation: 'isolate' },
+		cell: { color: 'var(--foreground-muted)', fontSize: fontSize.body },
+		/**
+		 * A row's head ground, one piece across its cells and the room between them, so the room stays
+		 * no cell's and a press there selects nothing. Washed while the pointer is on the head alone.
+		 */
+		ground: {
+			gridColumn: '1 / -1',
+			// Both lines named, as a positioned item's auto line is the row's own edge, the panel's too.
+			gridRow: '1 / 2',
+			zIndex: -1,
 			backgroundColor: {
 				default: 'transparent',
 				':is([data-row]:hover:not(:has(> [data-opened]:hover)) > *)': {
@@ -316,8 +322,8 @@
 			},
 			outlineOffset: `calc(-1 * ${ring.bold})`,
 		},
-		/** An open row on its panel's ground, a hover laid over it as on any row. */
-		openHead: {
+		/** An open row's head on its panel's ground, a hover laid over it as on any row. */
+		openGround: {
 			backgroundColor: {
 				default: 'var(--background-opened)',
 				':is([data-row]:hover:not(:has(> [data-opened]:hover)) > *)': {
@@ -450,13 +456,17 @@
 						opened && styles.opens,
 					)}
 				>
+					<!-- A span, so the first cell is still the first div its padding is chosen by. -->
+					<span
+						aria-hidden="true"
+						{...framed('absolute inset-0', styles.ground, open === key(row) && styles.openGround)}
+					></span>
 					{#each drawn as column (column.key)}
 						<div
 							role="cell"
 							{...framed(
-								`h-12 min-w-0 items-center overflow-hidden px-4 whitespace-nowrap first:ps-5 last:pe-5 ${placed(column)}`,
+								`h-12 min-w-0 items-center overflow-hidden px-4 whitespace-nowrap first-of-type:ps-5 last:pe-5 ${placed(column)}`,
 								styles.cell,
-								open === key(row) && styles.openHead,
 								standing(column),
 							)}
 						>
