@@ -21,6 +21,8 @@
 		end?: boolean;
 		/** What it draws standing merged with others, an icon saying its words to a rest. */
 		glyph?: Snippet<[T]>;
+		/** What its head draws in place of its sorting words, as a box choosing every row. */
+		head?: Snippet;
 	}
 
 	/**
@@ -150,6 +152,7 @@
 		start: number;
 		stop: number;
 		cell?: Snippet<[T]>;
+		head?: Snippet;
 		glyphs?: readonly Snippet<[T]>[];
 		merges?: readonly string[];
 	}
@@ -416,25 +419,27 @@
 							standing(column),
 						)}
 					>
-						<button
-							type="button"
-							onclick={() => sortBy(column)}
-							{...framed('inline-flex min-w-0 cursor-pointer items-center gap-1', styles.sorter)}
-						>
-							<span class="truncate">{column.label}</span>
-							{#if sorting(column)}<Icon
-									icon={down ? ChevronDownIcon : ChevronUpIcon}
-									size={12}
-								/>{:else if !settled}
-								<!-- The order kept, drawn by the head's script before the table reads it. -->
-								<span {...stylex.attrs(styles.keptWay)} style="--shown: var(--sorted-down) flex">
-									<Icon icon={ChevronDownIcon} size={12} />
-								</span>
-								<span {...stylex.attrs(styles.keptWay)} style="--shown: var(--sorted-up) flex">
-									<Icon icon={ChevronUpIcon} size={12} />
-								</span>
-							{/if}
-						</button>
+						{#if column.head}
+							{@render column.head()}
+						{:else}<button
+								type="button"
+								onclick={() => sortBy(column)}
+								{...framed('inline-flex min-w-0 cursor-pointer items-center gap-1', styles.sorter)}
+							>
+								<span class="truncate">{column.label}</span>
+								{#if sorting(column)}<Icon
+										icon={down ? ChevronDownIcon : ChevronUpIcon}
+										size={12}
+									/>{:else if !settled}
+									<!-- The order kept, drawn by the head's script before the table reads it. -->
+									<span {...stylex.attrs(styles.keptWay)} style="--shown: var(--sorted-down) flex">
+										<Icon icon={ChevronDownIcon} size={12} />
+									</span>
+									<span {...stylex.attrs(styles.keptWay)} style="--shown: var(--sorted-up) flex">
+										<Icon icon={ChevronUpIcon} size={12} />
+									</span>
+								{/if}
+							</button>{/if}
 					</div>
 				{/each}
 			</div>

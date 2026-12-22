@@ -289,6 +289,9 @@ ground and rule at the page's full width. A row holding no value in the column s
 way, and rows holding the same keep the order given either way. A card of rows stays for settings, a
 thing to switch or press in each.
 
+**A column given `head` draws it in place of its sorting words**, by the author's word on
+2026-12-22, as a box choosing every row stands in the head of the column of boxes choosing each.
+
 **A row of a table given `opened` opens in place on a press**, by the author's word on 2026-12-20:
 its panel stands under it across every column, ruled from the row, opened on the reveal and one
 row open at once, so what is done to one row never moves what stands around the table. Enter or
