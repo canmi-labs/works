@@ -113,3 +113,55 @@ describe('the head script', () => {
 		expect(place).toBeUndefined();
 	});
 });
+
+describe('the head script beside SvelteKit', () => {
+	/** Runs `holdScript` on a reload whose SvelteKit record holds `info`, answering what it left. */
+	function hold(info: Record<string, unknown>) {
+		const kept = places(record('state', []), named);
+		const stored = new Map<string, string>([['sveltekit:history-info', JSON.stringify(info)]]);
+		const storage = {
+			getItem: (key: string) => stored.get(key) ?? null,
+			setItem: (key: string, value: string) => void stored.set(key, value),
+		};
+		const listened = new Map<string, () => void>();
+		const window: Record<string, unknown> = {
+			name: '',
+			addEventListener: (kind: string, run: () => void) => listened.set(kind, run),
+		};
+		const history = {
+			state: { 'sveltekit:metadata': { historyIndex: 7 } },
+			scrollRestoration: 'auto',
+		};
+		const document = { documentElement: { setAttribute: () => {} } };
+		const performance = { getEntriesByType: () => [{ type: 'reload' }] };
+		const run = new Function(
+			'window',
+			'location',
+			'sessionStorage',
+			'document',
+			'performance',
+			'history',
+			kept.holdScript,
+		);
+		run(window, new URL('https://example.com/overview'), storage, document, performance, history);
+		const left = JSON.parse(stored.get('sveltekit:history-info') ?? '{}');
+		return { left, history, window, listened };
+	}
+
+	it('leaves the offset to it alone, the browser and SvelteKit setting none of their own', () => {
+		const { left, history } = hold({
+			7: { scroll: { x: 0, y: 900 }, resetIndex: 7 },
+			6: { scroll: { x: 0, y: 40 }, resetIndex: 6 },
+		});
+		expect(history.scrollRestoration).toBe('manual');
+		expect(left).toEqual({ 7: { resetIndex: 7 }, 6: { scroll: { x: 0, y: 40 }, resetIndex: 6 } });
+	});
+
+	it('marks a reader who moves the page before the app arrives', () => {
+		const { window, listened } = hold({});
+		expect([...listened.keys()].sort()).toEqual(['keydown', 'pointerdown', 'touchstart', 'wheel']);
+		expect(window.__placeMovedEarly).toBeUndefined();
+		listened.get('touchstart')?.();
+		expect(window.__placeMovedEarly).toBe(true);
+	});
+});

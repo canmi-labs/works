@@ -15,6 +15,20 @@ const FLOOR = 8;
 /** How long a return follows a page still drawing its data, before giving up on it. */
 const SETTLING_MS = 1_500;
 
+/** The reader's own moves, which end a return at once. */
+const READER_MOVES = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+
+/** On the window, true once the reader moves before the app arrives and false once it arrives. */
+const MOVED_EARLY = '__placeMovedEarly';
+
+/** Whether the reader moved the page before the app arrived, read once. */
+function movedEarly(): boolean {
+	const held = window as unknown as Record<string, unknown>;
+	const moved = held[MOVED_EARLY] === true;
+	held[MOVED_EARLY] = false;
+	return moved;
+}
+
 /**
  * The tab's last level, kept in `window.name`, which follows the tab across the domain's hosts as
  * `sessionStorage` cannot; the console's docs/shell.md, "A level's places are forgotten on leaving
@@ -104,13 +118,9 @@ export function goTo(scroller: HTMLElement, place: Place | undefined, settled?: 
 	const give = () => {
 		following = false;
 		settled?.();
-		for (const kind of ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const) {
-			scroller.removeEventListener(kind, give);
-		}
+		for (const kind of READER_MOVES) scroller.removeEventListener(kind, give);
 	};
-	for (const kind of ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const) {
-		scroller.addEventListener(kind, give, { passive: true });
-	}
+	for (const kind of READER_MOVES) scroller.addEventListener(kind, give, { passive: true });
 	const step = () => {
 		if (!following) return;
 		scroller.scrollTo({ top: landing(scroller, place) });
@@ -162,6 +172,22 @@ export function places(tab: Container, named: readonly string[], home?: readonly
 		`p=p&&typeof p.top==="number"&&isFinite(p.top)?p:null;`;
 
 	/**
+	 * SvelteKit's own return of a reload's offset, kept in its history record, turned off, and the
+	 * browser's asked off, which Safari ignores and `placeScript` then overrules.
+	 */
+	const alone =
+		'try{history.scrollRestoration="manual";var s=history.state&&history.state["sveltekit:metadata"],' +
+		'k="sveltekit:history-info",h=JSON.parse(sessionStorage.getItem(k));' +
+		'if(s&&h&&h[s.historyIndex]){delete h[s.historyIndex].scroll;sessionStorage.setItem(k,JSON.stringify(h))}' +
+		'}catch(e){}';
+
+	/** The reader's move before the app arrives, marked so the arrival leaves the page with them. */
+	const watch =
+		`try{var w=function(){window[${JSON.stringify(MOVED_EARLY)}]=true};` +
+		`${JSON.stringify(READER_MOVES)}.forEach(function(k){` +
+		'window.addEventListener(k,w,{passive:true,capture:true,once:true})})}catch(e){}';
+
+	/**
 	 * A reload back at its place from its first frame, in two scripts, since a page may paint
 	 * before it is parsed whole: `holdScript` in the head hides the main area where a place is
 	 * kept, and `placeScript`, right after `main`, sets the offset and shows it. They read the
@@ -170,11 +196,15 @@ export function places(tab: Container, named: readonly string[], home?: readonly
 	 */
 	const holdScript =
 		`(function(){try{${enter}${read}` +
-		`if(p)document.documentElement.setAttribute("data-placing","")}catch(e){}})()`;
+		`if(p)document.documentElement.setAttribute("data-placing","")}catch(e){}${alone}${watch}})()`;
+	// Set again each frame until load, the arrival or the reader's move, as the end of the page is
+	// not laid out yet and Safari returns a reload to an offset of its own.
 	const placeScript =
 		`(function(){try{${read}var m=document.getElementById("content");` +
 		`if(m&&getComputedStyle(m).overflowY==="visible")m=document.scrollingElement;` +
-		`if(p&&m)m.scrollTop=p.top}` +
+		`if(p&&m){var k=${JSON.stringify(MOVED_EARLY)},l=!1,f=function(){` +
+		'if(k in window)return;m.scrollTop=p.top;if(!l)requestAnimationFrame(f)};' +
+		'm.scrollTop=p.top;addEventListener("load",function(){l=!0},{once:!0});requestAnimationFrame(f)}}' +
 		`catch(e){}document.documentElement.removeAttribute("data-placing")})()`;
 
 	/**
@@ -231,7 +261,9 @@ export function places(tab: Container, named: readonly string[], home?: readonly
 			) {
 				if (!scroller || !to) return;
 				entered(sessionStorage, levelOf(to, named, home), !traversed);
-				if (from?.pathname !== to.pathname) {
+				// A reader who moved the page before the app arrived has it where they want it.
+				const moved = !from && movedEarly();
+				if (from?.pathname !== to.pathname && !moved) {
 					if (from && !every()) tab.remember(sessionStorage, KEY, {});
 					const place = placeOf(sessionStorage, to.pathname);
 					// Come fresh to an anchor the address names: the one arrival carried there in motion.
